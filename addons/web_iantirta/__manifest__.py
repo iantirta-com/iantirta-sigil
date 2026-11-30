@@ -109,6 +109,9 @@ Long description of module's purpose
         #     'web_iantirta/static/src/search/**/*',
         #     "web_iantirta/static/src/views/**/*",
             "web_iantirta/static/src/views/view.scss",
+            "web_iantirta/static/src/views/fields/many2one/*",
+            "web_iantirta/static/src/webclient/menus/*",
+            "web_iantirta/static/src/webclient/navbar/navbar.js",
         ],
         # 'web._assets_core': [
         #     'web_iantirta/static/src/core/**/*',
@@ -121,7 +124,7 @@ Long description of module's purpose
     },
     'data': [
         # 'data/res_company_data.xml',
-        # 'views/webclient_templates.xml',
+        'views/webclient_templates.xml',
         # "views/res_users_views.xml",
         # "views/res_users_identitycheck_views.xml",
         # "views/component_views.xml",

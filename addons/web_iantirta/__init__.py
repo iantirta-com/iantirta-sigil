@@ -1,3 +1,4 @@
-# from . import controllers
+
+from . import controllers
 # from . import models
 # from .hooks import *

@@ -2,18 +2,20 @@
 <sigil>
     <template inherit_id="web.layout" id="web_layout" name="Web layout">
         <xpath expr="//html//head" position="before">
-            <!-- Here can also be used for loading -->
-<t t-set="uIaai9tMEK">&lt;!--</t>
-<t t-set="j8yrzlAbXE">--&gt;</t>
-<t t-out="uIaai9tMEK"/>
+            <t t-set="uIaai9tMEK">&lt;!--</t>
+            <t t-set="j8yrzlAbXE">--&gt;</t>
+            <t t-out="uIaai9tMEK"/>
     Sigil Server Initiative,
     IG: @iantirtaa
     Site: www.iantirta.com
-<t t-out="j8yrzlAbXE"/>
+            <t t-out="j8yrzlAbXE"/>
         </xpath>
         <xpath expr="//link[@type='image/x-icon']" position="replace">
             <link type="image/svg+xml" rel="shortcut icon" t-att-href="x_icon or '/web_iantirta/static/img/favicon.svg'"/>
         </xpath>
+        <title t-out="title or 'Odoo'" position="replace">
+            <title t-out="title or 'Sigil'"/>
+        </title>
     </template>
 
     <template id="web.login_layout" name="Login Layout">
@@ -576,7 +578,4 @@
             </main>
         </t>
     </template>
-
-
-    
 </sigil>
