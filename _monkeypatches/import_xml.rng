@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rng:grammar xmlns:rng="http://relaxng.org/ns/structure/1.0"
         datatypeLibrary="http://www.w3.org/2001/XMLSchema-datatypes">
-    <rng:include href="file:///d:/iantirtacom/iantirta-sigil/.odoo/odoo/import_xml.rng">
+    <rng:include href="/data/data/com.termux/files/home/IANTIRTACOM/iantirta-sigil/.odoo/odoo/import_xml.rng">
         <rng:define name="odoo_openerp_data">
             <rng:element>
                 <rng:choice>
