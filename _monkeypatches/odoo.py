@@ -1,21 +1,27 @@
 
+import io
 import os
 from pathlib import Path
 
 import odoo
 import odoo.release
-import odoo.tools.convert as convert
 from lxml import etree
+from odoo.tools import convert
 
 
 def patch_etree_parse_rng():
+    """
+    Patch `import_xml` lxml tree
+    """
     custom_rng = Path(__file__).with_name("import_xml.rng").resolve()
     orig_rng = os.path.join(odoo.tools.config.root_path, "import_xml.rng")
+
+    patched_rng = custom_rng.read_text(encoding="utf-8").replace("ORIGINAL_IMPORT_XML", Path(orig_rng).as_uri())
 
     orig_parse = etree.parse
     def patch_etree_parse(schema, *args, **kwargs):
         if schema == orig_rng:
-            return orig_parse(custom_rng.as_posix())
+            return orig_parse(io.BytesIO(patched_rng.encode()), *args, **kwargs)
         return orig_parse(schema)
 
     etree.parse = patch_etree_parse

@@ -16,25 +16,21 @@
                 <sheet>
                     <separator string="Worker" style="margin-top: 0 !important; margin-bottom: 0 !important;"/>
                     <div class="small mb-3 text-muted">Remote compute Configuration</div>
+                    
+                    <t invisible='code != "colab"' class="d-md-flex mt-3">
+                        <label for="google_client_secrets" string="Credentials" class="o_light_label mr8"/>
+                        <field name="google_client_secrets"
+                            widget="binary"
+                            class="o_field_binary_hide_download"
+                            options="{'accepted_file_extensions': '.json'}" />
+                        <field name="google_client_secrets_json" widget="text" class="w-100" />
+                    </t>
                     <group>
+                        
                         <group>
                             <field name="name"/>
                             <field name="notebook_id"/>
-                            <div invisible='code != "colab"' class="d-md-flex mt-3">
-                                <div class="w-md-50 w-lg-25 d-flex flex-column">
-                                    <label for="google_client_secrets" string="Credentials" class="o_form_label"/>
-                                    <span class="text-muted small">
-                                        Client Config Credentials
-                                    </span>
-                                    <field name="google_client_secrets"
-                                        widget="binary"
-                                        class="o_field_binary_hide_download"
-                                        options="{'accepted_file_extensions': '.json'}" />
-                                </div>
-                                <div class="w-md-50 w-lg-75 d-flex flex-column my-auto">
-                                    <field name="google_client_secrets_json" widget="text" class="w-100" />
-                                </div>
-                            </div>
+                            
                             <field name="access_token" password="0" invisible="code != 'colab'" widget="text"/>
                             <field name="access_token" password="1" invisible="code == 'colab'"/>
                             <div invisible='code != "colab"' class="w-md-50 w-lg-75 d-flex flex-column my-auto">

@@ -1,6 +1,6 @@
 
 from odoo.addons.web.controllers.webmanifest import WebManifest
-from odoo.http import request
+from odoo.http import request, route
 from odoo.tools import file_open
 
 
@@ -19,6 +19,7 @@ class WebManifest(WebManifest):
             manifest['share_target']['action'] = '/sigil?share_target=trigger'
         return manifest
 
+    @route()
     def service_worker(self):
         response = request.make_response(
             self._get_service_worker_content(),

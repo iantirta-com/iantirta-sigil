@@ -100,7 +100,7 @@ Long description of module's purpose
         # ],
         
         'web.assets_backend': [
-        # #     'web_iantirta/static/src/webclient/**/*',
+            'web_iantirta/static/src/webclient/**/*',
         # #     'web_iantirta/static/src/search/**/*',
         # #     'web_iantirta/static/src/views/**/*',
         #     "web_iantirta/static/src/webclient/navbar/*",
@@ -108,10 +108,9 @@ Long description of module's purpose
 
         #     'web_iantirta/static/src/search/**/*',
         #     "web_iantirta/static/src/views/**/*",
-            "web_iantirta/static/src/views/view.scss",
-            "web_iantirta/static/src/views/fields/many2one/*",
-            "web_iantirta/static/src/webclient/menus/*",
-            "web_iantirta/static/src/webclient/navbar/navbar.js",
+            # "web_iantirta/static/src/views/view.scss",
+            # "web_iantirta/static/src/views/fields/many2one/*",
+            # "web_iantirta/static/src/webclient/menus/*",
             "web_iantirta/static/src/core/browser/*",
         ],
         # 'web._assets_core': [

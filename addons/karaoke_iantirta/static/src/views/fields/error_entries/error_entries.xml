@@ -3,13 +3,13 @@
     <t t-name="karaoke_iantirta.ErrorEntriesField">
         <pre class="d-flex flex-column p-2 m-0 gap-2">
             <t t-if="this.errors.length > 0">
-                <div class="card card-body" t-foreach="errors" t-as="error" t-key="error_index">
+                <div class="card card-body" t-foreach="this.errors" t-as="error" t-key="error_index">
                     <h5 class="">
                         <b t-esc="error.name"/>
                     </h5>
                     <div class='mb-2'>
                         <code t-esc="error.error_type"/>
-                        <div class="text-wrap" t-out='stripLogAnsi(error.error_desc)'/>
+                        <div class="text-wrap" t-out='this.stripLogAnsi(error.error_desc)'/>
                     </div>
                     <t t-if="error.traceback">
                         <details>
@@ -17,7 +17,7 @@
                                 <i class="fa fa-bug me-1"/> View Traceback
                             </summary>
                             <pre class="m-0 p-0 mt-2" style="text-wrap: nowrap;">
-                                <t t-out="stripLogAnsi(error.traceback)"/>
+                                <t t-out="this.stripLogAnsi(error.traceback)"/>
                             </pre>
                         </details>
                     </t>

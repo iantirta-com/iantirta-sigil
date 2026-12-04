@@ -1,4 +1,4 @@
-import { Component, markup } from "@sigil/owl";
+import { Component, markup } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { _t } from "@web/core/l10n/translation";
 import { isMacOS } from "@web/core/browser/feature_detection";
@@ -101,4 +101,6 @@ userMenuRegistry.add("log_out_separator", (env) => {
         type: "separator",
         sequence: logout_sequence - 5,
     };
-})
+});
+
+console.log("USER MENU ITEMS");
