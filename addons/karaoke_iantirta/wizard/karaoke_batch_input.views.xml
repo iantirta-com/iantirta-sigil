@@ -14,15 +14,12 @@
             <form string="Add Karaoke Tasks">
                 <sheet>
                     <separator string="Create multiple karaoke tasks from YouTube links" class="text-muted" style="margin-top: 0 !important;"/>
-                    <group>
-                        <group colspan="2">
-                            <field name="youtube_urls" class="mb-0" string="Sources" placeholder="Paste YouTube links here..."/>
-                            <div class="text-muted small">
-                                Separate multiple links with commas or semicolons.
-                            </div>
-                            <field name="karaoke_type" string="Karaoke Type" widget="radio" options="{'horizontal': '1'}"/>
-                        </group>
-                    </group>
+                    <field name="youtube_urls" class="mb-0" string="Sources" placeholder="Paste YouTube links here..."/>
+                    <div class="text-muted small mb-3">
+                        Separate multiple links with commas or semicolons.
+                    </div>
+                    <label for="karaoke_type"/>
+                    <field name="karaoke_type" string="Karaoke Type" widget="radio" options="{'horizontal': '1'}"/>
                 </sheet>
                 <footer>
                     <button
