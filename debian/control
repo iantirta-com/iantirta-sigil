@@ -3,7 +3,7 @@ Section: net
 Priority: optional
 Maintainer: iantirta.com <info@iantirta.com>
 Uploaders: Ian <ian@iantirta.com>
-Build-Depends: debhelper-compat (= 12), dh-python, python3, rsync, python3-setuptools, pybuild-plugin-pyproject
+Build-Depends: debhelper-compat (= 12), dh-python, python3, rsync, python3-setuptools
 Standards-Version: 4.5.0
 Homepage: http://www.iantirta.com/
 Vcs-Git: https://github.com/iantirta-com/iantirta-sigil
