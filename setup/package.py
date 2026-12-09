@@ -70,6 +70,11 @@ def _prepare_build_dir(args, win32=False, move_addons=True):
         ]
 
     run_cmd(cmd + ['%s/' % args.odoo_dir, args.build_dir])
+
+    shutil.move(
+        os.path.join(args.build_dir, ".odoo/debian"),
+        os.path.join(args.build_dir, "debian")
+    )
     if not move_addons:
         return
     for addon_path in glob(os.path.join(args.build_dir, 'addons/*')):
@@ -139,7 +144,7 @@ def patch_docker_deb_class():
             # - Append timestamp to version for the .dsc to refer the right .tar.gz
             # - Write the date into the email line so SOURCE_DATE_EPOCH is set correctly from it
             changelog = fr"sigil ({VERSION}.{TSTAMP}) stable; urgency=low\n\n  * {VERSION}\n\n -- Sigil Bot <info@iantirta.com>  {TFULL}\n"
-            cmds = ["sed -i '1i %s' .odoo/debian/changelog" % changelog]
+            cmds = ["sed -i '1i %s' debian/changelog" % changelog]
             cmds.append('dpkg-buildpackage -rfakeroot -uc -us -tc')
             # As the packages are built in the parent of the buildir, we move them back to build_dir
             cmds.append('mv ../sigil_* ./')
