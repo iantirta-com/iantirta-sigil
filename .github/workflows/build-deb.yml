@@ -2,7 +2,8 @@ name: Build Debian Package
 
 on:
   workflow_dispatch: # Allows you to trigger it manually from GitHub
-  
+  workflow_call:
+
 jobs:
   build:
     runs-on: ubuntu-latest
