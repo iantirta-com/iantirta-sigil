@@ -65,8 +65,8 @@ Depends:
  python3-xlrd,
  python3-zeep,
 Pre-Depends: ${misc:Pre-Depends}
-Conflicts: tinyerp-server, openerp-server, openerp-web, openerp
-Replaces: tinyerp-server, openerp-server, openerp-web, openerp
+Conflicts: tinyerp-server, openerp-server, openerp-web, openerp, sigil
+Replaces: tinyerp-server, openerp-server, openerp-web, openerp, sigil
 Recommends:
  ${python3:Recommends},
  postgresql,
