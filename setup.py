@@ -7,7 +7,7 @@ from setuptools import find_namespace_packages, setup
 from os.path import join, dirname
 
 
-exec(open(join(dirname(__file__), 'odoo', 'release.py'), 'rb').read())  # Load release variables
+exec(open(join(dirname(__file__), '.odoo', 'odoo', 'release.py'), 'rb').read())  # Load release variables
 lib_name = 'sigil'
 
 setup(
