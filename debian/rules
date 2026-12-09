@@ -8,6 +8,7 @@ export PYBUILD_DISABLE=test
 
 override_dh_auto_build:
 	cp -r addons/* sigil/addons/
+	cp -r .odoo/addons/* sigil/addons/
 	dh_auto_build
 
 override_dh_auto_install:
