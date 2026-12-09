@@ -71,20 +71,6 @@ def _prepare_build_dir(args, win32=False, move_addons=True):
 
     run_cmd(cmd + ['%s/' % args.odoo_dir, args.build_dir])
 
-    debian_dir = os.path.join(args.build_dir, "debian")
-    shutil.move(
-        os.path.join(args.build_dir, ".odoo/debian"),
-        debian_dir
-    )
-    control_file = os.path.join(debian_dir, "control")
-    run_cmd(["sed", "-i", "s/Source: odoo/Source: sigil/g", control_file])
-    run_cmd(["sed", "-i", "s/Package: odoo/Package: sigil/g", control_file])
-    for filepath in glob(os.path.join(debian_dir, "odoo.*")):
-        # Replaces 'odoo.' with 'sigil.' in the filename
-        new_filepath = filepath.replace("odoo.", "sigil.")
-        shutil.move(filepath, new_filepath)
-
-
     if not move_addons:
         return
     for addon_path in glob(os.path.join(args.build_dir, 'addons/*')):

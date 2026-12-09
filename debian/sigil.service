@@ -1,0 +1,14 @@
+[Unit]
+Description=Sigil Open Source ERP and CRM
+After=network.target
+
+[Service]
+Type=simple
+User=odoo
+Group=odoo
+ExecStart=/usr/bin/sigil --config /etc/sigil/odoo.conf --logfile /var/log/sigil/sigil-server.log
+KillMode=mixed
+
+[Install]
+WantedBy=multi-user.target
+
