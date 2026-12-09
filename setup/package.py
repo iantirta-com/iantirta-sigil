@@ -87,6 +87,40 @@ def _prepare_build_dir(args, win32=False, move_addons=True):
                         _logger.warning("Cannot remove '%s': %s", addon_path, rm_error)
 
 
+def publish(args, pub_type, extensions):
+    """
+    Publish builded package (move builded files and generate a symlink to the latests)
+        :args: parsed program args
+        :pub_type: one of [deb, rpm, src, exe, iot]
+        :extensions: list of extensions to publish
+        :returns: published files
+    """
+    def _publish(release):
+        build_path = os.path.join(args.build_dir, release)
+        filename = release.split(os.path.sep)[-1]
+        release_dir = os.path.join(args.pub, pub_type)
+        release_path = os.path.join(release_dir, filename)
+        os.makedirs(release_dir, exist_ok=True)
+        shutil.move(build_path, release_path)
+
+        # Latest/symlink handler
+        release_abspath = os.path.abspath(release_path)
+        latest_abspath = os.path.join(os.path.dirname(release_abspath), filename.replace(TSTAMP, 'latest'))
+
+        if os.path.exists(latest_abspath):
+            os.unlink(latest_abspath)
+        os.symlink(release_abspath, latest_abspath)
+
+        return release_path
+
+    published = []
+    for extension in extensions:
+        release = glob("%s/sigil_*.%s" % (args.build_dir, extension))
+        if release:
+            published.append(_publish(release[0]))
+    return published
+
+
 def patch_docker_class():
     OriginalDocker = BASE_NS["Docker"]
 
@@ -154,6 +188,7 @@ def patch_setup_package():
     BASE_NS["DOCKERUSER"] = DOCKERUSER
     BASE_NS["parse_args"] = parse_args
     BASE_NS["_prepare_build_dir"] = _prepare_build_dir
+    BASE_NS["publish"] = publish
 
     patch_docker_class()
     patch_docker_deb_class()
