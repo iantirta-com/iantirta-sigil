@@ -6,7 +6,7 @@ from pathlib import Path
 from types import ModuleType, SimpleNamespace
 
 ROOT = Path(__file__).parents[1].resolve()
-ODOO_ROOT = ROOT / ".odoo"
+ODOO_ROOT = ROOT / "sigil/.odoo"
 
 
 if str(ODOO_ROOT) not in sys.path:
