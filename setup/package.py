@@ -225,7 +225,7 @@ def populate_global_namespace():
     _logger = BASE_NS["_logger"]
     run_cmd = BASE_NS["run_cmd"]
 
-    ROOTDIR = os.path.dirname(BASE_NS["ROOTDIR"])
+    ROOTDIR = os.path.dirname(os.path.dirname(BASE_NS["ROOTDIR"]))
     BASE_NS["ROOTDIR"] = ROOTDIR
 
     VERSION = BASE_NS["VERSION"]
