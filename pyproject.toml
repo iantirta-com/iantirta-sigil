@@ -16,8 +16,7 @@ authors = [
 maintainers = [
     { name = "Iantirta.com", email = "ian@iantirta.com" }
 ]
-license = "LGPL-3"
-license-files = ["LICENSE"]
+license = { file = "LICENSE" }
 keywords = [
     "odoo",
     "ERP",

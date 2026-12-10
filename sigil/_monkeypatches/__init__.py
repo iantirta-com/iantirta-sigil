@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
 
-ROOT = Path(__file__).parents[1].resolve()
+ROOT = Path(__file__).parents[2].resolve()
 ODOO_ROOT = ROOT / ".odoo"
 
 
