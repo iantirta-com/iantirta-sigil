@@ -217,7 +217,7 @@ def populate_global_namespace():
     global BASE_NS, ROOTDIR, VERSION, \
         TSEC, TSTAMP, TFULL, \
         _logger, run_cmd
-    pkg_path = Path(__file__).parents[1] / ".odoo/setup/package.py"
+    pkg_path = Path(__file__).parents[1] / "sigil/.odoo/setup/package.py"
 
     ns = runpy.run_path(str(pkg_path), run_name="odoo_setup_package")
     BASE_NS = ns["main"].__globals__
