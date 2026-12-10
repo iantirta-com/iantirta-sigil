@@ -72,7 +72,10 @@ def _prepare_build_dir(args, win32=False, move_addons=True):
     run_cmd(cmd + ['%s/' % args.odoo_dir, args.build_dir])
 
     # Move the necessary odoo
-    
+    shutil.move(
+        os.path.join(args.build_dir, 'sigil/.odoo/requirements.txt'),
+        os.path.join(args.build_dir, 'requirements.txt')
+    )
 
     if not move_addons:
         return

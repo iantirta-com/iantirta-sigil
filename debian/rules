@@ -8,13 +8,12 @@ export PYBUILD_DISABLE=test
 
 override_dh_auto_build:
 	cp -r addons/* sigil/addons/
-	cp -r .odoo/addons/* sigil/addons/
 	dh_auto_build
 
 override_dh_auto_install:
 	dh_auto_install
 	rm debian/sigil/usr/lib/python3*/dist-packages/sigil/addons/point_of_sale/static/src/fonts/Inconsolata.otf
-	for LINKTARGET in `awk '{ print $2 }' debian/sigil.links`; do rm debian/sigil/${LINKTARGET} ; done
+	for LINKTARGET in `awk '{ print $$2 }' debian/sigil.links`; do rm debian/sigil/$${LINKTARGET} ; done
 	find debian/sigil -name LICENSE.txt -exec rm {} \;
 
 override_dh_auto_clean:
