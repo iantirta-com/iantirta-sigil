@@ -4,40 +4,35 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "iantirta-sigil"
-version = "1.1.1rc1"
-
+version = "20.0.0rc1"
+description = """Odoo wrapper ERP and CRM.
+This handles all the
+iantirta.com addons.
+"""
 readme = "README.md"
-
 requires-python = ">=3.12"
-
 authors = [
     { name = "Iantirta.com", email = "ian@iantirta.com" },
 ]
 maintainers = [
     { name = "Iantirta.com", email = "ian@iantirta.com" }
 ]
-
-description = "Reusable media downloading and metadata utilities for Python"
-
 license = "Apache-2.0"
 license-files = ["LICENSE"]
-
 keywords = [
-    "media",
-    "youtube",
-    "downloader",
-    "lyrics",
+    "odoo",
+    "ERP",
+    "CRM",
 ]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 5 - Production/Stable",
 
-    "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
-    "Programming Language :: Python :: 3.10",
-    "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+
+    "License :: OSI Approved :: GNU Lesser General Public License v3",
 
     "Intended Audience :: Developers",
     "Intended Audience :: Science/Research",
@@ -45,52 +40,66 @@ classifiers = [
     "Topic :: Software Development :: Libraries :: Python Modules",
     "Topic :: Utilities",
 ]
-
 dependencies = [
-    "iantirta-lazy_import",
+    'asn1crypto',
+    'babel >= 1.0',
+    'cbor2',
+    'chardet',
+    'cryptography',
+    'docutils',
+    'geoip2',
+    'gevent',
+    'greenlet',
+    'h11',
+    'idna',
+    'Jinja2',
+    'lxml',  # windows binary http://www.lfd.uci.edu/~gohlke/pythonlibs/
+    'lxml_html_clean',
+    'libsass',
+    'MarkupSafe',
+    'num2words',
+    'ofxparse',
+    'openpyxl',
+    'passlib',
+    'pillow',  # windows binary http://www.lfd.uci.edu/~gohlke/pythonlibs/
+    'polib',
+    'psutil',  # windows binary code.google.com/p/psutil/downloads/list
+    'psycopg2 >= 2.2',
+    'pyopenssl',
+    'pypdf',
+    'pyserial',
+    'python-dateutil',
+    'python-stdnum',
+    'pyusb >= 1.0.0b1',
+    'qrcode',
+    'reportlab',  # windows binary pypi.python.org/pypi/reportlab
+    'rjsmin',
+    'requests',
+    'urllib3',
+    'vobject',
+    'werkzeug',
+    'xlrd',
+    'xlsxwriter',
+    'zeep',
 ]
-
 
 [project.optional-dependencies]
-video = ["yt-dlp"]
-lyrics = ["requests", "iantirta-text"]
-
-drive = ['google-auth', 'google-api-python-client', 'google-auth-oauthlib']
-hf = ['huggingface_hub']
-colab = [
-    'jupyter_kernel_client',
-    'google-colab-cli; python_version >= "3.12"'
-]
-kaggle = ['kaggle']
-
-storage = ['iantirta-media[hf, drive]']
-worker = ['iantirta-media[colab, kaggle]']
-
-all = ["iantirta-media[video, lyrics, storage, worker]"]
-
+ldap = ["python-ldap"]
+all = []
 docs = ["mkdocs-material"]
-test = ["pytest"]
-dev = ["iantirta-media[test, all]"]
-
-[project.scripts]
-icolab = "iantirta.media.worker.colab_utils.cli.main:main"
-
+test = ["freezegun"]
+dev = ["iantirta-sigil[test, all]"]
 
 [project.urls]
 Homepage = "https://iantirta.com"
 Documentation = "https://readthedocs.org"
-Repository = "https://github.com/iantirta-com/iantirta-media"
-"Bug Tracker" = "https://github.com/iantirta-com/iantirta-media/spam/issues"
-Changelog = "https://github.com/iantirta-com/iantirta-media/blob/master/CHANGELOG.md"
+Repository = "https://github.com/iantirta-com/iantirta-sigil"
+"Bug Tracker" = "https://github.com/iantirta-com/iantirta-sigil/spam/issues"
+Changelog = "https://github.com/iantirta-com/iantirta-sigil/blob/master/CHANGELOG.md"
 
+[tool.setuptools]
+include-package-data = true
+script-files = ["setup/sigil"]
 
-[tool.setuptools.packages.find]
-where = ["src"]
-
-
-[tool.pytest.ini_options]
-testpaths = ["tests"]
-addopts = ["-ra"]
-markers = [
-    "manual: tests requiring external services or real media downloads",
-]
+[tool.setuptools.package-data]
+"*" = ["*"]
