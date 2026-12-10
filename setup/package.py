@@ -181,6 +181,19 @@ def patch_docker_deb_class():
             self.run(' && '.join(cmds), self.args.build_dir, 'sigil-deb-build-%s' % TSTAMP)
             _logger.info('Finished building debian package')
 
+        def start_test(self):
+            if not self.args.test:
+                return
+            _logger.info('Start testing debian package')
+            cmds = [
+                'service postgresql start',
+                '/usr/bin/apt-get update -y',
+                f'/usr/bin/apt-get install -y /data/src/sigil_{VERSION}.{TSTAMP}_all.deb',
+                'su sigil -s /bin/bash -c "sigil -d mycompany -i base --stop-after-init --test-tags packaging"',
+            ]
+            self.run(' && '.join(cmds), self.args.build_dir, 'sigil-deb-test-%s' % TSTAMP, user='root', timeout=300)
+            _logger.info('Finished testing debian package')
+
     BASE_NS["DockerDeb"] = CustomDockerDeb
 
 
