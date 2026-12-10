@@ -4,20 +4,19 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "iantirta-sigil"
-version = "20.0.0rc1"
+dynamic = ["version", "requires-python"]
 description = """Odoo wrapper ERP and CRM.
 This handles all the
 iantirta.com addons.
 """
 readme = "README.md"
-requires-python = ">=3.12"
 authors = [
     { name = "Iantirta.com", email = "ian@iantirta.com" },
 ]
 maintainers = [
     { name = "Iantirta.com", email = "ian@iantirta.com" }
 ]
-license = "Apache-2.0"
+license = "LGPL-3"
 license-files = ["LICENSE"]
 keywords = [
     "odoo",
@@ -26,15 +25,12 @@ keywords = [
 ]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
-
     "Programming Language :: Python :: 3 :: Only",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
-
     "Intended Audience :: Developers",
     "Intended Audience :: Science/Research",
-
     "Topic :: Software Development :: Libraries :: Python Modules",
     "Topic :: Utilities",
 ]
@@ -98,6 +94,11 @@ Changelog = "https://github.com/iantirta-com/iantirta-sigil/blob/master/CHANGELO
 [tool.setuptools]
 include-package-data = true
 script-files = ["setup/sigil"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["sigil*"]
+namespaces = true
 
 [tool.setuptools.package-data]
 "*" = ["*"]
