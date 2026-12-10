@@ -156,7 +156,7 @@ def patch_docker_class():
             """Build the dockerimage by copying Dockerfile into build_dir/docker"""
             docker_file = self.docker_dir / 'Dockerfile'
             docker_file.write_text(self.docker_template)
-            shutil.copy(os.path.join(self.args.build_dir, '.odoo', 'requirements.txt'), self.docker_dir)
+            shutil.copy(os.path.join(self.args.build_dir, 'requirements.txt'), self.docker_dir)
             run_cmd(["docker", "build", "--rm=True", "-t", self.tag, "."], chdir=self.docker_dir, timeout=1200).check_returncode()
             shutil.rmtree(self.docker_dir)
 
