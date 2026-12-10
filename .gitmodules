@@ -1,4 +1,4 @@
 [submodule ".odoo"]
-	path = .odoo
+	path = sigil/.odoo
 	url = https://github.com/odoo/odoo.git
 	branch = 20.0

@@ -71,6 +71,9 @@ def _prepare_build_dir(args, win32=False, move_addons=True):
 
     run_cmd(cmd + ['%s/' % args.odoo_dir, args.build_dir])
 
+    # Move the necessary odoo
+    
+
     if not move_addons:
         return
     for addon_path in glob(os.path.join(args.build_dir, 'addons/*')):
@@ -234,6 +237,8 @@ def populate_global_namespace():
 if __name__ == "__main__":
     populate_global_namespace()
     patch_setup_package()
+
+    print(BASE_NS)
 
     args = BASE_NS["parse_args"]()
     if os.path.exists(args.build_dir):
