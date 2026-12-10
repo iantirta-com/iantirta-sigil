@@ -66,7 +66,7 @@ def _prepare_build_dir(args, win32=False, move_addons=True):
     if win32 is False:
         cmd += [
             '--exclude', 'setup/win32',
-            '--exclude', '.odoo/setup/win32'
+            '--exclude', 'sigil/.odoo/setup/win32'
         ]
 
     run_cmd(cmd + ['%s/' % args.odoo_dir, args.build_dir])
