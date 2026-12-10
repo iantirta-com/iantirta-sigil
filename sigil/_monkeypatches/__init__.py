@@ -5,9 +5,14 @@ import sys
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
 
-ROOT = Path(__file__).parents[1].resolve()
+ROOT = Path(__file__).parents[2].resolve()
 ODOO_ROOT = ROOT / "sigil/.odoo"
 
+assert ROOT.exists(), (
+    "monkeypatch trying to insert odoo pkg "
+    "but the root doesn't exist. "
+    f"{ROOT}"
+)
 
 if str(ODOO_ROOT) not in sys.path:
     sys.path.insert(0, str(ODOO_ROOT))
