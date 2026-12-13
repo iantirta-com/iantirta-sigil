@@ -14,7 +14,7 @@
                     <t t-if="error.traceback">
                         <details>
                             <summary class="text-danger fw-bold cursor-pointer user-select-none" style="cursor: pointer;">
-                                <i class="fa fa-bug me-1"/> View Traceback
+                                <i class="oi me-1" data-icon="bug_report"/> View Traceback
                             </summary>
                             <pre class="m-0 p-0 mt-2" style="text-wrap: nowrap;">
                                 <t t-out="this.stripLogAnsi(error.traceback)"/>

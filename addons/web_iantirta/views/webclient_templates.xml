@@ -19,11 +19,11 @@
     </template>
 
     <template id="web.login_layout" name="Login Layout">
-        <t t-call="web.frontend_layout">
-            <t t-set="html_data" t-value="{'style': 'height: 100%;'}"/>
-            <t t-set="body_classname" t-value="'o_sigil_login_body'"/>
-            <t t-set="no_header" t-value="True"/>
-            <t t-set="no_footer" t-value="True"/>
+        <t t-call="web.frontend_layout"
+            html_data="{'style': 'height: 100%;'}"
+            body_classname.f="o_sigil_login_body"
+            no_header="True"
+            no_footer="True">
 
             <div class="o_sigil_login">
                 <section class="o_sigil_login_panel">
@@ -68,7 +68,7 @@
                                 <div class="o_sigil_preview_kpi_header">
                                     <span>Net position</span>
                                     <span class="o_sigil_preview_status">
-                                        <i class="fa fa-arrow-up"/>
+                                        <i class="oi" data-icon="arrow_upward"/>
                                         12.8%
                                     </span>
                                 </div>
@@ -152,10 +152,10 @@
                                         <strong>Recent activity</strong>
                                         <span>Latest transactions</span>
                                     </div>
-                                    <span class="o_sigil_preview_more"><i class="fa fa-ellipsis-h"/></span>
+                                    <span class="o_sigil_preview_more"><i class="oi" data-icon="more_horiz"/></span>
                                 </div>
                                 <div class="o_sigil_transaction">
-                                    <div class="o_sigil_transaction_icon o_income"><i class="fa fa-arrow-down"/></div>
+                                    <div class="o_sigil_transaction_icon o_income"><i class="oi" data-icon="arrow_downward"/></div>
                                     <div class="o_sigil_transaction_info">
                                         <strong>Sales invoice</strong>
                                         <span>INV-2026-00842</span>
@@ -163,7 +163,7 @@
                                     <div class="o_sigil_transaction_value o_positive">+ Rp 18,450,000</div>
                                 </div>
                                 <div class="o_sigil_transaction">
-                                    <div class="o_sigil_transaction_icon o_income"><i class="fa fa-university"/></div>
+                                    <div class="o_sigil_transaction_icon o_income"><i class="oi" data-icon="account_balance"/></div>
                                     <div class="o_sigil_transaction_info">
                                         <strong>Bank settlement</strong>
                                         <span>Bank account •••• 2481</span>
@@ -171,7 +171,7 @@
                                     <div class="o_sigil_transaction_value o_positive">+ Rp 42,000,000</div>
                                 </div>
                                 <div class="o_sigil_transaction">
-                                    <div class="o_sigil_transaction_icon o_expense"><i class="fa fa-arrow-up"/></div>
+                                    <div class="o_sigil_transaction_icon o_expense"><i class="oi" data-icon="arrow_upward"/></div>
                                     <div class="o_sigil_transaction_info">
                                         <strong>Office expense</strong>
                                         <span>EXP-2026-00124</span>
@@ -187,335 +187,335 @@
     </template>
 
     <template id="web.webclient_offline">
-        <t t-call="web.layout">
-            <t t-set="html_data" t-value="{'style': 'height: 100%;'}"/>
-            <t t-set="title">Connection lost</t>
-
-            <t t-set="head">
-                <script type="text/javascript">
-                    document.addEventListener("DOMContentLoaded", () => {
-                        const root = document.documentElement;
-                        const body = document.body;
-                        const cookies = document.cookie.split(";").map(cookie => cookie.trim());
-                        const colorScheme = cookies
-                            .find(cookie => cookie.startsWith("color_scheme="))
-                            ?.split("=")[1];
-                        if (colorScheme === "dark") {
-                            root.classList.add("o_offline_dark");
-                            body.classList.add("o_offline_dark");
+        <t t-set="head">
+            <script type="text/javascript">
+                document.addEventListener("DOMContentLoaded", () =&gt; {
+                    const root = document.documentElement;
+                    const body = document.body;
+                    const cookies = document.cookie.split(";").map(cookie =&gt; cookie.trim());
+                    const colorScheme = cookies
+                        .find(cookie =&gt; cookie.startsWith("color_scheme="))
+                        ?.split("=")[1];
+                    if (colorScheme === "dark") {
+                        root.classList.add("o_offline_dark");
+                        body.classList.add("o_offline_dark");
+                    }
+                    const lastChecked = document.getElementById("offline-last-checked");
+                    const updateLastChecked = () =&gt; {
+                        if (lastChecked) {
+                            const now = new Date();
+                            lastChecked.textContent =
+                                "Last checked " +
+                                now.toLocaleTimeString([], {
+                                    hour: "2-digit",
+                                    minute: "2-digit"
+                                });
                         }
-                        const lastChecked = document.getElementById("offline-last-checked");
-                        const updateLastChecked = () => {
-                            if (lastChecked) {
-                                const now = new Date();
-                                lastChecked.textContent =
-                                    "Last checked " +
-                                    now.toLocaleTimeString([], {
-                                        hour: "2-digit",
-                                        minute: "2-digit"
-                                    });
-                            }
-                        };
-                        updateLastChecked();
-                        window.addEventListener("online", () => {
-                            location.reload();
-                        });
+                    };
+                    updateLastChecked();
+                    window.addEventListener("online", () =&gt; {
+                        location.reload();
                     });
-                </script>
-                <style>
-                    :root {
-                        color-scheme: light;
-                    }
-                    html.o_offline_dark {
-                        color-scheme: dark;
-                    }
-                    body {
-                        font-family:
-                            -apple-system,
-                            BlinkMacSystemFont,
-                            "Segoe UI",
-                            Roboto,
-                            "Helvetica Neue",
-                            Ubuntu,
-                            "Noto Sans",
-                            Arial,
-                            sans-serif,
-                            "Apple Color Emoji",
-                            "Segoe UI Emoji",
-                            "Segoe UI Symbol",
-                            "Noto Color Emoji";
-                        padding: 0;
-                        margin: 0;
-                        background: #faf8ff;
-                        color: #1a1b20;
-                        display: flex;
-                        align-items: center;
-                        justify-content: center;
-                        min-height: 100vh;
-                        min-height: 100dvh;
-                        width: 100vw;
+                });
+            </script>
+            <style>
+                :root {
+                    color-scheme: light;
+                }
+                html.o_offline_dark {
+                    color-scheme: dark;
+                }
+                body {
+                    font-family:
+                        -apple-system,
+                        BlinkMacSystemFont,
+                        "Segoe UI",
+                        Roboto,
+                        "Helvetica Neue",
+                        Ubuntu,
+                        "Noto Sans",
+                        Arial,
+                        sans-serif,
+                        "Apple Color Emoji",
+                        "Segoe UI Emoji",
+                        "Segoe UI Symbol",
+                        "Noto Color Emoji";
+                    padding: 0;
+                    margin: 0;
+                    background: #faf8ff;
+                    color: #1a1b20;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    min-height: 100vh;
+                    min-height: 100dvh;
+                    width: 100vw;
 
-                        user-select: none;
-                        -webkit-font-smoothing: antialiased;
-                        text-rendering: optimizeLegibility;
-                        transition:
-                            background-color 0.2s ease,
-                            color 0.2s ease;
-                    }
+                    user-select: none;
+                    -webkit-font-smoothing: antialiased;
+                    text-rendering: optimizeLegibility;
+                    transition:
+                        background-color 0.2s ease,
+                        color 0.2s ease;
+                }
+                .o_offline_page {
+                    width: 100%;
+                    padding: 32px 24px;
+                    box-sizing: border-box;
+                }
+                .o_offline_card {
+                    width: min(100%, 520px);
+                    margin: 0 auto;
+                    padding: 40px;
+                    background: #ffffff;
+                    border: 1px solid #e5e7eb;
+                    border-radius: 12px;
+                    box-shadow:
+                        0 1px 2px rgba(0, 0, 0, 0.03),
+                        0 8px 24px rgba(0, 0, 0, 0.04);
+                    box-sizing: border-box;
+                }
+
+                .o_offline_header {
+                    display: flex;
+                    align-items: center;
+                    gap: 14px;
+                    margin-bottom: 32px;
+                }
+
+                .o_offline_logo {
+                    width: 42px;
+                    height: 42px;
+
+                    object-fit: contain;
+
+                    flex: 0 0 auto;
+                }
+
+                .o_offline_brand {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 2px;
+
+                    text-align: left;
+                }
+
+                .o_offline_brand_name {
+                    font-size: 15px;
+                    line-height: 20px;
+                    font-weight: 600;
+                    letter-spacing: -0.01em;
+                }
+
+                .o_offline_brand_context {
+                    font-size: 12px;
+                    line-height: 16px;
+                    color: #6b7280;
+                }
+
+                .o_offline_status {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 8px;
+
+                    margin-bottom: 16px;
+
+                    font-size: 13px;
+                    line-height: 18px;
+                    font-weight: 500;
+
+                    color: #6b7280;
+                }
+
+                .o_offline_status_dot {
+                    width: 7px;
+                    height: 7px;
+
+                    border-radius: 50%;
+                    background: #9ca3af;
+
+                    flex: 0 0 auto;
+                }
+
+                .o_offline_title {
+                    margin: 0 0 10px;
+
+                    font-size: 28px;
+                    line-height: 36px;
+                    font-weight: 600;
+                    letter-spacing: -0.025em;
+
+                    color: #111827;
+                }
+
+                .o_offline_description {
+                    margin: 0;
+
+                    max-width: 440px;
+
+                    font-size: 15px;
+                    line-height: 24px;
+
+                    color: #6b7280;
+                }
+
+                .o_offline_actions {
+                    display: flex;
+                    align-items: center;
+                    gap: 16px;
+
+                    margin-top: 28px;
+                }
+
+                .o_offline_button {
+                    appearance: none;
+                    -webkit-appearance: none;
+
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+
+                    min-height: 40px;
+                    padding: 8px 16px;
+
+                    border: 1px solid #d9e2ff;
+                    border-radius: 6px;
+
+                    background: #d9e2ff;
+                    color: #2e4578;
+
+                    font-family: inherit;
+                    font-size: 14px;
+                    line-height: 20px;
+                    font-weight: 500;
+
+                    cursor: pointer;
+
+                    transition:
+                        background-color 0.15s ease,
+                        border-color 0.15s ease,
+                        box-shadow 0.15s ease;
+                }
+
+                .o_offline_button:hover {
+                    background: #475d91;
+                    color: #ffffff;
+                }
+
+                .o_offline_button:focus-visible {
+                    outline: none;
+                    box-shadow: 0 0 0 3px rgba(113, 75, 103, 0.22);
+                }
+
+                .o_offline_last_checked {
+                    font-size: 12px;
+                    line-height: 18px;
+                    color: #9ca3af;
+                }
+
+                .o_offline_hint {
+                    margin-top: 32px;
+                    padding-top: 20px;
+
+                    border-top: 1px solid #e5e7eb;
+
+                    font-size: 12px;
+                    line-height: 18px;
+                    color: #9ca3af;
+
+                    text-align: left;
+                }
+
+                /* Dark mode */
+
+                body.o_offline_dark {
+                    background: #1f232b;
+                    color: #e5e7eb;
+                }
+
+                body.o_offline_dark .o_offline_card {
+                    background: #262a33;
+                    border-color: #373c47;
+
+                    box-shadow:
+                        0 1px 2px rgba(0, 0, 0, 0.2),
+                        0 8px 24px rgba(0, 0, 0, 0.15);
+                }
+
+                body.o_offline_dark .o_offline_brand_name {
+                    color: #f3f4f6;
+                }
+
+                body.o_offline_dark .o_offline_brand_context,
+                body.o_offline_dark .o_offline_status,
+                body.o_offline_dark .o_offline_description {
+                    color: #9ca3af;
+                }
+
+                body.o_offline_dark .o_offline_title {
+                    color: #f9fafb;
+                }
+
+                body.o_offline_dark .o_offline_hint {
+                    border-color: #373c47;
+                    color: #6b7280;
+                }
+
+                body.o_offline_dark .o_offline_last_checked {
+                    color: #6b7280;
+                }
+
+                /* Mobile */
+
+                @media (max-width: 576px) {
                     .o_offline_page {
-                        width: 100%;
-                        padding: 32px 24px;
-                        box-sizing: border-box;
+                        padding: 20px 16px;
                     }
+
                     .o_offline_card {
-                        width: min(100%, 520px);
-                        margin: 0 auto;
-                        padding: 40px;
-                        background: #ffffff;
-                        border: 1px solid #e5e7eb;
-                        border-radius: 12px;
-                        box-shadow:
-                            0 1px 2px rgba(0, 0, 0, 0.03),
-                            0 8px 24px rgba(0, 0, 0, 0.04);
-                        box-sizing: border-box;
+                        padding: 28px 24px;
+                        border-radius: 10px;
                     }
 
                     .o_offline_header {
-                        display: flex;
-                        align-items: center;
-                        gap: 14px;
-                        margin-bottom: 32px;
-                    }
-
-                    .o_offline_logo {
-                        width: 42px;
-                        height: 42px;
-
-                        object-fit: contain;
-
-                        flex: 0 0 auto;
-                    }
-
-                    .o_offline_brand {
-                        display: flex;
-                        flex-direction: column;
-                        gap: 2px;
-
-                        text-align: left;
-                    }
-
-                    .o_offline_brand_name {
-                        font-size: 15px;
-                        line-height: 20px;
-                        font-weight: 600;
-                        letter-spacing: -0.01em;
-                    }
-
-                    .o_offline_brand_context {
-                        font-size: 12px;
-                        line-height: 16px;
-                        color: #6b7280;
-                    }
-
-                    .o_offline_status {
-                        display: inline-flex;
-                        align-items: center;
-                        gap: 8px;
-
-                        margin-bottom: 16px;
-
-                        font-size: 13px;
-                        line-height: 18px;
-                        font-weight: 500;
-
-                        color: #6b7280;
-                    }
-
-                    .o_offline_status_dot {
-                        width: 7px;
-                        height: 7px;
-
-                        border-radius: 50%;
-                        background: #9ca3af;
-
-                        flex: 0 0 auto;
+                        margin-bottom: 28px;
                     }
 
                     .o_offline_title {
-                        margin: 0 0 10px;
-
-                        font-size: 28px;
-                        line-height: 36px;
-                        font-weight: 600;
-                        letter-spacing: -0.025em;
-
-                        color: #111827;
+                        font-size: 24px;
+                        line-height: 32px;
                     }
 
                     .o_offline_description {
-                        margin: 0;
-
-                        max-width: 440px;
-
-                        font-size: 15px;
-                        line-height: 24px;
-
-                        color: #6b7280;
+                        font-size: 14px;
+                        line-height: 22px;
                     }
 
                     .o_offline_actions {
-                        display: flex;
-                        align-items: center;
-                        gap: 16px;
-
-                        margin-top: 28px;
+                        align-items: flex-start;
+                        flex-direction: column;
+                        gap: 12px;
                     }
 
                     .o_offline_button {
-                        appearance: none;
-                        -webkit-appearance: none;
-
-                        display: inline-flex;
-                        align-items: center;
-                        justify-content: center;
-
-                        min-height: 40px;
-                        padding: 8px 16px;
-
-                        border: 1px solid #d9e2ff;
-                        border-radius: 6px;
-
-                        background: #d9e2ff;
-                        color: #2e4578;
-
-                        font-family: inherit;
-                        font-size: 14px;
-                        line-height: 20px;
-                        font-weight: 500;
-
-                        cursor: pointer;
-
-                        transition:
-                            background-color 0.15s ease,
-                            border-color 0.15s ease,
-                            box-shadow 0.15s ease;
+                        width: 100%;
                     }
+                }
 
-                    .o_offline_button:hover {
-                        background: #475d91;
-                        color: #ffffff;
+                @media (prefers-reduced-motion: reduce) {
+                    body,
+                    .o_offline_button {
+                        transition: none;
                     }
+                }
+            </style>
 
-                    .o_offline_button:focus-visible {
-                        outline: none;
-                        box-shadow: 0 0 0 3px rgba(113, 75, 103, 0.22);
-                    }
-
-                    .o_offline_last_checked {
-                        font-size: 12px;
-                        line-height: 18px;
-                        color: #9ca3af;
-                    }
-
-                    .o_offline_hint {
-                        margin-top: 32px;
-                        padding-top: 20px;
-
-                        border-top: 1px solid #e5e7eb;
-
-                        font-size: 12px;
-                        line-height: 18px;
-                        color: #9ca3af;
-
-                        text-align: left;
-                    }
-
-                    /* Dark mode */
-
-                    body.o_offline_dark {
-                        background: #1f232b;
-                        color: #e5e7eb;
-                    }
-
-                    body.o_offline_dark .o_offline_card {
-                        background: #262a33;
-                        border-color: #373c47;
-
-                        box-shadow:
-                            0 1px 2px rgba(0, 0, 0, 0.2),
-                            0 8px 24px rgba(0, 0, 0, 0.15);
-                    }
-
-                    body.o_offline_dark .o_offline_brand_name {
-                        color: #f3f4f6;
-                    }
-
-                    body.o_offline_dark .o_offline_brand_context,
-                    body.o_offline_dark .o_offline_status,
-                    body.o_offline_dark .o_offline_description {
-                        color: #9ca3af;
-                    }
-
-                    body.o_offline_dark .o_offline_title {
-                        color: #f9fafb;
-                    }
-
-                    body.o_offline_dark .o_offline_hint {
-                        border-color: #373c47;
-                        color: #6b7280;
-                    }
-
-                    body.o_offline_dark .o_offline_last_checked {
-                        color: #6b7280;
-                    }
-
-                    /* Mobile */
-
-                    @media (max-width: 576px) {
-                        .o_offline_page {
-                            padding: 20px 16px;
-                        }
-
-                        .o_offline_card {
-                            padding: 28px 24px;
-                            border-radius: 10px;
-                        }
-
-                        .o_offline_header {
-                            margin-bottom: 28px;
-                        }
-
-                        .o_offline_title {
-                            font-size: 24px;
-                            line-height: 32px;
-                        }
-
-                        .o_offline_description {
-                            font-size: 14px;
-                            line-height: 22px;
-                        }
-
-                        .o_offline_actions {
-                            align-items: flex-start;
-                            flex-direction: column;
-                            gap: 12px;
-                        }
-
-                        .o_offline_button {
-                            width: 100%;
-                        }
-                    }
-
-                    @media (prefers-reduced-motion: reduce) {
-                        body,
-                        .o_offline_button {
-                            transition: none;
-                        }
-                    }
-                </style>
-
-                <meta name="viewport" content="width=device-width, initial-scale=1"/>
-            </t>
+            <meta name="viewport" content="width=device-width, initial-scale=1"/>
+        </t>
+        <t t-call="web.layout"
+            html_data="{'style': 'height: 100%;'}"
+            title.translate="Connection lost"
+            head="head">
 
             <main class="o_offline_page">
                 <section class="o_offline_card" aria-labelledby="offline-title">

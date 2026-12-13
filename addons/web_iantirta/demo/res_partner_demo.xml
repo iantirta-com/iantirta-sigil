@@ -53,7 +53,7 @@
             <field name="email">info@kayuindahnusantara.id</field>
             <field name="phone">+62 21 8899 1122</field>
             <field name="website">http://www.kayuindahnusantara.id</field>
-            <field name="image_1920" type="base64" file="base/static/img/res_partner_1-image.png"/>
+            <field name="image_1920" type="bytes" file="base/static/img/res_partner_1-image.png"/>
             <field name="vat">01.234.567.8-091.000</field>
         </record>
 
@@ -69,7 +69,7 @@
             <field name="email">finance@mitrausahasejahtera.id</field>
             <field name="phone">+62 21 7712 3344</field>
             <field name="website">http://www.mitrausahasejahtera.id</field>
-            <field name="image_1920" type="base64" file="base/static/img/res_partner_2-image.png"/>
+            <field name="image_1920" type="bytes" file="base/static/img/res_partner_2-image.png"/>
             <field name="vat">02.345.678.9-092.000</field>
         </record>
 
@@ -85,7 +85,7 @@
             <field name="email">info@furniturkreasi.id</field>
             <field name="phone">+62 31 8899 5566</field>
             <field name="website">http://www.furniturkreasi.id</field>
-            <field name="image_1920" type="base64" file="base/static/img/res_partner_3-image.png"/>
+            <field name="image_1920" type="bytes" file="base/static/img/res_partner_3-image.png"/>
             <field name="vat">03.456.789.0-093.000</field>
         </record>
 
@@ -101,7 +101,7 @@
             <field name="email">info@solusimatra.id</field>
             <field name="phone">+62 251 7788 9900</field>
             <field name="website">http://www.solusimatra.id</field>
-            <field name="image_1920" type="base64" file="base/static/img/res_partner_4-image.png"/>
+            <field name="image_1920" type="bytes" file="base/static/img/res_partner_4-image.png"/>
             <field name="vat">04.567.890.1-094.000</field>
         </record>
 
@@ -145,7 +145,7 @@
             <field name="country_id" ref="base.id"/>
             <field name="email">finance@sentrabisnis.id</field>
             <field name="phone">+62 21 5221 3344</field>
-            <field name="image_1920" type="base64" file="base/static/img/res_partner_10-image.jpg"/>
+            <field name="image_1920" type="bytes" file="base/static/img/res_partner_10-image.jpg"/>
             <field name="vat">10.123.456.7-100.000</field>
         </record>
 
@@ -161,7 +161,7 @@
             <field name="country_id" ref="base.id"/>
             <field name="email">info@azureinterior.id</field>
             <field name="website">http://www.azure-interior.id</field>
-            <field name="image_1920" type="base64" file="base/static/img/res_partner_12-image.png"/>
+            <field name="image_1920" type="bytes" file="base/static/img/res_partner_12-image.png"/>
             <field name="vat">12.234.567.8-102.000</field>
         </record>
 
@@ -176,7 +176,7 @@
             <field name="phone">+62 31 7888 2233</field>
             <field name="country_id" ref="base.id"/>
             <field name="website">http://www.kayulestari.id</field>
-            <field name="image_1920" type="base64" file="base/static/img/res_partner_18-image.png"/>
+            <field name="image_1920" type="bytes" file="base/static/img/res_partner_18-image.png"/>
             <field name="vat">18.345.678.9-108.000</field>
         </record>
 

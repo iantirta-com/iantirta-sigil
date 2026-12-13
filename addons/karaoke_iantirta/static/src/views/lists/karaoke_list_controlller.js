@@ -37,7 +37,7 @@ export class KaraokeListController extends ListController {
             downloads: {
                 isAvailable: () => this.isKaraokeDownloadsEnable,
                 sequence: 0,
-                icon: 'fa fa-download',
+                icon: 'download',
                 description: _t("Downloads"),
                 callback: () => this.KaraokeDownloads(),
             }

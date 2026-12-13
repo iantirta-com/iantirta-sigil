@@ -12,13 +12,13 @@
                         t-att-disabled="state.isDownloading">
                     
                     <t t-if="isThisRecordDownloading">
-                        <i class="fa fa-spinner fa-spin me-1"/> Downloading...
+                        <i class="oi oi-spin me-1" data-icon="progress_activity"/> Downloading...
                     </t>
                     <t t-elif="isOtherRecordDownloading">
-                        <i class="fa fa-hourglass-half me-1"/> Background Download Active...
+                        <i class="oi me-1" data-icon="hourglass_bottom"/> Background Download Active...
                     </t>
                     <t t-else="">
-                        <i class="fa fa-download me-1"/> Download Video (<t t-esc="totalFilesCount"/> chunks)
+                        <i class="oi me-1" data-icon="download"/> Download Video (<t t-esc="totalFilesCount"/> chunks)
                     </t>
                 </button>
                 
@@ -36,7 +36,7 @@
                 </span>
                 
                 <span t-if="state.errorMessage and isThisRecordDownloading" class="ms-3 text-danger">
-                    <i class="fa fa-exclamation-triangle me-1"/> <t t-esc="state.errorMessage"/>
+                    <i class="oi me-1" data-icon="warning"/> <t t-esc="state.errorMessage"/>
                 </span>
             </div>
 

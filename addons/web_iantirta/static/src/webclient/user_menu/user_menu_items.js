@@ -36,7 +36,7 @@ const userMenuRegistry = registry.category("user_menuitems");
 // if (supportItem) {
 //     userMenuRegistry.add("support", (env) => {
 //         const res = supportItem(env);
-//         res.icon = "fa-question-circle";
+//         res.icon = "help";
 //         return res;
 //     }, {force: true});
 // }
@@ -44,7 +44,7 @@ const userMenuRegistry = registry.category("user_menuitems");
 // if (shortcutItem) {
 //     userMenuRegistry.add("shortcuts", (env) => {
 //         const res = shortcutItem(env);
-//         res.icon = "fa-keyboard-o";
+//         res.icon = "keyboard";
 //         res.description = markup`
 //             <div class="d-flex align-items-center justify-content-between p-0 w-100">
 //                 <span>${_t("Shortcuts")}</span>
@@ -58,7 +58,7 @@ const userMenuRegistry = registry.category("user_menuitems");
 // if (prefItem) {
 //     userMenuRegistry.add("preferences", (env) => {
 //         const res = prefItem(env);
-//         res.icon = "fa-sliders";
+//         res.icon = "tune";
 //         return res;
 //     }, {force:true});
 // }
@@ -67,7 +67,7 @@ const userMenuRegistry = registry.category("user_menuitems");
 // if (accountItem) {
 //     userMenuRegistry.add("odoo_account", (env) => {
 //         const res = accountItem(env);
-//         res.icon = "fa-user-circle-o";
+//         res.icon = "account_circle";
 //         res.hide = !env.debug;
 //         return res;
 //     }, {force:true});
@@ -77,7 +77,7 @@ const userMenuRegistry = registry.category("user_menuitems");
 // if (pwaItem) {
 //     userMenuRegistry.add("install_pwa", (env) => {
 //         const res = pwaItem(env);
-//         res.icon = "fa-download";
+//         res.icon = "download";
 //         return res;
 //     }, {force:true});
 // }
@@ -89,7 +89,7 @@ if (logoutItem) {
         const res = logoutItem(env);
         res.description = markup`
             <div class="text-danger d-flex align-items-center gap-2 p-0 w-100">
-                <i class="fa fa-fw fa-sign-out"></i>
+                <i class="oi oi-fw" data-icon="logout"></i>
                 ${_t(res.description)}
             </div>`;
         logout_sequence = res.sequence;

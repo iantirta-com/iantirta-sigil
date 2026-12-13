@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <sigil>
     <template id="web.login_layout" name="Login Layout">
-        <t t-call="web.frontend_layout">
-            <t t-set="html_data" t-value="{'style': 'height: 100%;'}" />
-            <t t-set="body_classname" t-value="'o_sigil_login_body'" />
-            <t t-set="no_header" t-value="True" />
-            <t t-set="no_footer" t-value="True" />
-            <div class="o_kplus_login">
+        <t t-call="web.frontend_layout"
+            html_data="{'style': 'height: 100%;'}"
+            body_classname.f="o_sigil_login_body"
+            no_header="True"
+            no_footer="True">
+            <div class="o_kplus_login z">
                 <!-- LOGIN SIDE -->
                 <section class="o_kplus_login_side">
                     <div class="o_kplus_brand">

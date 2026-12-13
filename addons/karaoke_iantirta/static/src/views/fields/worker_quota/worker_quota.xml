@@ -121,7 +121,7 @@
                                     Next refill
                                 </div>
                                 <div class="fw-semibold">
-                                    <i class="fa fa-refresh me-1"/>
+                                    <i class="oi me-1" data-icon="refresh"/>
                                     <t t-esc="data.refillTime"/>
                                 </div>
                             </div>
@@ -179,7 +179,7 @@
                     <t t-else="">
 
                         <div class="text-muted py-2">
-                            <i class="fa fa-info-circle me-1"/>
+                            <i class="oi oi-filled me-1" data-icon="info"/>
                             No confirmed Colab quota information available.
                         </div>
 
@@ -221,12 +221,12 @@
                     
                     <!-- Refresh Time Footer -->
                     <div class="text-muted mt-2" style="font-size: 0.8em;">
-                        <i class="fa fa-refresh me-1"/> Resets: <t t-esc="data.refreshTime"/>
+                        <i class="oi me-1" data-icon="refresh"/> Resets: <t t-esc="data.refreshTime"/>
                     </div>
                 </t>
                 
                 <t t-else="">
-                    <span class="text-muted"><i class="fa fa-info-circle me-1"/> No quota data available.</span>
+                    <span class="text-muted"><i class="oi oi-filled me-1" data-icon="info"/> No quota data available.</span>
                 </t>
             </t>
         </div>

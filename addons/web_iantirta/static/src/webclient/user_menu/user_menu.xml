@@ -9,7 +9,7 @@
         <xpath expr="//t[@t-out='element.description']" position="replace">
             <div class="d-flex align-items-center gap-2 p-0 w-100">
                 <t t-if="element.icon">
-                    <i t-attf-class="fa fa-fw {{element.icon}}"></i>
+                    <i t-attf-class="oi oi-fw {{element.icon}}"></i>
                 </t>
                 <t t-out="element.description"/>
             </div>

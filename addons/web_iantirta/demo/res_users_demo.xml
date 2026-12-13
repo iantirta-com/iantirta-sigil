@@ -39,7 +39,7 @@
             <field name="signature" type="html"><div>Budi Santoso</div></field>
             <field name="company_id" ref="base.main_company"/>
             <field name="group_ids" eval="[Command.set([ref('base.group_user'), ref('base.group_partner_manager'), ref('base.group_allow_export')])]"/>
-            <field name="image_1920" type="base64" file="base/static/img/user_demo-image.png"/>
+            <field name="image_1920" type="bytes" file="base/static/img/user_demo-image.png"/>
         </record>
 
         <record id="base.partner_demo" model="res.partner">
@@ -62,7 +62,7 @@
             <field name="email">admin@nusantarateknologi.id</field>
             <field name="tz">Asia/Jakarta</field>
             <field name="user_id" ref="base.user_admin"/>
-            <field name="image_1920" type="base64" file="base/static/img/partner_root-image.png"/>
+            <field name="image_1920" type="bytes" file="base/static/img/partner_root-image.png"/>
         </record>
 
         <record id="base.user_admin" model="res.users">
@@ -79,7 +79,7 @@
             <field name="zip">40115</field>
             <field name="country_id" ref="base.id"/>
             <field name="company_name">PT Nusantara Teknologi Indonesia</field>
-            <field name="image_1920" type="base64" file="base/static/img/partner_demo_portal.png"/>
+            <field name="image_1920" type="bytes" file="base/static/img/partner_demo_portal.png"/>
             <field name="phone">+62 813-6677-8899</field>
         </record>
 

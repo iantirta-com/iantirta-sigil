@@ -11,7 +11,7 @@ class DownloadProgressUI {
         this.container.innerHTML = `
             <div class="toast show bg-white shadow-lg" role="alert">
                 <div class="toast-header bg-primary text-white">
-                    <i class="fa fa-download me-2"></i>
+                    <i class="oi me-2" data-icon="download"></i>
                     <strong class="me-auto" id="dl-title">Initializing...</strong>
                     <small id="dl-stats">0/0</small>
                 </div>
