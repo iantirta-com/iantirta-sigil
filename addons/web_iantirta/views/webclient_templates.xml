@@ -578,4 +578,18 @@
             </main>
         </t>
     </template>
+
+    <template id="web.brand_promotion_message" name="Brand Promotion Message">
+        <t t-set="sigil_logo">
+            <strong>
+                <a target="_blank"
+                    t-attf-href="http://www.iantirta.com?utm_source=db&amp;utm_medium=#{_utm_medium}">
+                    Sigil
+                </a>
+            </strong>
+        </t>
+        <t t-set="final_message">Powered by %s%s</t>
+        <t t-out="final_message % (sigil_logo, _message and ('- ' + _message) or '')"/>
+    </template>
+
 </sigil>
