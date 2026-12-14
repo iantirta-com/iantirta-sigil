@@ -3,8 +3,8 @@
     <t t-name="karaoke_iantirta.LogEntriesField">
         <pre class="text-nowrap" style="max-height: 400px;">
             <t t-if="this.logs.length > 0">
-                <t class="d-flex" t-foreach="logs" t-as="log" t-key="log_index">
-                    <div t-out='stripLogAnsi(log)'/>
+                <t class="d-flex" t-foreach="this.logs" t-as="log" t-key="log_index">
+                    <div t-out='this.stripLogAnsi(log)'/>
                 </t>
             </t>
             <div t-else="" class="text-muted fst-italic">

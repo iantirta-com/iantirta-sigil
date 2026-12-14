@@ -1,14 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
     <t t-name="karaoke_iantirta.KaraokeDownloadUris">
-        <t t-if="totalFilesCount > 0">
+        <t t-if="this.totalFilesCount > 0">
+            <t t-set="state" t-value="this.state"/>
+            <t t-set="props" t-value="this.props"/>
             <t t-set="isThisRecordDownloading" t-value="state.isDownloading and state.activeResId === props.record.resId"/>
             <t t-set="isOtherRecordDownloading" t-value="state.isDownloading and state.activeResId !== props.record.resId"/>
 
             <div class="d-flex align-items-center">
                 <button type="button" 
                         class="btn btn-primary" 
-                        t-on-click="onClickDownload"
+                        t-on-click="this.onClickDownload"
                         t-att-disabled="state.isDownloading">
                     
                     <t t-if="isThisRecordDownloading">
@@ -18,7 +20,7 @@
                         <i class="oi me-1" data-icon="hourglass_bottom"/> Background Download Active...
                     </t>
                     <t t-else="">
-                        <i class="oi me-1" data-icon="download"/> Download Video (<t t-esc="totalFilesCount"/> chunks)
+                        <i class="oi me-1" data-icon="download"/> Download Video (<t t-out="this.totalFilesCount"/> chunks)
                     </t>
                 </button>
                 
@@ -27,16 +29,16 @@
                         Merging chunks into video file...
                     </t>
                     <t t-else="">
-                        <t t-esc="formatBytes(state.downloadedBytes)"/> 
+                        <t t-out="this.formatBytes(state.downloadedBytes)"/> 
                         <t t-if="state.totalBytes > 0">
-                            / <t t-esc="formatBytes(state.totalBytes)"/>
+                            / <t t-out="this.formatBytes(state.totalBytes)"/>
                         </t>
-                        (<t t-esc="state.progressPercent"/>%)
+                        (<t t-out="state.progressPercent"/>%)
                     </t>
                 </span>
                 
                 <span t-if="state.errorMessage and isThisRecordDownloading" class="ms-3 text-danger">
-                    <i class="oi me-1" data-icon="warning"/> <t t-esc="state.errorMessage"/>
+                    <i class="oi me-1" data-icon="warning"/> <t t-out="state.errorMessage"/>
                 </span>
             </div>
 
