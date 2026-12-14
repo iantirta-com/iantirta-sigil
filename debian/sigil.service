@@ -4,8 +4,8 @@ After=network.target
 
 [Service]
 Type=simple
-User=odoo
-Group=odoo
+User=sigil
+Group=sigil
 ExecStart=/usr/bin/sigil --config /etc/sigil/odoo.conf --logfile /var/log/sigil/sigil-server.log
 KillMode=mixed
 
