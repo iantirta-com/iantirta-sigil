@@ -41,6 +41,7 @@ Long description of module's purpose
     },
     'data': [
         'data/res_company_data.xml',
+        'data/res_partner_data.xml',
         'views/webclient_templates.xml',
         "views/res_users_identitycheck_views.xml",
     ],

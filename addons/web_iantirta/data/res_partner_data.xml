@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<sigil>
+    <data noupdate="True">
+        <record model="res.partner" id="base.partner_root">
+            <field name="email">sigilbot@example.com</field>
+        </record>
+    </data>
+</sigil>

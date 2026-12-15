@@ -55,7 +55,7 @@ class WebManifest(WebManifest):
             return body
 
     def _icon_path(self):
-        return 'web/static/img/sigil-icon-192x192.png'
+        return 'web_iantirta/static/img/sigil-icon-192x192.png'
 
     @route('/sigil/offline')
     def offline(self):

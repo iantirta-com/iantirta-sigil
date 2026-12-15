@@ -1,5 +1,5 @@
 {
-    'name': "Website/Website",
+    'name': "Website Iantirta",
     'category': 'Website/Website',
     'summary': "Patch Enterprise website builder",
     'author': "iantirta.com",

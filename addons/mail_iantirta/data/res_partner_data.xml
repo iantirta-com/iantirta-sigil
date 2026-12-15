@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<sigil>
+    <data noupdate="1">
+
+        <record id="base.partner_root" model="res.partner">
+            <field name="name">SigilBot</field>
+            <!-- <field name="image_1920" type="bytes" file="mail_iantirta/static/src/img/sigilbot.webp"/> -->
+        </record>
+
+    </data>
+</sigil>
