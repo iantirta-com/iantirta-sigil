@@ -11,7 +11,7 @@
 <t t-out="j8yrzlAbXE"/>
         </xpath>
         <xpath expr="//link[@type='image/x-icon']" position="replace">
-            <link type="image/svg+xml" rel="shortcut icon" t-att-href="x_icon or '/web_iantirta/static/img/favicon.svg'"/>
+            <link type="image/x-icon" rel="shortcut icon" t-att-href="x_icon or '/web_iantirta/static/img/favicon.ico'"/>
         </xpath>
         <title t-out="title or 'Odoo'" position="replace">
             <title t-out="title or 'Sigil'"/>
@@ -592,4 +592,11 @@
         <t t-out="final_message % (sigil_logo, _message and ('- ' + _message) or '')"/>
     </template>
 
+    <template inherit_id="web.login" id="login" name="Login">
+        <!--
+        <xpath expr="//t[@t-set='head']" position="replace">
+            Ok
+        </xpath>
+        -->
+    </template>
 </sigil>
