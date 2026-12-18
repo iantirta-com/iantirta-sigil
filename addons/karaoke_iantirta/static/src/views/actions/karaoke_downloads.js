@@ -194,7 +194,7 @@ export function useKaraokeDownloads(env, model) {
             records = await root.model.orm.searchRead(root.resModel, root.domain, [
                 "title", "download_uris"
             ], {
-                limit: root.model.activeIdsLimit,
+                // limit: root.model.activeIdsLimit,
                 context: root.context,
             });
         }

@@ -9,6 +9,8 @@ export class KaraokeListController extends ListController {
 
     setup() {
         super.setup();
+        window.k = this;
+        console.log("this", this);
         this.isKaraokeDownloadsEnable = true;
         this.KaraokeDownloads = useKaraokeDownloads(this.env, this.model);
     }
