@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<templates xml:space="preserve">
+
+    <t t-name="karaoke_iantirta.FieldVideoPreview">
+        <div class="o_sigil_video o_video_preview position-relative border-0 p-3">
+            <div t-if="this.state.src and !this.state.errorMessage and !this.state.isValidatingUrl" class="o_video_dialog_preview_text mb-2">Preview</div>
+            <div class="media_iframe_video">
+                <div t-att-class="this.state.options?.isVertical?.isActive ? 'media_iframe_video_size_for_vertical' : 'media_iframe_video_size'"/>
+                <div t-if="this.state.isValidatingUrl" class="o_video_dialog_loading position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center">
+                    <span class="spinner-border text-muted" role="status">
+                        <span class="visually-hidden">Checking the video…</span>
+                    </span>
+                </div>
+                <t t-elif="this.state.src and !this.state.errorMessage">
+                    <VideoIframe src="this.state.src"/>
+                </t>
+                <div t-if="this.state.errorMessage" class="alert alert-warning o_video_dialog_iframe mw-100 mh-100 mb-2 mt-2" t-out="this.state.errorMessage"/>
+            </div>
+        </div>
+    </t>
+
+</templates>

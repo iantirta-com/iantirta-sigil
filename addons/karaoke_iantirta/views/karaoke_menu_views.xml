@@ -28,16 +28,9 @@
                 </header>
                 <sheet string="Song">
                     <separator string="Song" style="margin-top: 0 !important;"/>
-                    <div class="d-flex justify-content-between flex-column flex-sm-row gap-2" style="margin-bottom: 20px;">
-                        <div>
-                            <field
-                                name="thumbnail_url"
-                                widget="image_url"
-                                class="text-start"
-                                options="{'size': [0,90],}"
-                            />
-                        </div>
-                        <div class="flex-fill w-100">
+                    <div class="row mx-0">
+                        <field class='col-md-6' name='source_url' widget='karaoke_video_preview'/>
+                        <div class="col">
                             <field class="h5" name="title" placeholder="track name.."/>
                             <field name="artist"/>
                             <div class="d-flex gap-2 flex-wrap">
