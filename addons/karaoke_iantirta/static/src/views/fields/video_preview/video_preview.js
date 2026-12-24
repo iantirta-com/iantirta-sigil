@@ -2,7 +2,7 @@ import { _t } from "@web/core/l10n/translation";
 import {
     Component,
     useProps,
-    onMounted,
+    useEffect,
     proxy,
     t
 } from "@odoo/owl";
@@ -34,10 +34,11 @@ export class FieldVideoPreview extends Component {
             isValidatingUrl: false,
         });
 
-        onMounted(() => {
+        useEffect(() => {
             if (this.src) {
                 this.parseVideoUrl(this.src);
             }
+            console.debug('useEffect called', this.state.src, this.src);
         });
     }
 
