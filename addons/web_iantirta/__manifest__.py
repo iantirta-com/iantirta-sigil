@@ -9,7 +9,8 @@ Long description of module's purpose
     'category': 'Hidden',
     'version': '0.1',
     "license": "Other OSI approved licence",
-    'depends': ['web'],
+    'depends': ['web', 'base_setup'],
+    'auto_install': True,
     'assets': {
         'web._assets_primary_variables': [
             ('before', 'web/static/src/scss/primary_variables.scss',
@@ -44,6 +45,7 @@ Long description of module's purpose
         'data/res_partner_data.xml',
         'views/webclient_templates.xml',
         "views/res_users_identitycheck_views.xml",
+        'views/res_config_settings_views.xml',
     ],
     'demo': [
         'demo/res_users_demo.xml',

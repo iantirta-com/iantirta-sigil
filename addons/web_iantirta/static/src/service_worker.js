@@ -133,6 +133,7 @@ self.addEventListener("fetch", (event) => {
         // request.mode = navigate isn't supported in all browsers => check for http header accept:text/html
         event.request.headers.get("accept").includes("text/html")
     ) {
+        console.debug(event)
         event.respondWith(navigateOrDisplayOfflinePage(event.request));
     }
 });

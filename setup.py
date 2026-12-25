@@ -7,7 +7,7 @@ from setuptools import find_namespace_packages, setup
 from os.path import join, dirname
 
 
-exec(open(join(dirname(__file__), 'sigil/.odoo/odoo/release.py'), 'rb').read())  # Load release variables
+exec(open(join(dirname(__file__), 'sigil/release.py'), 'rb').read())  # Load release variables
 lib_name = 'sigil'
 
 setup(
@@ -24,53 +24,5 @@ setup(
     packages=find_namespace_packages(),
     package_dir={'%s' % lib_name: 'sigil'},
     include_package_data=True,
-    install_requires=[
-        'asn1crypto',
-        'babel >= 1.0',
-        'cbor2',
-        'chardet',
-        'cryptography',
-        'docutils',
-        'geoip2',
-        'gevent',
-        'greenlet',
-        'h11',
-        'idna',
-        'Jinja2',
-        'lxml',  # windows binary http://www.lfd.uci.edu/~gohlke/pythonlibs/
-        'lxml_html_clean',
-        'libsass',
-        'MarkupSafe',
-        'num2words',
-        'ofxparse',
-        'openpyxl',
-        'passlib',
-        'pillow',  # windows binary http://www.lfd.uci.edu/~gohlke/pythonlibs/
-        'polib',
-        'psutil',  # windows binary code.google.com/p/psutil/downloads/list
-        'psycopg2 >= 2.2',
-        'pyopenssl',
-        'pypdf',
-        'pyserial',
-        'python-dateutil',
-        'python-stdnum',
-        'pyusb >= 1.0.0b1',
-        'qrcode',
-        'reportlab',  # windows binary pypi.python.org/pypi/reportlab
-        'rjsmin',
-        'requests',
-        'urllib3',
-        'vobject',
-        'werkzeug',
-        'xlrd',
-        'xlsxwriter',
-        'zeep',
-    ],
     python_requires='>=' + ".".join(map(str, MIN_PY_VERSION)),
-    extras_require={
-        'ldap': ['python-ldap'],
-    },
-    tests_require=[
-        'freezegun',
-    ],
 )

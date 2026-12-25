@@ -1,6 +1,6 @@
 
 import { patch } from "@web/core/utils/patch";
-import { router, parseSearchQuery, parseHash } from "@web/core/browser/router";
+import { router, parseSearchQuery, parseHash, startRouter } from "@web/core/browser/router";
 import { isNumeric } from "@web/core/utils/strings";
 import { isDisplayStandalone } from "@web/core/browser/feature_detection";
 import { omit } from "@web/core/utils/objects";
@@ -9,7 +9,6 @@ import { location, browser } from "@web/core/browser/browser";
 
 patch(router, {
     stateToUrl(state) {
-        console.log("STATE TO URL PATCHED", state);
         return super.stateToUrl(state).replace("odoo", "sigil");
     },
 
@@ -117,4 +116,5 @@ if (router.shareUrl) {
 
 // Since the patch for `stateToUrl` and `urlToState` is executed
 // after the router state was already initialized, it has to be replaced.
-router.replaceState(router.urlToState(new URL(location)));
+// router.replaceState(router.urlToState(new URL(location)));
+startRouter();

@@ -19,6 +19,9 @@
     </template>
 
     <template id="web.login_layout" name="Login Layout">
+        <t t-set="head">
+            <t t-out="head"/>
+        </t>
         <t t-call="web.frontend_layout"
             html_data="{'style': 'height: 100%;'}"
             body_classname.f="o_sigil_login_body"
@@ -522,8 +525,8 @@
 
                     <header class="o_offline_header">
                         <img
-                            t-attf-src="data:image/png;base64,{{sigil_icon}}"
-                            alt="Sigil"
+                            t-attf-src="data:image/png;base64,{{sigil_icon.to_base64()}}"
+                            alt="Sigil logo"
                             class="o_offline_logo"
                         />
 
@@ -593,10 +596,30 @@
     </template>
 
     <template inherit_id="web.login" id="login" name="Login">
-        <!--
         <xpath expr="//t[@t-set='head']" position="replace">
-            Ok
+            <t t-set="head">
+                <t t-if="disable_opengraph">
+                    <!-- Open Graph / Facebook -->
+                    <meta property="og:site_name" content="Sigil"/>
+                    <meta property="og:type" content="website"/>
+                    <meta property="og:url" t-att-content="og_url"/>
+                    <meta property="og:title" t-att-content="og_title"/>
+                    <meta property="og:description" content="All your business on one platform. Simple, efficient, yet affordable!"/>
+                    <meta property="og:image" t-att-content="og_image_url"/>
+                    <meta property="og:image:alt" content="All your business on one platform. Simple, efficient, yet affordable!"/>
+                    <meta property="og:image:width" content="747"/>
+                    <meta property="og:image:height" content="420"/>
+                    <!-- Twitter -->
+                    <meta name="twitter:card" content="summary_large_image"/>
+                    <meta name="twitter:site" content="@Sigil"/>
+                    <meta name="twitter:url" t-att-content="og_url"/>
+                    <meta name="twitter:domain" t-att-content="og_domain"/>
+                    <meta name="twitter:title" t-att-content="og_title"/>
+                    <meta name="twitter:description" content="All your business on one platform. Simple, efficient, yet affordable!"/>
+                    <meta name="twitter:image" t-att-content="og_image_url"/>
+                    <meta name="twitter:image:alt" content="All your business on one platform. Simple, efficient, yet affordable!"/>
+                </t>
+            </t>
         </xpath>
-        -->
     </template>
 </sigil>

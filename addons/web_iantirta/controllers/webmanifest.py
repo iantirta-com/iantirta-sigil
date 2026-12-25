@@ -2,7 +2,7 @@ from urllib.parse import unquote, urlencode
 
 from odoo.addons.web.controllers.webmanifest import WebManifest
 from odoo.http import request, route
-from odoo.tools import file_open
+from odoo.tools import file_open, BinaryBytes
 
 
 class WebManifest(WebManifest):
@@ -59,7 +59,12 @@ class WebManifest(WebManifest):
 
     @route('/sigil/offline')
     def offline(self):
-        return super().offline()
+        """ Returns the offline page delivered by the service worker """
+        with file_open(self._icon_path(), 'rb') as f:
+            icon = BinaryBytes(f.read())
+        return request.render('web.webclient_offline', {
+            'sigil_icon': icon,
+        })
 
     @route()
     def scoped_app(self, app_id, path='', app_name=''):

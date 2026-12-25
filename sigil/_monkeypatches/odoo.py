@@ -27,8 +27,26 @@ def patch_etree_parse_rng():
     etree.parse = patch_etree_parse
 
 
+def patch_database_manager():
+    ori_file_open = odoo.tools.misc.file_open
+
+    database_manager_files = {
+        "web/static/src/public/database_manager.qweb.html",
+        "web/static/src/public/database_manager.master_input.qweb.html",
+        "web/static/src/public/database_manager.create_form.qweb.html",
+    }
+
+    def patch_file_open(name: str, *args, **kwargs):
+        if name in database_manager_files:
+            name = name.replace('web/', 'web_iantirta/')
+        return ori_file_open(name, *args, **kwargs)
+
+    odoo.tools.misc.file_open = patch_file_open
+
+
 def patch_module():
     odoo.release.author = "iantirta.com"
     # odoo.release.author_email = 'info@iantirta.com'
     convert.xml_import.DATA_ROOTS.append("sigil")
     patch_etree_parse_rng()
+    patch_database_manager()

@@ -10,7 +10,7 @@ from odoo.http.session import authenticate
 from odoo.tools import _
 from odoo.tools.urls import urljoin
 
-from .utils import og_title_from_path
+from .utils import og_title_from_path, _get_login_redirect_url
 
 
 class Home(HomeController):
@@ -28,6 +28,9 @@ class Home(HomeController):
     ])
     def web_client(self, s_action=None, **kw):
         return super().web_client(s_action=s_action, **kw)
+
+    def _login_redirect(self, uid, redirect=None):
+        return _get_login_redirect_url(uid, redirect)
 
     @route()
     def web_login(self, redirect=None, **kw):
