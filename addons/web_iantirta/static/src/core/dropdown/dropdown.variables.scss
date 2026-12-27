@@ -1,0 +1,19 @@
+
+// = Menus: surface-container, corner lg, 4px inner padding; the items' 12px
+// corner (radius - padding) is derived in overlays.scss and by web_enterprise.
+$dropdown-bg: m3-color('surface-container') !default;
+// Dark: shadows don't show on dark surfaces, an outline separates the menu.
+$dropdown-border-width: if($m3-scheme == 'dark', 1px, 0) !default;
+$dropdown-border-color: m3-color('outline-variant') !default;
+$dropdown-border-radius: o-to-rem(map-get($m3-shape-corners, 'large')) !default;
+$dropdown-padding-x: o-to-rem(4) !default;
+$dropdown-padding-y: o-to-rem(4) !default;
+$dropdown-box-shadow: $m3-elevation-2 !default;
+$dropdown-item-padding-y: o-to-rem(10) !default;
+$dropdown-link-hover-color: m3-color('on-surface') !default;
+$dropdown-link-hover-bg: rgba(m3-color('on-surface'), map-get($m3-state-opacities, 'hover')) !default;
+$dropdown-link-active-color: m3-color('on-secondary-container') !default;
+$dropdown-link-active-bg: m3-color('secondary-container') !default;
+$dropdown-header-color: m3-color('on-surface-variant') !default;
+$dropdown-header-padding-y: o-to-rem(8) !default;
+$dropdown-divider-bg: m3-color('outline-variant') !default;

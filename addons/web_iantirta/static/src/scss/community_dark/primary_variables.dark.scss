@@ -1,0 +1,8 @@
+///
+/// Community dark mode, loaded right after primary_variables.scss (grays,
+/// white/black, surfaces and roles are already flipped there). Removed by the
+/// Enterprise bridge: web_enterprise's primary_variables.dark.scss covers it.
+///
+
+$o-webclient-color-scheme: dark !default;
+$o-form-lightsecondary: $o-gray-300 !default;

@@ -1,0 +1,160 @@
+// = M3 fields (colors: fields.variables.scss)
+// ============================================================================
+
+// Form fields, except x2many lists and the fields in them (the list's).
+$-m3-field: '.o_form_view .o_field_widget:not(:has(.o_list_renderer), .o_list_renderer *)';
+
+// = Desktop: M3 filled fields, without boxing every field
+// ----------------------------------------------------------------------------
+// Odoo keeps the indicator transparent at rest; hover shows it with the
+// container fill, focus thickens it. Below md, form_controller_m3.scss boxes
+// each field instead.
+@include media-breakpoint-up(md) {
+    // Lowest specificity: Odoo's required / focus / invalid colors still win.
+    :where(#{$-m3-field}) {
+        --o-input-border-color: var(--m3-sys-color-on-surface-variant);
+    }
+
+    // Enterprise has no horizontal padding, which the fill needs. Community's
+    // 4px: more would overflow the tight inline fields.
+    :where(#{$-m3-field}) .o_input:not(.o_input .o_input) {
+        transition: background-color var(--m3-sys-motion-spring-fast-effects),
+            border-color var(--m3-sys-motion-spring-fast-effects),
+            box-shadow var(--m3-sys-motion-spring-fast-effects);
+        padding-inline-start: 4px;
+        border-start-start-radius: var(--m3-sys-shape-corner-extra-small);
+        border-start-end-radius: var(--m3-sys-shape-corner-extra-small);
+    }
+
+    // An input's text sits $o-input-padding-y below its box top; readonly
+    // values and the label sit at the row top. Lift the box so all three
+    // share one baseline.
+    .o_form_view .o_inner_group .o_cell {
+        .o_input:not(.o_input .o_input) {
+            margin-top: -$o-input-padding-y;
+        }
+
+        // Absolutely placed on the wrapper for the unlifted input.
+        .o_dropdown_button,
+        .o_datepicker_button {
+            translate: 0 (-$o-input-padding-y);
+        }
+
+        // Tags pad 1px; the chips / input inside carry the text.
+        .o_field_tags.o_input {
+            margin-top: -1px;
+        }
+    }
+
+    #{$-m3-field} {
+        &:not(.o_field_invalid, .o_readonly_modifier):is(:hover, :focus-within) {
+            --o-input-background-color: var(--m3-sys-color-surface-container-highest);
+        }
+
+        &:focus-within .o_input:not(.o_input .o_input) {
+            box-shadow: inset 0 -1px 0 var(--o-input-border-color);
+        }
+
+        // M3: an invalid field stays red while it's being fixed (Odoo turns it to the focus color).
+        &.o_field_invalid:focus-within {
+            --o-input-border-color: #{map-get($theme-colors, 'danger')};
+        }
+    }
+}
+
+// = List cells: the edited cell is the field (list.scss draws its fill and
+// focus indicator), so required sub-fields don't add an underline of their own.
+// Mirrors Odoo's selector; invalid ones keep their error indicator.
+.o_list_renderer .o_data_row.o_selected_row > .o_data_cell:not(.o_readonly_modifier) > .o_column_group_field.o_required_modifier:not(.o_readonly_modifier):not(.o_invalid_cell) {
+    border-bottom-color: transparent;
+}
+
+// = Checkboxes (shape and colors: fields.variables.scss)
+// ----------------------------------------------------------------------------
+// 40px state layer (a rounded square: box-shadow follows the 2px corner).
+.form-check-input[type="checkbox"]:not(.form-switch *) {
+    &:hover:not(:disabled) {
+        box-shadow: 0 0 0 11px #{rgba(m3-color('on-surface'), map-get($m3-state-opacities, 'hover'))};
+    }
+
+    &:checked:hover:not(:disabled) {
+        box-shadow: 0 0 0 11px #{rgba($m3-brand, map-get($m3-state-opacities, 'hover'))};
+    }
+}
+
+.form-check-input:focus-visible {
+    outline: 3px solid var(--m3-sys-color-secondary);
+    outline-offset: 2px;
+}
+
+// = Boolean toggle: M3 switch (52x32 track, handle grows when on / pressed)
+// ----------------------------------------------------------------------------
+@function m3-switch-handle($radius, $color) {
+    @return escape-svg(url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-14 -14 28 28'><circle r='#{$radius}' fill='#{$color}'/></svg>"));
+}
+
+.o_form_view .o_boolean_toggle.form-switch:not(.o_list_renderer *) {
+    display: flex;
+    align-items: center;
+    gap: map-get($spacers, 2);
+    min-height: 32px;
+    padding-inline-start: 0;
+
+    .form-check-input {
+        flex: none;
+        float: none;
+        width: 52px;
+        height: 32px;
+        margin: 0;
+        border: 2px solid var(--m3-sys-color-outline);
+        border-radius: var(--m3-sys-shape-corner-full);
+        background-color: var(--m3-sys-color-surface-container-highest);
+        background-image: m3-switch-handle(8, m3-color('outline'));
+        background-position: left center;
+        background-size: contain;
+        transition: background-position var(--m3-sys-motion-spring-fast-spatial),
+            background-color var(--m3-sys-motion-spring-fast-effects),
+            border-color var(--m3-sys-motion-spring-fast-effects);
+
+        &:hover:not(:disabled) {
+            border-color: var(--m3-sys-color-outline);
+            background-image: m3-switch-handle(8, m3-color('on-surface-variant'));
+        }
+
+        &:checked {
+            &, &:hover:not(:disabled) {
+                border-color: $o-brand-primary;
+                background-color: $o-brand-primary;
+                background-image: m3-switch-handle(12, m3-color('on-primary'));
+                background-position: right center;
+            }
+        }
+
+        &:active:not(:disabled) {
+            &, &:checked {
+                background-image: m3-switch-handle(14, if($m3-scheme == 'dark', m3-color('on-surface-variant'), m3-color('outline')));
+            }
+
+            &:checked {
+                background-image: m3-switch-handle(14, m3-color('on-primary'));
+            }
+        }
+
+    }
+
+    // Odoo's hover (success border) is on the wrapper.
+    &:hover .form-check-input:not(:disabled):not(:checked) {
+        border-color: var(--m3-sys-color-outline);
+    }
+}
+
+// Other switches (list cells, menus) keep Odoo's size; on is the brand, not success.
+.form-switch:not(.o_switch_toggle) .form-check-input:checked {
+    border-color: $o-brand-primary;
+    background-color: $o-brand-primary;
+}
+
+.form-switch:not(.o_switch_toggle) .form-check-input:focus,
+.form-switch:not(.o_switch_toggle):hover .form-check-input:not(:disabled) {
+    border-color: var(--m3-sys-color-outline);
+}

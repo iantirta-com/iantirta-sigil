@@ -1,0 +1,15 @@
+///
+/// Community dark mode (removed by the Enterprise bridge, which relies on
+/// web_enterprise's bootstrap_overridden.dark.scss).
+///
+
+// Bootstrap's shadows use $black, which is white in dark mode.
+$box-shadow: 0 .5rem 1rem rgba(m3-color('shadow'), .3) !default;
+$box-shadow-sm: 0 .125rem .25rem rgba(m3-color('shadow'), .15) !default;
+$box-shadow-lg: 0 1rem 3rem rgba(m3-color('shadow'), .3) !default;
+$box-shadow-inset: inset 0 1px 2px rgba(m3-color('shadow'), .15) !default;
+
+// Odoo uses $white (black here) for this surface (menus/popovers: components/overlays).
+$nav-tabs-link-active-bg: $o-view-background-color !default;
+
+$input-placeholder-color: $o-gray-600 !default;

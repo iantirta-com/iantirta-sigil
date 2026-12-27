@@ -1,0 +1,54 @@
+// = M3 chips: many2many tags (font size stays per view, see --Tag-font-size)
+
+.o_tag {
+    // BadgeTag renders .rounded-pill; chips use corner small.
+    --#{$prefix}border-radius-pill: var(--m3-sys-shape-corner-small);
+    --#{$prefix}badge-padding-y: 4px;
+    --#{$prefix}badge-padding-x: 8px;
+    --#{$prefix}badge-font-weight: var(--m3-sys-typescale-label-medium-weight);
+    line-height: var(--m3-sys-typescale-label-medium-line-height);
+    letter-spacing: var(--m3-sys-typescale-label-large-tracking);
+
+    // No color: neutral M3 chip instead of Odoo's grey.
+    &.o_tag_color_0 {
+        &, &::after {
+            --background-color: var(--m3-sys-color-surface-container-highest);
+            --color: var(--m3-sys-color-on-surface-variant);
+        }
+    }
+}
+
+// Interactive chips: state layers (an inset shadow over the fill) fade in.
+.o_tag:is(.cursor-pointer, :has(.o_delete)) {
+    transition: box-shadow var(--m3-sys-motion-spring-fast-effects);
+
+    &:hover {
+        box-shadow: inset 0 0 0 100vmax color-mix(in srgb, currentColor calc(var(--m3-sys-state-hover-state-layer-opacity) * 100%), transparent);
+    }
+
+    &:active {
+        box-shadow: inset 0 0 0 100vmax color-mix(in srgb, currentColor calc(var(--m3-sys-state-pressed-state-layer-opacity) * 100%), transparent);
+    }
+}
+
+// Status badges (badge widget decorations, list/form): M3 tonal containers instead of
+// Bootstrap's saturated fills. Bootstrap's text-bg-* are !important, hence ours too.
+.badge {
+    @each $-name, $-role in (success: success, info: info, warning: warning, danger: error, primary: primary) {
+        &.text-bg-#{$-name} {
+            background-color: var(--m3-sys-color-#{$-role}-container) !important;
+            color: var(--m3-sys-color-on-#{$-role}-container) !important;
+        }
+    }
+    &:is(.text-bg-secondary, .text-bg-300, .text-bg-muted) {
+        background-color: var(--m3-sys-color-surface-container-highest) !important;
+        color: var(--m3-sys-color-on-surface-variant) !important;
+    }
+}
+
+// Settings "Enterprise" badge: Odoo pins it 40px from the box's right edge,
+// where the expressive layout puts the checkbox. Keep it after the title.
+.o_md_expressive .o_setting_box .o_enterprise_label {
+    position: static;
+    margin-inline-start: 8px;
+}

@@ -1,0 +1,62 @@
+// Discuss app (desktop): sidebar as an M3 navigation drawer, thread header as an M3 top bar.
+
+@include media-breakpoint-up(lg) {
+    .o-mail-DiscussApp-sidebar {
+        .o-mail-NotificationItem {
+            border-color: transparent !important;
+            border-radius: var(--m3-sys-shape-corner-extra-large) !important;
+            background-color: transparent;
+
+            &:hover {
+                background-color: color-mix(in srgb, var(--m3-sys-color-on-surface) calc(var(--m3-sys-state-hover-state-layer-opacity) * 100%), transparent);
+            }
+            &.o-active {
+                background-color: var(--m3-sys-color-secondary-container) !important;
+                color: var(--m3-sys-color-on-secondary-container);
+            }
+            // The "turn on notifications" prompt keeps its tonal fill.
+            &.bg-info {
+                background-color: var(--m3-sys-color-tertiary-container) !important;
+                color: var(--m3-sys-color-on-tertiary-container);
+            }
+        }
+        .o-mail-NotificationItem-name {
+            font-weight: var(--m3-sys-typescale-title-small-weight) !important;
+        }
+    }
+
+    // Top app bar: no outlined box around the thread name.
+    .o-mail-DiscussContent-header {
+        min-height: 64px;
+
+        .o-mail-DiscussContent-headerBox {
+            border-color: transparent !important;
+        }
+    }
+}
+
+// Previews (Discuss sidebar, messaging menu): read ones at .4-.5 opacity fell to ~3:1 (dark) and
+// ~3.3:1 (light). `body` outranks mail's .dark.scss, which loads later.
+body .o-mail-NotificationItem {
+    --mail-NotificationItem-textOpacity: .8;
+    --mail-NotificationItem-textMutedOpacity: .62;
+}
+
+body .o-mail-NotificationItem-date.o-muted {
+    opacity: .7; // mail's .5 on top of the muted colour: ~3:1
+}
+
+// The selected item sits on secondary-container: full-strength on-secondary-container text.
+body .o-mail-NotificationItem.o-active {
+    --mail-NotificationItem-textOpacity: 1;
+    --mail-NotificationItem-textMutedOpacity: 1;
+
+    .o-mail-NotificationItem-date {
+        opacity: 1;
+    }
+}
+
+// Thread/chatter date dividers ("Today"): text-muted at .5 opacity, ~2:1. The muted colour alone.
+.o-mail-DateSection > .opacity-50 {
+    opacity: 1 !important; // .opacity-50
+}

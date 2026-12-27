@@ -1,0 +1,12 @@
+///
+/// Kanban: M3 cards. Light cards are elevated (surface-container-lowest +
+/// elevation 1) on the surface; dark cards are filled (surface-container),
+/// which separates them from the surface without shadows.
+///
+
+$o-kanban-background: m3-color('surface') !default;
+
+$m3-kanban-card-bg: m3-color(if($m3-scheme == 'dark', 'surface-container', 'surface-container-lowest')) !default;
+$m3-kanban-column-bg: m3-color('surface-container-low') !default;
+// Not `none`: it's appended to the accent's inset shadow list.
+$m3-kanban-elevation-1: if($m3-scheme == 'dark', 0 0 transparent, (0 1px 2px 0 rgba(m3-color('shadow'), .3), 0 1px 3px 1px rgba(m3-color('shadow'), .15))) !default;

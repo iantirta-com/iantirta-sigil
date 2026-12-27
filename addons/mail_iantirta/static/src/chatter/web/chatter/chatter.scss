@@ -1,0 +1,151 @@
+// Chatter and Discuss messages: M3 list items, outlined composer, tonal note cards, tracking chips.
+// Desktop only: the phone layout (expressive/mobile/screens.scss) styles these on small screens.
+@include media-breakpoint-up(lg) {
+
+    // = Top bar: Send message stays the filled brand CTA; Log note / Activity are tonal.
+    .o-mail-Chatter-topbar {
+        .o-mail-Chatter-sendMessage, .o-mail-Chatter-logNote, .o-mail-Chatter-activity {
+            font: var(--m3-sys-typescale-label-large-weight) var(--m3-sys-typescale-label-large-size) / var(--m3-sys-typescale-label-large-line-height) var(--m3-sys-typescale-label-large-font);
+            letter-spacing: var(--m3-sys-typescale-label-large-tracking);
+            border-radius: var(--m3-sys-shape-corner-full);
+        }
+        .o-mail-Chatter-logNote.btn-secondary, .o-mail-Chatter-activity.btn-secondary {
+            background-color: var(--m3-sys-color-secondary-container);
+            border-color: transparent;
+            color: var(--m3-sys-color-on-secondary-container);
+
+            &:hover {
+                background-color: color-mix(in srgb, var(--m3-sys-color-on-secondary-container) calc(var(--m3-sys-state-hover-state-layer-opacity) * 100%), var(--m3-sys-color-secondary-container));
+            }
+        }
+        // Icon buttons (search, attach, followers): M3 standard icon buttons.
+        > .btn-link, .o-mail-Chatter-attachFiles, .o-mail-Followers-button {
+            border-radius: var(--m3-sys-shape-corner-full);
+            color: var(--m3-sys-color-on-surface-variant) !important;
+
+            &:hover {
+                background-color: color-mix(in srgb, var(--m3-sys-color-on-surface-variant) calc(var(--m3-sys-state-hover-state-layer-opacity) * 100%), transparent);
+            }
+        }
+    }
+
+    // = Composer: outlined text field, filled send button.
+    .o-mail-Composer-inputContainer {
+        --border-color: var(--m3-sys-color-outline);
+        background-color: var(--m3-sys-color-surface-container-lowest);
+
+        &:focus-within {
+            --border-color: #{$o-action};
+        }
+    }
+    .o-mail-Composer-send:not(:disabled) {
+        background-color: $o-brand-primary;
+        border-radius: var(--m3-sys-shape-corner-full);
+        color: color-contrast($o-brand-primary) !important;
+    }
+
+    // = Messages as M3 list items.
+    .o-mail-Message-author {
+        font: var(--m3-sys-typescale-title-small-weight) var(--m3-sys-typescale-title-small-size) / var(--m3-sys-typescale-title-small-line-height) var(--m3-sys-typescale-title-small-font);
+        letter-spacing: var(--m3-sys-typescale-title-small-tracking);
+        color: var(--m3-sys-color-on-surface);
+        opacity: 1 !important; // mail's dark bundle dims it to 50%
+    }
+    .o-mail-Message-header .o-mail-Message-date, .o-mail-Message-sidebar .o-mail-Message-date {
+        font-size: var(--m3-sys-typescale-label-small-size);
+        font-weight: var(--m3-sys-typescale-label-small-weight);
+        letter-spacing: var(--m3-sys-typescale-label-small-tracking);
+        color: var(--m3-sys-color-on-surface-variant);
+    }
+    .o-mail-Message-body {
+        font-size: var(--m3-sys-typescale-body-medium-size);
+        line-height: var(--m3-sys-typescale-body-medium-line-height);
+        letter-spacing: var(--m3-sys-typescale-body-medium-tracking);
+    }
+    // Bubbles stay subtle: one tonal fill, no outline.
+    .o-mail-Message-bubble {
+        border-color: transparent !important;
+
+        &.o-blue, &.o-green, &.o-orange {
+            background-color: var(--m3-sys-color-surface-container-high) !important;
+        }
+    }
+    .o-mail-Message-bubbleTail {
+        color: var(--m3-sys-color-surface-container-high) !important;
+    }
+
+    // = Log notes and notifications: tonal surface-container card.
+    .o-mail-Chatter .o-mail-Message-body.o-note:not(.o_track) {
+        padding: map-get($spacers, 2) map-get($spacers, 3) !important;
+        background-color: var(--m3-sys-color-surface-container);
+        border-radius: var(--m3-sys-shape-corner-medium);
+    }
+
+    // = Tracking values as an outlined chip: old -> new (field).
+    .o-mail-Message-body.o_track {
+        p {
+            display: inline-flex;
+            flex-wrap: wrap;
+            align-items: center;
+            min-height: 32px;
+            margin: 0 0 map-get($spacers, 1);
+            padding: 0 map-get($spacers, 3);
+            border: 1px solid var(--m3-sys-color-outline-variant);
+            border-radius: var(--m3-sys-shape-corner-small);
+            color: var(--m3-sys-color-on-surface-variant);
+            font-size: var(--m3-sys-typescale-label-large-size);
+            font-weight: var(--m3-sys-typescale-label-large-weight);
+        }
+        b {
+            color: var(--m3-sys-color-on-surface);
+            font-weight: var(--m3-sys-typescale-label-large-weight);
+
+            &::before {
+                color: var(--m3-sys-color-on-surface-variant);
+            }
+        }
+        i {
+            color: var(--m3-sys-color-on-surface-variant);
+            font-style: normal;
+            font-weight: 400;
+        }
+    }
+
+    // = Attachments as M3 cards.
+    .o-mail-AttachmentCard {
+        background-color: var(--m3-sys-color-surface-container-low) !important;
+        border: 1px solid var(--m3-sys-color-outline-variant) !important;
+        border-radius: var(--m3-sys-shape-corner-medium) !important;
+        overflow: hidden;
+    }
+    .o-mail-AttachmentCard-image {
+        border-radius: var(--m3-sys-shape-corner-small);
+    }
+    .o-mail-AttachmentImage img {
+        border-radius: var(--m3-sys-shape-corner-medium);
+    }
+
+    // = Followers dropdown and activities as M3 lists.
+    .o-mail-Followers-dropdown {
+        .o-mail-Follower {
+            min-height: 48px;
+            border-radius: var(--m3-sys-shape-corner-small);
+        }
+        .o-mail-Follower-avatar {
+            border-radius: var(--m3-sys-shape-corner-full) !important;
+        }
+    }
+    .o-mail-Activity {
+        padding: map-get($spacers, 2);
+        border-radius: var(--m3-sys-shape-corner-medium);
+        background-color: var(--m3-sys-color-surface-container-low);
+        margin-bottom: map-get($spacers, 1);
+
+        .o-mail-Activity-avatar {
+            border-radius: var(--m3-sys-shape-corner-full) !important;
+        }
+        .o-mail-Activity-user {
+            font-weight: var(--m3-sys-typescale-title-small-weight);
+        }
+    }
+}

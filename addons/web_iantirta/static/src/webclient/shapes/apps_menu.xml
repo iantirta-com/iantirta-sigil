@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- CE apps dropdown: add the app icon (shaped by shapes.scss) before the name. -->
+    <t t-inherit="web.NavBar.AppsMenu" t-inherit-mode="extension">
+        <xpath expr="//DropdownItem[@t-as='app']" position="attributes">
+            <attribute name="t-out"/>
+        </xpath>
+        <xpath expr="//DropdownItem[@t-as='app']" position="inside">
+            <img t-if="app.webIconData" class="o_app_icon" t-att-src="app.webIconData" alt=""/>
+            <span t-out="app.name"/>
+        </xpath>
+    </t>
+
+</templates>

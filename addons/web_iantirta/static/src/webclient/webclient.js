@@ -1,9 +1,22 @@
 import { WebClient } from "@web/webclient/webclient";
 import { patch } from "@web/core/utils/patch";
 import { rpcBus } from "@web/core/network/rpc";
+import { registry } from "@web/core/registry";
+import { HomeMenu } from "./home_menu/home_menu";
 
 
 patch(WebClient.prototype, {
+    setup() {
+        super.setup(...arguments);
+        // The "menu" tag (URL /odoo/action-menu, used by the settings' home preview) before the
+        // router resolves it. Services have started by now: on EE the home_menu service owns it.
+        const actions = registry.category("actions");
+        console.debug("Ok", actions)
+        if (!actions.contains("menu")) {
+            actions.add("menu", HomeMenu);
+        }
+    },
+
     registerServiceWorker() {
         if (navigator.serviceWorker) {
             navigator.serviceWorker

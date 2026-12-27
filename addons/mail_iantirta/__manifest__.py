@@ -3,17 +3,20 @@
     'summary': "Patch Discuss",
     'author': "iantirta.com",
     'website': "https://www.iantirta.com",
-
-    # Categories can be used to filter modules in modules listing
-    # Check https://github.com/odoo/odoo/blob/20.0/odoo/addons/base/data/ir_module_category_data.xml
-    # for the full list
-    'category': 'Productivity/Discuss',
+    'category': 'Hidden',
     'version': '0.1',
-
-    # any module necessary for this one to work correctly
+    "license": "Other OSI approved licence",
     'depends': ['base', 'mail'],
-
-    # always loaded
+    'auto_install': True,
+    'assets': {
+        'web.assets_backend': [
+            'mail_iantirta/static/src/core/common/**/*',
+            'mail_iantirta/static/src/**/web/**/*',
+        ],
+        'web.assets_backend_lazy': [
+            'mail_iantirta/static/src/views/web/activity/**',
+        ],
+    },
     'data': [
         # 'security/ir.model.access.csv',
         'data/res_partner_data.xml',
@@ -23,6 +26,5 @@
     'demo': [
         'demo/demo.xml',
     ],
-    'license': 'LGPL-3',
 }
 

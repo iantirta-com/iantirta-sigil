@@ -1,9 +1,100 @@
-// //////////////////////
-// // Config
-// //////////////////////
-// // $o-frontend-min-contrast-ratio: 2.9 !default;
-// // $o-webclient-media: screen !default;
-// // $o-webclient-color-scheme: bright !default;
+/// M3 Implementation
+
+$m3-edition: 'community' !default;
+$m3-scheme: 'light' !default;
+
+$m3-colors: map-get(map-get($m3-palettes, $m3-edition), $m3-scheme) !default;
+$m3-neutral: map-get(map-get($m3-palettes, $m3-edition), 'neutral') !default;
+$m3-seed: map-get($m3-seeds, $m3-edition) !default;
+
+@function m3-color($role) {
+    $-color: map-get($m3-colors, $role);
+    @if $-color == null {
+        @error "Unknown M3 color role: #{$role}";
+    }
+    @return $-color;
+}
+
+// Grays <- neutral tones. Dark inverts the scale like Odoo's dark mode does.
+$m3-gray-tones: if($m3-scheme == 'dark',
+    (100: 12, 200: 17, 300: 22, 400: 30, 500: 40, 600: 60, 700: 80, 800: 87, 900: 90),
+    (100: 96, 200: 94, 300: 90, 400: 87, 500: 70, 600: 50, 700: 30, 800: 20, 900: 10)
+) !default;
+
+// = Shape scale (M3 Expressive corner tokens)
+$m3-shape-corners: (
+    'none': 0,
+    'extra-small': 4px,
+    'small': 8px,
+    'medium': 12px,
+    'large': 16px,
+    'large-increased': 20px,
+    'extra-large': 28px,
+    'extra-large-increased': 32px,
+    'extra-extra-large': 48px,
+    'full': 9999px,
+) !default;
+
+// = Type scale: (size, line-height, weight, tracking). Emphasized styles keep
+// the size and bump the weight 400 -> 500, 500 -> 700.
+$m3-type-scale: (
+    'display-large': (57px, 64px, 400, -0.25px),
+    'display-medium': (45px, 52px, 400, 0),
+    'display-small': (36px, 44px, 400, 0),
+    'headline-large': (32px, 40px, 400, 0),
+    'headline-medium': (28px, 36px, 400, 0),
+    'headline-small': (24px, 32px, 400, 0),
+    'title-large': (22px, 28px, 400, 0),
+    'title-medium': (16px, 24px, 500, 0.15px),
+    'title-small': (14px, 20px, 500, 0.1px),
+    'body-large': (16px, 24px, 400, 0.5px),
+    'body-medium': (14px, 20px, 400, 0.25px),
+    'body-small': (12px, 16px, 400, 0.4px),
+    'label-large': (14px, 20px, 500, 0.1px),
+    'label-medium': (12px, 16px, 500, 0.5px),
+    'label-small': (11px, 16px, 500, 0.5px),
+) !default;
+
+@mixin m3-overlay-typescale($style) {
+    font-size: var(--m3-sys-typescale-#{$style}-size);
+    line-height: var(--m3-sys-typescale-#{$style}-line-height);
+    font-weight: var(--m3-sys-typescale-#{$style}-weight);
+    letter-spacing: var(--m3-sys-typescale-#{$style}-tracking);
+}
+
+// = State layer opacities
+$m3-state-opacities: (
+    'hover': .08,
+    'focus': .10,
+    'pressed': .10,
+    'dragged': .16,
+) !default;
+
+// = Elevation (M3 levels 2 and 3)
+$m3-elevation-2: 0 1px 2px 0 rgba(m3-color('shadow'), .3), 0 2px 6px 2px rgba(m3-color('shadow'), .15) !default;
+$m3-elevation-3: 0 1px 3px 0 rgba(m3-color('shadow'), .3), 0 4px 8px 3px rgba(m3-color('shadow'), .15) !default;
+
+// = Brand and action colors
+// Light: Odoo's exact seeds (MCU Fidelity puts them on primary-container).
+// Dark: the seeds are too dark on dark surfaces, use the M3 dark roles.
+$m3-brand: if($m3-scheme == 'dark', m3-color('primary'), map-get($m3-seed, 'primary')) !default;
+// Action: Odoo's teal (tertiary) on Enterprise, the brand on Community.
+$m3-action: if($m3-edition == 'enterprise',
+    if($m3-scheme == 'dark', m3-color('tertiary'), map-get($m3-seed, 'tertiary')),
+    $m3-brand
+) !default;
+
+
+//////////////////////
+// Config
+//////////////////////
+// $o-frontend-min-contrast-ratio: 2.9 !default;
+// $o-webclient-media: screen !default;
+// $o-webclient-color-scheme: bright !default;
+// Surfaces. In dark, surface-container-lowest is darker than surface, so the
+// view (form sheet, list) uses surface-container-low to stay above the page.
+$o-webclient-background-color: m3-color('surface') !default;
+$o-control-panel-background-color: m3-color('surface') !default;
 
 
 // //////////////////////
@@ -26,24 +117,18 @@
 // //////////////////////
 // // Default Color Helper
 // //////////////////////
-// /// DATA:
-// ///     - gray 100 == surface container
-// ///     - gray 300 == outline variant
-// ///     - gray 400 == secondary container
-// ///     - gray 700 == $m3-onsurface-var
-// ///     - gray 900 == onsurface
-// $o-white:                                   #FFFFFF !default;
-// $o-black:                                   #000000 !default;
+$o-white: map-get($m3-neutral, if($m3-scheme == 'dark', 0, 100)) !default;
+$o-black: map-get($m3-neutral, if($m3-scheme == 'dark', 100, 0)) !default;
 
-// $o-gray-100: $m3-surface-container !default;        // 18.06
-// $o-gray-200: $m3-surface-var !default;              // 16.29
-// $o-gray-300: $m3-outline-var !default;              // 12.36
-// $o-gray-400: $m3-secondary-container !default;      // 16.29
-// $o-gray-500: #adb5bd !default;
-// $o-gray-600: #6c757d !default;
-// $o-gray-700: $m3-onsurface-var !default;            // 2.23
-// $o-gray-800: #343a40 !default;
-// $o-gray-900: $m3-onsurface !default;                // 1.22
+$o-gray-100: map-get($m3-neutral, map-get($m3-gray-tones, 100)) !default;
+$o-gray-200: map-get($m3-neutral, map-get($m3-gray-tones, 200)) !default;
+$o-gray-300: map-get($m3-neutral, map-get($m3-gray-tones, 300)) !default;
+$o-gray-400: map-get($m3-neutral, map-get($m3-gray-tones, 400)) !default;
+$o-gray-500: map-get($m3-neutral, map-get($m3-gray-tones, 500)) !default;
+$o-gray-600: map-get($m3-neutral, map-get($m3-gray-tones, 600)) !default;
+$o-gray-700: map-get($m3-neutral, map-get($m3-gray-tones, 700)) !default;
+$o-gray-800: map-get($m3-neutral, map-get($m3-gray-tones, 800)) !default;
+$o-gray-900: map-get($m3-neutral, map-get($m3-gray-tones, 900)) !default;
 
 // $o-grays: (
 //     100: $o-gray-100,
@@ -57,37 +142,44 @@
 //     900: $o-gray-900,
 // ) !default;
 
-$o-community-color:                         $m3-primary !default;
-$o-enterprise-color:                        $m3-primary !default;
-$o-enterprise-action-color:                 $m3-tertiary !default;
+// $o-community-color:                         $m3-primary !default;
+// $o-enterprise-color:                        $m3-primary !default;
+$o-enterprise-action-color: $m3-action !default;
 
-$o-brand-sigil:                             $o-community-color !default;
-$o-brand-primary:                           $o-community-color !default;
+$o-brand-odoo: $m3-brand !default;
+$o-brand-primary: $m3-brand !default;
 
-$o-brand-secondary:                         #8f8f8f !default;
-$o-brand-lightsecondary:                    $m3-surface-container !default;
+// $o-brand-secondary:                         #8f8f8f !default;
+// $o-brand-lightsecondary:                    $m3-surface-container !default;
 
 // $o-action:                                  $o-brand-primary !default;
-// $o-success:                                 #7dffbc !default;
-// $o-info:                                    #7eb8ff !default;
-// $o-warning:                                 #ffe57e !default;
-// $o-danger:                                  $m3-error !default;
+$o-action: $m3-action !default;
 
-// $o-theme-text-colors: (
-//     "success": #008818,
-//     "info": #0180a5,
-//     "warning": #9a6b01,
-//     "danger": $m3-error,
-// )!default;
+// Semantic colors. Light warning keeps Odoo's amber (the harmonized M3 one is
+// brown as a fill); text colors use the M3 roles (>= 4.5:1 on surface).
+$o-success: m3-color('success') !default;
+$o-info: m3-color('info') !default;
+$o-warning: if($m3-scheme == 'dark', m3-color('warning'), null) !default;
+$o-danger: m3-color('error') !default;
+
+$o-theme-text-colors: (
+    'primary': m3-color('primary'),
+    'success': m3-color('success'),
+    'info': m3-color('info'),
+    'warning': m3-color('warning'),
+    'danger': m3-color('error'),
+) !default;
 
 // $o-main-text-color:                         $m3-onsurface !default;
 // $o-main-color-muted:                        rgba($m3-onsurface-var, $o-opacity-muted) !default;
 // $o-main-headings-color: $o-black !default;
+$o-main-headings-color: m3-color('on-surface') !default;
 // $o-main-link-color:                         darken($o-brand-primary, 5%) !default;
+$o-main-link-color: $m3-action !default;
 // $o-main-favorite-color: #f3cc00 !default;
 // $o-main-code-color:                         #d2317b !default;
 
-// $o-view-background-color: $m3-surface-container-lowest !default;
+$o-view-background-color: m3-color(if($m3-scheme == 'dark', 'surface-container-low', 'surface-container-lowest')) !default;
 // $o-shadow-color: $m3-shadow !default; // def: #303030
 
 // $o-text-colors-custom: (
@@ -156,10 +248,12 @@ $o-brand-lightsecondary:                    $m3-surface-container !default;
 // //////////////////////
 // // Border
 // //////////////////////
-// $o-border-radius:                           o-to-rem(12px) !default;
-// $o-border-radius-sm:                        o-to-rem(9px) !default;
-// $o-border-radius-lg:                        o-to-rem(16px) !default;
-// $o-border-radius-xxl:                       o-to-rem(28px) !default;
+$o-border-radius: o-to-rem(map-get($m3-shape-corners, 'small')) !default;
+$o-border-radius-sm: o-to-rem(map-get($m3-shape-corners, 'extra-small')) !default;
+$o-border-radius-lg: o-to-rem(map-get($m3-shape-corners, 'medium')) !default;
+$o-border-radius-xl: o-to-rem(map-get($m3-shape-corners, 'large')) !default;
+
+$o-border-color: m3-color('outline-variant') !default;
 
 // //////////////////////
 // // Spacer

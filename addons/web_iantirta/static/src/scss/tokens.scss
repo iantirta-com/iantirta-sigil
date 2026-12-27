@@ -1,0 +1,27 @@
+// M3 system tokens. The dark bundles compile this with $m3-scheme: 'dark'.
+:root {
+    color-scheme: #{$m3-scheme};
+
+    @each $-role, $-color in $m3-colors {
+        --m3-sys-color-#{$-role}: #{$-color};
+    }
+
+    @each $-name, $-size in $m3-shape-corners {
+        --m3-sys-shape-corner-#{$-name}: #{$-size};
+    }
+
+    --m3-ref-typeface-plain: #{inspect($o-font-family-sans-serif)};
+    @each $-style, $-values in $m3-type-scale {
+        $-weight: nth($-values, 3);
+        --m3-sys-typescale-#{$-style}-font: var(--m3-ref-typeface-plain);
+        --m3-sys-typescale-#{$-style}-size: #{nth($-values, 1)};
+        --m3-sys-typescale-#{$-style}-line-height: #{nth($-values, 2)};
+        --m3-sys-typescale-#{$-style}-weight: #{$-weight};
+        --m3-sys-typescale-#{$-style}-tracking: #{nth($-values, 4)};
+        --m3-sys-typescale-emphasized-#{$-style}-weight: #{if($-weight == 400, 500, 700)};
+    }
+
+    @each $-state, $-opacity in $m3-state-opacities {
+        --m3-sys-state-#{$-state}-state-layer-opacity: #{$-opacity};
+    }
+}

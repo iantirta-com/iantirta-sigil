@@ -1,0 +1,22 @@
+
+.popover {
+    box-shadow: var(--popover-box-shadow);
+
+    // Odoo's tooltips are rendered inside a popover: plain tooltips are flat.
+    &:has(> .o-tooltip) {
+        --popover-box-shadow: none;
+        --popover-border-width: 0;
+    }
+}
+
+.o_popover {
+    &[data-popper-placement="top"] { --m3-motion-reveal-from: 60% -32px -32px; }
+    &[data-popper-placement="left"] { --m3-motion-reveal-from: -32px -32px -32px 60%; }
+    &[data-popper-placement="right"] { --m3-motion-reveal-from: -32px 60% -32px -32px; }
+
+    // Tooltips: the content (not the positioned popover) scales in, no overshoot.
+    > .o-tooltip {
+        --m3-motion-scale-from: .8;
+        animation: m3-motion-scale-in var(--m3-sys-motion-spring-fast-effects);
+    }
+}

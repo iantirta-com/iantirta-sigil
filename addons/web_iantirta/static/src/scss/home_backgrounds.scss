@@ -1,0 +1,127 @@
+// Home wallpapers as a mixin (functions only: no output). Shared by the backend bundle (home, Settings
+// thumbnails) and the sign-in page (web.assets_frontend, login.scss), so it lives outside expressive/.
+// The colours are baked per $m3-scheme at the call site.
+
+// Tiled shape pattern as a static background: no pseudo element, no animation. The
+// colour is baked per scheme ($m3-scheme bundles compile separately).
+@function m3-home-pattern($shape, $role) {
+    $-c: m3-color($role);
+    @return url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-1 -1 3 3'%3E%3Cpath fill='rgb(#{red($-c)},#{green($-c)},#{blue($-c)})' d='#{m3-shape($shape, 'path')}'/%3E%3C/svg%3E");
+}
+
+// Wallpaper tones: the "fixed" roles are pale in both schemes. Light keeps them (the "dim" ones
+// pick up some of the container hue for depth); dark steps to the container roles, deepened toward
+// the surface, so the home's labels stay readable over the shapes. Accent roles pass unchanged.
+@function m3-home-role($role) {
+    @if $m3-scheme == 'dark' and str-index($role, '-fixed') {
+        @return str-slice($role, 1, str-index($role, '-fixed') - 1) + '-container';
+    }
+    @return $role;
+}
+@function m3-home-var($role) {
+    @return var(--m3-sys-color-#{m3-home-role($role)});
+}
+@function m3-home-fill($role, $deep: 70%) {
+    $-c: m3-color(m3-home-role($role));
+    @if str-index($role, '-fixed') {
+        @if $m3-scheme == 'dark' {
+            @return mix($-c, m3-color('surface'), $deep);
+        }
+        @if str-index($role, '-fixed-dim') {
+            @return mix($-c, m3-color(str-slice($role, 1, str-index($role, '-fixed') - 1) + '-container'), 55%);
+        }
+    }
+    @return $-c;
+}
+
+// Wallpaper shape layer: one M3 Expressive shape as a static SVG background (gradient fill, a
+// soft highlight and a blurred shadow), baked per scheme like m3-home-pattern. The SVG is a 1.7 x 1
+// canvas drawn with `cover`, so it scales with the box; the shape is placed by its centre
+// ($cx: 0-1.7 across, $cy: 0-1 down) and sized by $s (1 = the box height), and may bleed off the edges.
+// SVG-internal references are written url%28%23id%29: Odoo's asset bundler rewrites any `url(` in
+// the compiled CSS as a file path relative to this module, even inside a data URI.
+@function m3-home-shape($shape, $from, $to, $rot, $cx, $cy, $s, $shade: .22, $shine: .35, $opacity: 1) {
+    $-f: m3-home-fill($from, if($m3-scheme == 'dark', 58%, 85%));
+    $-t: m3-home-fill($to, if($m3-scheme == 'dark', 30%, 60%));
+    $-sh: if($m3-scheme == 'dark', $shine * .4, $shine);
+    @return unquote("url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1.7 1' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='.2' y1='0' x2='.8' y2='1'%3E%3Cstop stop-color='rgb(#{red($-f)},#{green($-f)},#{blue($-f)})'/%3E%3Cstop offset='1' stop-color='rgb(#{red($-t)},#{green($-t)},#{blue($-t)})'/%3E%3C/linearGradient%3E%3CradialGradient id='h' cx='.3' cy='.22' r='.75'%3E%3Cstop stop-color='%23fff' stop-opacity='#{$-sh}'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/radialGradient%3E%3Cfilter id='b' x='-.3' y='-.3' width='1.6' height='1.6'%3E%3CfeGaussianBlur stdDeviation='.035'/%3E%3C/filter%3E%3Cpath id='p' d='#{m3-shape($shape, 'path')}'/%3E%3C/defs%3E%3Cg opacity='#{$opacity}' transform='translate(#{$cx - $s * .5} #{$cy - $s * .5}) scale(#{$s}) rotate(#{$rot} .5 .5)'%3E%3Cuse href='%23p' fill='%23000' opacity='#{$shade}' filter='url%28%23b%29' transform='translate(.015 .045)'/%3E%3Cuse href='%23p' fill='url%28%23g%29'/%3E%3Cuse href='%23p' fill='url%28%23h%29'/%3E%3C/g%3E%3C/svg%3E\") center / cover no-repeat");
+}
+
+// Neutral film grain over the gradients: breaks up banding and adds richness.
+@function m3-home-grain() {
+    $-grain-a: if($m3-scheme == 'dark', .2, .3);
+    @return url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 #{$-grain-a} 0 0 0 #{-$-grain-a * .27}'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23n%29'/%3E%3C/svg%3E");
+}
+
+// Background modes; "dynamic" keeps each edition's own default.
+@mixin m3-home-backgrounds {
+    // Wallpapers: Pixel-style scenes composed of M3 Expressive shapes over tonal glows, from the
+    // palette roles, so they follow the scheme (light/dark) and the company colour. Drama sits at the
+    // edges and the bottom; the centred column (middle ~55%, top ~70%: greeting, search, apps) stays calm.
+    &[data-m3-home-bg='curves'] {
+        // Overlapping ribbons sweeping in from the lower right, tone deepening toward the front.
+        background:
+            m3-home-grain() 0 0 / 180px 180px,
+            m3-home-shape('pill', 'primary', 'primary-container', -44, 1.74, 1.08, .62, .4, .3),
+            m3-home-shape('pill', 'tertiary-fixed', 'tertiary-fixed-dim', -40, 1.62, 1.0, 1.0, .4, .5),
+            m3-home-shape('oval', 'primary-fixed', 'primary-fixed-dim', 30, 1.8, .95, 1.1, .35, .5),
+            m3-home-shape('pill', 'secondary-fixed', 'secondary-fixed-dim', -48, 1.8, .3, 1.0, .3, .5),
+            m3-home-shape('oval', 'secondary-fixed', 'primary-fixed-dim', -20, .1, 1.18, .8, .3, .5),
+            radial-gradient(ellipse 60% 70% at 100% 100%, color-mix(in srgb, #{m3-home-var('primary-fixed')} 60%, transparent), transparent),
+            linear-gradient(165deg, var(--m3-sys-color-surface) 30%, color-mix(in srgb, #{m3-home-var('primary-fixed')} 45%, var(--m3-sys-color-surface)));
+    }
+    &[data-m3-home-bg='hills'] {
+        // Rolling domes with atmospheric perspective: pale and far, deep and near, under a low sun.
+        background:
+            m3-home-grain() 0 0 / 180px 180px,
+            m3-home-shape('oval', 'primary-fixed-dim', 'primary', 8, .55, 1.74, 1.9, .45, .3),
+            m3-home-shape('circle', 'primary-fixed', 'primary-fixed-dim', 0, 1.62, 1.72, 1.7, .4, .45),
+            m3-home-shape('oval', 'secondary-fixed', 'secondary-fixed-dim', -6, .95, 1.6, 1.6, .35, .5),
+            m3-home-shape('sunny', if($m3-scheme == 'dark', 'tertiary', 'tertiary-fixed'), 'tertiary-fixed-dim', 0, 1.56, .22, .34, .3, .6),
+            m3-home-shape('sunny', 'tertiary-fixed', 'tertiary-fixed', 10, 1.56, .22, .58, 0, .2, .35),
+            radial-gradient(ellipse 45% 70% at 92% 22%, color-mix(in srgb, #{m3-home-var('tertiary-fixed')} 75%, transparent), transparent),
+            linear-gradient(var(--m3-sys-color-surface) 20%, color-mix(in srgb, #{m3-home-var('tertiary-fixed')} 40%, var(--m3-sys-color-surface)));
+    }
+    &[data-m3-home-bg='bloom'] {
+        // Translucent petals over a luminous glow.
+        background:
+            m3-home-grain() 0 0 / 180px 180px,
+            m3-home-shape('flower', 'primary-fixed', 'primary-fixed-dim', 10, 1.85, .9, 1.0, .3, .5, .92),
+            m3-home-shape('clover-8', 'tertiary-fixed', 'tertiary-fixed-dim', 0, .3, 1.22, .85, .3, .5, .9),
+            m3-home-shape('cookie-7', 'secondary-fixed', 'secondary-fixed-dim', 0, 1.7, .12, .7, .3, .5, .9),
+            m3-home-shape('cookie-6', 'primary', 'primary-container', 0, 1.62, 1.02, .5, .35, .3, .95),
+            radial-gradient(ellipse 55% 65% at 85% 85%, color-mix(in srgb, #{m3-home-var('primary-fixed')} 80%, transparent), transparent),
+            radial-gradient(ellipse 45% 55% at 100% 0, color-mix(in srgb, #{m3-home-var('tertiary-fixed')} 70%, transparent), transparent),
+            radial-gradient(ellipse 40% 50% at 40% 105%, color-mix(in srgb, #{m3-home-var('secondary-fixed')} 80%, transparent), transparent),
+            var(--m3-sys-color-surface);
+    }
+    &[data-m3-home-bg='rings'] {
+        // Ripples of expressive shapes around a glowing core.
+        background:
+            m3-home-grain() 0 0 / 180px 180px,
+            m3-home-shape('circle', 'inverse-primary', 'primary', 0, 1.72, 1.12, .22, .4, .6),
+            m3-home-shape('soft-burst', 'primary-fixed', 'primary-fixed-dim', 0, 1.72, 1.12, .42, .35, .5),
+            m3-home-shape('clover-8', 'tertiary-fixed', 'tertiary-fixed-dim', 22, 1.72, 1.12, .68, .3, .5),
+            m3-home-shape('cookie-9', 'secondary-fixed', 'secondary-fixed-dim', 0, 1.72, 1.12, .95, .26, .5),
+            m3-home-shape('cookie-12', 'primary-fixed', 'secondary-fixed', 0, 1.72, 1.12, 1.2, .22, .5),
+            radial-gradient(ellipse 60% 80% at 88% 100%, color-mix(in srgb, #{m3-home-var('primary-fixed')} 70%, transparent), transparent),
+            var(--m3-sys-color-surface);
+    }
+    &[data-m3-home-bg='solid'] {
+        background: var(--m3-home-c1, var(--m3-sys-color-surface-container));
+    }
+    &[data-m3-home-bg='gradient'] {
+        // Palette default: containers softened toward surface so text keeps its contrast in both schemes.
+        background: linear-gradient(135deg, var(--m3-home-c1, color-mix(in srgb, var(--m3-sys-color-primary-container) 45%, var(--m3-sys-color-surface))), var(--m3-home-c2, color-mix(in srgb, var(--m3-sys-color-tertiary-container) 45%, var(--m3-sys-color-surface))));
+    }
+    &[data-m3-home-bg='pattern'] {
+        background: m3-home-pattern('cookie-9', 'surface-container-highest') 0 0 / 96px 96px, m3-home-pattern('clover-4', 'surface-container-high') 48px 48px / 96px 96px, var(--m3-sys-color-surface);
+    }
+    &[data-m3-home-bg='image'] {
+        // The scroll container's own background stays put while content scrolls.
+        background: linear-gradient(rgba(0, 0, 0, var(--m3-home-dim)), rgba(0, 0, 0, var(--m3-home-dim))), var(--m3-home-img) center / cover no-repeat, var(--m3-sys-color-surface);
+    }
+    &[data-m3-home-bg='none'] {
+        background: var(--m3-sys-color-surface);
+    }
+}

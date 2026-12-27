@@ -1,0 +1,263 @@
+// = M3 kanban: cards, columns, progress bars (colors in kanban.variables.scss)
+
+@mixin m3-kanban-typescale($style) {
+    font-size: var(--m3-sys-typescale-#{$style}-size);
+    line-height: var(--m3-sys-typescale-#{$style}-line-height);
+    font-weight: var(--m3-sys-typescale-#{$style}-weight);
+    letter-spacing: var(--m3-sys-typescale-#{$style}-tracking);
+}
+
+@function m3-kanban-state-layer($state, $color: m3-color('on-surface')) {
+    $-layer: rgba($color, map-get($m3-state-opacities, $state));
+    @return linear-gradient($-layer, $-layer);
+}
+
+@mixin m3-kanban-icon-button {
+    --#{$prefix}btn-color: var(--m3-sys-color-on-surface-variant);
+    --#{$prefix}btn-hover-color: var(--m3-sys-color-on-surface-variant);
+    --#{$prefix}btn-bg: transparent;
+    --#{$prefix}btn-border-color: transparent;
+    --#{$prefix}btn-hover-border-color: transparent;
+    --#{$prefix}btn-hover-bg: #{rgba(m3-color('on-surface-variant'), map-get($m3-state-opacities, 'hover'))};
+    --#{$prefix}btn-active-bg: #{rgba(m3-color('on-surface-variant'), map-get($m3-state-opacities, 'pressed'))};
+    --#{$prefix}btn-active-border-color: transparent;
+    width: 40px;
+    height: 40px;
+}
+
+// The cards' state layer: a registered color, so it can fade.
+@property --m3-kanban-layer {
+    syntax: '<color>';
+    inherits: false;
+    initial-value: transparent;
+}
+
+// Two classes: web_enterprise's kanban_controller.dark.scss resets these on
+// .o_kanban_renderer and loads last.
+.o_kanban_renderer.o_renderer {
+    --KanbanColumn__highlight-background: #{mix($o-action, $m3-kanban-column-bg, 12%)};
+    --KanbanColumn__highlight-border: #{$o-action};
+    --KanbanColumn__highlight-selected: #{m3-color('secondary-container')};
+    --KanbanColumn__highlight-selected-border: #{$o-action};
+}
+
+// Main views only: kanbans in forms (x2many) stay transparent on the sheet.
+.o_view_controller.o_kanban_view .o_kanban_renderer {
+    --Kanban-background: #{$o-kanban-background};
+}
+
+.o_kanban_renderer {
+    // = Cards
+    .o_kanban_record:not(.o_kanban_ghost, .o-kanban-button-new) {
+        --Card-border-width: 0;
+        --Card-border-radius-top: var(--m3-sys-shape-corner-medium);
+        --Card-border-radius-bottom: var(--m3-sys-shape-corner-medium);
+        --Card-border-radius:
+            var(--Card-border-radius-top) var(--Card-border-radius-top)
+            var(--Card-border-radius-bottom) var(--Card-border-radius-bottom);
+        --Card-padding-v: 12px;
+        --Card-padding-h: 16px;
+        --Card-font-size: var(--m3-sys-typescale-body-medium-size);
+        --m3-kanban-elevation: #{$m3-kanban-elevation-1};
+
+        background-color: $m3-kanban-card-bg;
+        color: var(--m3-sys-color-on-surface);
+        font-size: var(--Card-font-size);
+        line-height: var(--m3-sys-typescale-body-medium-line-height);
+        // The color accent is an inset shadow, so it follows the corner.
+        box-shadow: inset 4px 0 0 var(--m3-kanban-accent, transparent), var(--m3-kanban-elevation);
+        background-image: linear-gradient(var(--m3-kanban-layer), var(--m3-kanban-layer));
+        transition: --m3-kanban-layer var(--m3-sys-motion-spring-fast-effects),
+            box-shadow var(--m3-sys-motion-spring-fast-effects),
+            background-color var(--m3-sys-motion-spring-fast-effects),
+            transform var(--m3-sys-motion-spring-default-spatial),
+            scale var(--m3-sys-motion-spring-default-spatial);
+
+        &.cursor-pointer:hover {
+            --m3-kanban-elevation: #{if($m3-scheme == 'dark', $m3-kanban-elevation-1, $m3-elevation-2)};
+            --m3-kanban-layer: #{rgba(m3-color('on-surface'), map-get($m3-state-opacities, 'hover'))};
+        }
+
+        &.o_record_selected {
+            background-color: var(--KanbanColumn__highlight-selected);
+            color: var(--m3-sys-color-on-secondary-container);
+        }
+
+        // Lifted: springs up (Odoo's tilt included), elevation and layer fade.
+        &.o_dragged {
+            --m3-kanban-elevation: #{$m3-elevation-3};
+            --m3-kanban-layer: #{rgba(m3-color('on-surface'), map-get($m3-state-opacities, 'dragged'))};
+            scale: 1.03;
+        }
+
+        &:focus-visible {
+            outline: 3px solid var(--KanbanColumn__highlight-selected-border);
+            outline-offset: 2px;
+        }
+
+        // Replaced by the inset accent above.
+        &.o_kanban_record_colored::after {
+            content: none;
+        }
+
+        @for $-i from 2 through length($o-colors) {
+            &.o_kanban_color_#{$-i - 1} {
+                --m3-kanban-accent: #{nth($o-colors, $-i)};
+            }
+        }
+
+        .text-muted {
+            color: var(--m3-sys-color-on-surface-variant) !important; // .text-muted
+        }
+
+        :is(.fs-4, .fs-5):is(.fw-bold, .fw-bolder) {
+            @include m3-kanban-typescale('title-medium');
+        }
+    }
+
+    // "Add ..." button card of x2many kanbans in forms
+    .o-kanban-button-new {
+        --Card-border-radius-top: var(--m3-sys-shape-corner-medium);
+        --Card-border-radius-bottom: var(--m3-sys-shape-corner-medium);
+    }
+
+    // = Grouped: cards spaced on a surface-container-low column
+    &.o_kanban_grouped {
+        --KanbanGroup-background: #{$m3-kanban-column-bg};
+        --Kanban-gap: 8px;
+        --Kanban-padding: 8px;
+
+        .o_kanban_group, .o_column_quick_create {
+            border-radius: var(--m3-sys-shape-corner-large-increased);
+        }
+
+        .o_kanban_record {
+            margin: 0 0 8px;
+        }
+
+        // Progress bar filter / drag target: Odoo's side-only inset lines turn
+        // into crescents on the rounded corners; a full ring follows them.
+        $-filters: (
+            success: map-get($theme-colors, "success"),
+            warning: map-get($theme-colors, "warning"),
+            danger: map-get($theme-colors, "danger"),
+            muted: map-get($theme-colors, "dark"),
+            info: map-get($theme-colors, "info"),
+            purple: purple,
+        );
+        @each $-class, $-color in $-filters {
+            .o_kanban_group.o_kanban_group_show_#{$-class} {
+                outline: 0;
+                box-shadow: inset 0 0 0 2px $-color;
+            }
+        }
+
+        .o_kanban_group.o_kanban_hover {
+            box-shadow: inset 0 0 0 1px var(--KanbanColumn__highlight-border);
+        }
+    }
+
+    .o_kanban_header {
+        .o_column_title {
+            @include m3-kanban-typescale('title-medium');
+            color: var(--m3-sys-color-on-surface);
+
+            // Record count, when there is no progress bar.
+            > span:not(.text-truncate) {
+                color: var(--m3-sys-color-on-surface-variant);
+                font-weight: var(--m3-sys-typescale-body-medium-weight);
+            }
+        }
+
+        // Any btn variant (Enterprise uses btn-secondary): a standard icon button,
+        // its right edge on the cards' edge.
+        .o_kanban_quick_add {
+            @include m3-kanban-icon-button;
+            --o-btn-circle-height: 40px;
+            margin: -6px 0 -6px 4px;
+        }
+    }
+
+    // = Progress bar: rounded track, rounded segments with a gap
+    .o_kanban_counter {
+        .o_column_progress {
+            --#{$prefix}progress-height: 8px;
+            --#{$prefix}progress-border-radius: var(--m3-sys-shape-corner-full);
+            gap: 2px;
+            background-color: var(--m3-sys-color-surface-container-highest) !important; // .bg-300
+        }
+
+        .progress-bar {
+            border-radius: var(--m3-sys-shape-corner-full);
+
+            // Empty segments: they would still take a gap and show as slivers.
+            &:not(.o_bar_has_records) {
+                display: none;
+            }
+        }
+
+        // Rotting count: M3 large badge
+        .badge {
+            min-width: 16px;
+            padding: 0 4px;
+            border-radius: var(--m3-sys-shape-corner-full);
+            @include m3-kanban-typescale('label-small');
+
+            b {
+                font-weight: inherit;
+            }
+        }
+
+        .o_animated_number {
+            @include m3-kanban-typescale('title-small');
+            color: var(--m3-sys-color-on-surface-variant);
+        }
+    }
+
+    // The cards' 8px bottom margin is the gap.
+    .o_kanban_load_more .btn {
+        margin-top: 0 !important; // .mt-4
+    }
+
+    // = Record quick create: same card shape, filled fields
+    .o_kanban_quick_create {
+        border: 0;
+        border-radius: var(--m3-sys-shape-corner-medium);
+        background-color: $m3-kanban-card-bg;
+        padding: 16px;
+
+        .o_field_widget .o_input {
+            border-width: 0 0 1px;
+            border-color: var(--m3-sys-color-on-surface-variant);
+            border-radius: var(--m3-sys-shape-corner-extra-small) var(--m3-sys-shape-corner-extra-small) 0 0;
+            background-color: var(--m3-sys-color-surface-container-highest);
+            padding-inline: 8px;
+
+            &:focus {
+                border-color: $o-action;
+                box-shadow: inset 0 -1px 0 $o-action;
+            }
+        }
+    }
+
+    // = Column quick create
+    .o_column_quick_create {
+        &.o_quick_create_folded .o_quick_create_button {
+            @include m3-kanban-icon-button;
+            justify-content: center !important; // .justify-content-between
+            border-radius: var(--m3-sys-shape-corner-full);
+        }
+
+        .o_kanban_muted_record {
+            border-radius: var(--m3-sys-shape-corner-medium) !important; // .rounded-3
+            background-color: var(--m3-sys-color-surface-container) !important; // .bg-300
+        }
+    }
+}
+
+// Empty helper: floats over the tinted columns, so it gets its own surface.
+.o_kanban_view .o_view_nocontent .o_nocontent_help {
+    padding: 24px 32px;
+    border-radius: var(--m3-sys-shape-corner-extra-large);
+    background-color: var(--m3-sys-color-surface-container-high);
+}

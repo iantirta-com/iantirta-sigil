@@ -1,0 +1,69 @@
+
+// = Menus
+// ============================================================================
+
+.dropdown-menu {
+    --dropdown-item-border-radius: #{$dropdown-border-radius - $dropdown-padding-x};
+
+    // Bootstrap only draws it with $enable-shadows (Enterprise).
+    box-shadow: var(--dropdown-box-shadow);
+
+    // Selected / checked items: secondary-container. Odoo clears the
+    // background of every item but the .focus one, hence the :not(.focus).
+    .dropdown-item {
+        &.active, &.selected {
+            &, &:not(.focus) {
+                color: var(--dropdown-link-active-color);
+                background-color: var(--dropdown-link-active-bg);
+            }
+
+            // Odoo's check mark is top-aligned for its denser items.
+            &:not(.dropdown-item_active_noarrow)::before {
+                top: 50%;
+                transform: translate(-1.25em, -50%);
+            }
+
+            &.focus, &:hover, &:focus {
+                background-color: color-mix(in srgb, var(--dropdown-link-active-color) #{map-get($m3-state-opacities, 'hover') * 100%}, var(--dropdown-link-active-bg));
+            }
+        }
+    }
+}
+
+.dropdown-header {
+    @include m3-overlay-typescale('label-large');
+}
+
+// Odoo's value assumes Bootstrap's .5rem padding and 1px border.
+.o-dropdown--menu.o-dropdown--menu-submenu {
+    --o-dropdown--submenu-margin: calc(-1 * var(--dropdown-padding-y) - var(--dropdown-border-width));
+}
+
+// Menus and popovers unfold from the toggle side (a clip reveal, not a scale:
+// Odoo repositions them with getBoundingClientRect(), which a scale skews),
+// and dropdown items follow in a short stagger. Autocomplete lists re-render
+// while typing: fade only.
+.o-dropdown--menu:not(.o-autocomplete--dropdown-menu), .o_popover:not(.o-dropdown--menu, :has(> .o-tooltip)) {
+    animation: m3-motion-fade-in var(--m3-sys-motion-spring-fast-effects) backwards,
+        m3-motion-reveal var(--m3-sys-motion-spring-fast-spatial) backwards;
+}
+
+.o-dropdown--menu:not(.o-autocomplete--dropdown-menu) > * {
+    --m3-motion-slide-from: 0 -4px;
+    animation: m3-motion-fade-in var(--m3-sys-motion-spring-fast-effects) backwards,
+        m3-motion-slide-in var(--m3-sys-motion-spring-fast-spatial) backwards;
+
+    @for $-i from 2 through 7 {
+        &:nth-child(#{$-i}) {
+            animation-delay: ($-i - 1) * 15ms;
+        }
+    }
+
+    &:nth-child(n + 8) {
+        animation-delay: 105ms;
+    }
+}
+
+.o-autocomplete--dropdown-menu {
+    animation: m3-motion-fade-in var(--m3-sys-motion-spring-fast-effects) backwards;
+}

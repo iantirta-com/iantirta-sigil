@@ -1,0 +1,26 @@
+// = Navbar: M3 small top app bar on surface-container
+// ============================================================================
+$o-navbar-height: 56px !default;
+// 56 - 2 * 8 = 40px entries (M3 touch target)
+$o-navbar-padding-v: 8px !default;
+
+$o-navbar-background: m3-color('surface-container') !default;
+
+$o-navbar-entry-margin-h: 2px !default;
+$o-navbar-entry-padding-h: 12px !default;
+// Full for the 40px entries; not 9999px so the press morph is visible from the start.
+$o-navbar-entry-border-radius: ($o-navbar-height - $o-navbar-padding-v * 2) * .5 !default;
+$o-navbar-entry-color: m3-color('on-surface-variant') !default;
+$o-navbar-entry-color--hover: m3-color('on-surface') !default;
+$o-navbar-entry-bg--hover: rgba(m3-color('on-surface'), map-get($m3-state-opacities, 'hover')) !default;
+$o-navbar-entry-color--active: m3-color('on-secondary-container') !default;
+$o-navbar-entry-bg--active: m3-color('secondary-container') !default;
+
+$o-navbar-brand-font-size: nth(map-get($m3-type-scale, 'title-large'), 1) !default;
+$o-navbar-brand-color: m3-color('on-surface') !default;
+
+$o-navbar-badge-size: nth(map-get($m3-type-scale, 'label-small'), 1) !default;
+$o-navbar-badge-padding: 4px !default;
+$o-navbar-badge-bg: m3-color('error') !default;
+$o-navbar-badge-color: m3-color('on-error') !default;
+$o-navbar-badge-text-shadow: none !default;

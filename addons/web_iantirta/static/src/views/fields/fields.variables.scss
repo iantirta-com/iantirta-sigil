@@ -1,0 +1,23 @@
+///
+/// M3 fields: indicator colors (fields.scss) and checkboxes.
+///
+
+// Required fields only show a stronger indicator; error is for invalid ones.
+$o-input-border-required: m3-color('on-surface') !default;
+
+// M3 checkbox: 18px box (in em: Bootstrap centers it on the line height),
+// 2px on-surface-variant outline, 2px corners; brand fill when checked.
+$o-form-check-input-border-color: m3-color('on-surface-variant') !default;
+$form-check-input-width: 18em / 14 !default;
+$form-check-input-border: 2px solid m3-color('on-surface-variant') !default;
+$form-check-input-border-radius: 2px !default;
+$form-check-input-checked-color: m3-color('on-primary') !default;
+$form-check-input-checked-bg-color: $m3-brand !default;
+$form-check-input-checked-border-color: $m3-brand !default;
+// Bootstrap's tick (m6 10 3 3 6-6) sits half a unit right of centre; this one is centred.
+$form-check-input-checked-bg-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><path fill='none' stroke='#{$form-check-input-checked-color}' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m5.5 10 3 3 6-6'/></svg>") !default;
+$form-check-input-indeterminate-color: m3-color('on-primary') !default;
+$form-check-input-indeterminate-bg-color: $m3-brand !default;
+$form-check-input-indeterminate-border-color: $m3-brand !default;
+// Keyboard focus gets an outline instead (fields.scss).
+$form-check-input-focus-box-shadow: none !default;

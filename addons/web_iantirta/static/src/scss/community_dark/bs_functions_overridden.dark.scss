@@ -1,0 +1,14 @@
+///
+/// Community dark mode (web_enterprise ships its own equivalent; the
+/// Enterprise bridge removes this file). Bootstrap tints toward white and
+/// shades toward black; on a dark page the "subtle" variants must go the
+/// other way.
+///
+
+@function tint-color($color, $weight) {
+    @return mix(#000, $color, $weight);
+}
+
+@function shade-color($color, $weight) {
+    @return mix(#FFF, $color, $weight);
+}

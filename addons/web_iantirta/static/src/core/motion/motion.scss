@@ -1,0 +1,49 @@
+// = M3 Expressive motion: spring tokens and shared entrance keyframes
+// ============================================================================
+// Usage: `transition: border-radius var(--m3-sys-motion-spring-fast-spatial),
+//     background-color var(--m3-sys-motion-spring-fast-effects);`
+// Spatial (may overshoot): transform, size, shape. Effects: color, opacity, shadow.
+:root {
+    @each $-name, $-spring in $m3-motion-springs {
+        --m3-sys-motion-spring-#{$-name}-duration: #{nth($-spring, 1)};
+        --m3-sys-motion-spring-#{$-name}-easing: #{nth($-spring, 2)};
+        --m3-sys-motion-spring-#{$-name}: var(--m3-sys-motion-spring-#{$-name}-duration) var(--m3-sys-motion-spring-#{$-name}-easing);
+    }
+}
+
+// Reduced motion: nothing moves or morphs, colors and fades stay as short linear fades.
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        @each $-name, $-spring in $m3-motion-springs {
+            @if str-index($-name, 'spatial') {
+                --m3-sys-motion-spring-#{$-name}-duration: 0s;
+            } @else {
+                --m3-sys-motion-spring-#{$-name}-duration: #{min(nth($-spring, 1), 100ms)};
+                --m3-sys-motion-spring-#{$-name}-easing: linear;
+            }
+        }
+    }
+}
+
+// Entrances. Don't scale anything Odoo measures while it animates: popovers
+// are positioned and list columns sized from getBoundingClientRect(), which
+// includes the scale. Use m3-motion-reveal (clip-path) or scale the content.
+// animation: m3-motion-fade-in var(--m3-sys-motion-spring-fast-effects) backwards,
+//     m3-motion-reveal var(--m3-sys-motion-spring-fast-spatial) backwards;
+@keyframes m3-motion-fade-in {
+    from { opacity: 0; }
+}
+
+@keyframes m3-motion-scale-in {
+    from { scale: var(--m3-motion-scale-from, .9); }
+}
+
+@keyframes m3-motion-slide-in {
+    from { translate: var(--m3-motion-slide-from, 0 -8px); }
+}
+
+// Unfolds from the top edge; the -32px keeps the shadow unclipped.
+@keyframes m3-motion-reveal {
+    from { clip-path: inset(var(--m3-motion-reveal-from, -32px -32px 60%)); }
+    to { clip-path: inset(-32px); }
+}

@@ -1,0 +1,427 @@
+// = M3 Expressive sign-in (web.login_layout: login, reset password, signup, 2FA, db selector)
+// web.assets_frontend is shared with the website: everything is scoped under
+// body.o_m3_login, which only views/login_templates.xml sets.
+// The login has no user scheme preference, so dark follows prefers-color-scheme.
+
+// Roboto for the sign-in pages (the backend gets it from scss/fonts.scss). @font-face is global
+// but inert: website pages that don't use Roboto never download it.
+@each $-file, $-weight in ('Regular', 400), ('Medium', 500) {
+    @font-face {
+        font-family: 'Roboto';
+        src: url('/web/static/fonts/google/Roboto/Roboto-#{$-file}.ttf') format('truetype');
+        font-weight: $-weight;
+        font-style: normal;
+        font-display: swap;
+    }
+}
+
+@mixin m3-login-roles($scheme) {
+    $-c: map-get(map-get($m3-palettes, $m3-edition), $scheme);
+    $-brand: if($scheme == 'dark', map-get($-c, 'primary'), map-get($m3-seed, 'primary'));
+    $-action: if($m3-edition == 'enterprise',
+        if($scheme == 'dark', map-get($-c, 'tertiary'), map-get($m3-seed, 'tertiary')), $-brand);
+    @each $-role in ('surface', 'surface-container', 'surface-container-high', 'on-surface', 'on-surface-variant',
+            'outline', 'outline-variant', 'primary-container', 'tertiary-container', 'secondary-container',
+            'on-secondary-container', 'error', 'error-container', 'on-error-container',
+            'success-container', 'on-success-container') {
+        --m3-login-#{$-role}: #{map-get($-c, $-role)};
+    }
+    --m3-login-brand: #{$-brand};
+    --m3-login-on-brand: #{if($scheme == 'dark', map-get($-c, 'on-primary'), color-contrast($-brand))};
+    --m3-login-action: #{$-action};
+    color-scheme: $scheme;
+}
+
+// Standalone sign-in: the whole page. With website (its form in .oe_website_login_container),
+// only the card: the site's header, footer and links keep their own style.
+$-m3-login-page: 'body.o_m3_login:not(:has(.oe_website_login_container))';
+$-m3-login-site: 'body.o_m3_login .oe_website_login_container';
+
+#{$-m3-login-page} {
+    @include m3-login-roles('light');
+    @media (prefers-color-scheme: dark) {
+        @include m3-login-roles('dark');
+    }
+    --m3-login-font: Roboto, #{$font-family-sans-serif};
+    // portal.frontend_layout paints links and .btn-primary with these, !important, from the
+    // company email colors (:root). Point them at our roles instead.
+    --portal-primary-color: var(--m3-login-action);
+    --portal-text-color: var(--m3-login-on-brand);
+    position: relative;
+    min-height: 100%;
+    background: var(--m3-login-surface) !important;
+    color: var(--m3-login-on-surface);
+    font-family: var(--m3-login-font);
+
+    // Layout: Odoo's .container.py-5 > .card
+    > main > .container, > .container, #wrapwrap .container.py-5 {
+        position: relative;
+        z-index: 1;
+        min-height: 100vh;
+        min-height: 100dvh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        // libsass can't compile CSS max() with env(): emit it as a string.
+        padding: #{'max(24px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left))'} !important;
+    }
+    #wrapwrap, main {
+        background: transparent !important;
+    }
+    .card.o_database_list {
+        width: 100%;
+        max-width: 448px !important;
+        margin: 0 auto;
+        border: 0;
+        border-radius: 28px !important;
+        background: var(--m3-login-surface-container) !important;
+        color: var(--m3-login-on-surface);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, .12), 0 4px 16px rgba(0, 0, 0, .06) !important;
+        animation: m3-login-card-in nth(map-get($m3-motion-springs, 'default-spatial'), 1) nth(map-get($m3-motion-springs, 'default-spatial'), 2) both;
+
+        > .card-body {
+            padding: 40px 40px 28px;
+            border-radius: inherit;
+            background: transparent !important;
+            color: inherit;
+        }
+        // Logo header
+        .card-body > .text-center.border-bottom:first-child {
+            border: 0 !important;
+            padding-bottom: 8px !important;
+            margin-bottom: 16px !important;
+            text-align: left !important;
+            img {
+                max-height: 48px !important;
+            }
+        }
+        // Footer (Manage databases / Powered by)
+        .card-body > .text-center.border-top:last-child {
+            border: 0 !important;
+            color: var(--m3-login-on-surface-variant);
+            a {
+                color: var(--m3-login-on-surface-variant) !important;
+                border-color: var(--m3-login-outline-variant) !important;
+            }
+        }
+    }
+}
+
+// Wallpapers: the home's own mixin (scss/home_backgrounds.scss) on .o_m3_login_bg[data-m3-home-bg].
+// It reads --m3-sys-color-* (the login has only --m3-login-*) and bakes SVG colours per $m3-scheme, so
+// both are set here per scheme, then the globals are put back.
+@mixin m3-login-wallpaper($scheme) {
+    $-scheme: $m3-scheme;
+    $-colors: $m3-colors;
+    $m3-scheme: $scheme !global;
+    $m3-colors: map-get(map-get($m3-palettes, $m3-edition), $scheme) !global;
+    @each $-role in ('surface', 'surface-container', 'surface-container-high', 'surface-container-highest',
+            'primary-container', 'secondary-container', 'tertiary-container', 'primary-fixed', 'secondary-fixed', 'tertiary-fixed') {
+        --m3-sys-color-#{$-role}: #{m3-color($-role)};
+    }
+    @include m3-home-backgrounds;
+    $m3-scheme: $-scheme !global;
+    $m3-colors: $-colors !global;
+}
+
+body.o_m3_login {
+    // Static background shapes (palette tints), one-shot spring entrance.
+    .o_m3_login_bg {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none;
+        @include m3-login-wallpaper('light');
+
+        // The tonal shapes are the "dynamic" wallpaper; the others paint the background itself.
+        &:not([data-m3-home-bg='dynamic']) > span {
+            display: none;
+        }
+
+        > span {
+            position: absolute;
+            display: block;
+            animation: m3-login-shape-in nth(map-get($m3-motion-springs, 'slow-spatial'), 1) * 2 nth(map-get($m3-motion-springs, 'slow-spatial'), 2) both;
+        }
+        > :nth-child(1) {
+            width: 46vmax; aspect-ratio: 1;
+            top: -14vmax; left: -12vmax;
+            clip-path: polygon(m3-shape('cookie-9'));
+            background: color-mix(in srgb, var(--m3-login-primary-container) 22%, var(--m3-login-surface));
+        }
+        > :nth-child(2) {
+            width: 30vmax; aspect-ratio: 1;
+            bottom: -9vmax; right: -6vmax;
+            clip-path: polygon(m3-shape('flower'));
+            background: color-mix(in srgb, var(--m3-login-tertiary-container) 30%, var(--m3-login-surface));
+            animation-delay: 80ms;
+        }
+        > :nth-child(3) {
+            width: 12vmax; aspect-ratio: 1;
+            top: 12%; right: 14%;
+            clip-path: polygon(m3-shape('soft-burst'));
+            background: var(--m3-login-secondary-container);
+            animation-delay: 160ms;
+        }
+    }
+}
+
+// The standalone page follows the OS scheme (see m3-login-roles above).
+@media (prefers-color-scheme: dark) {
+    #{$-m3-login-page} .o_m3_login_bg {
+        @include m3-login-wallpaper('dark');
+    }
+}
+
+// = With website: its layout keeps the site's header, footer and light colours. The skin stays in
+// the main area: the background shapes behind, the form (.oe_website_login_container) as the card.
+body.o_m3_login main:has(> .oe_website_login_container) {
+    @include m3-login-roles('light');
+    --m3-login-font: Roboto, #{$font-family-sans-serif};
+    --portal-primary-color: var(--m3-login-action);
+    --portal-text-color: var(--m3-login-on-brand);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: 64px 16px;
+    background: var(--m3-login-surface);
+
+    > .o_m3_login_bg {
+        position: absolute;
+        z-index: -1;
+    }
+}
+#{$-m3-login-site} {
+    max-width: 448px;
+    margin: 0 auto;
+    padding: 40px 40px 28px;
+    border-radius: 28px;
+    background: var(--m3-login-surface-container);
+    color: var(--m3-login-on-surface);
+    font-family: var(--m3-login-font);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .12), 0 4px 16px rgba(0, 0, 0, .06);
+    animation: m3-login-card-in nth(map-get($m3-motion-springs, 'default-spatial'), 1) nth(map-get($m3-motion-springs, 'default-spatial'), 2) both;
+
+    // website.ui.scss caps these at 300px with a 50px margin for its bare layout; the card is the frame now.
+    :is(.oe_login_form, .oe_signup_form, .oe_reset_password_form) {
+        max-width: none;
+        margin: 0;
+    }
+}
+
+// = Components, in either layout
+#{$-m3-login-page}, #{$-m3-login-site} {
+    .o_m3_login_title {
+        margin: 0 0 8px;
+        font-size: 2rem;
+        line-height: 2.5rem;
+        font-weight: 400;
+        color: var(--m3-login-on-surface);
+    }
+    .o_m3_login_supporting {
+        margin: 0 0 24px;
+        font-size: 1rem;
+        line-height: 1.5rem;
+        color: var(--m3-login-on-surface-variant);
+    }
+
+    a:not(.btn) {
+        color: var(--m3-login-action);
+    }
+
+    // = Outlined text fields
+    .form-label, .col-form-label, label {
+        font-size: .875rem;
+        font-weight: 500;
+        color: var(--m3-login-on-surface-variant);
+    }
+    .form-control, .form-select {
+        min-height: 56px;
+        padding: 0 16px;
+        border: 1px solid var(--m3-login-outline);
+        border-radius: 4px;
+        background: transparent;
+        color: var(--m3-login-on-surface);
+        font-size: 1rem;
+        box-shadow: none;
+        &::placeholder {
+            color: var(--m3-login-on-surface-variant);
+            opacity: .7;
+        }
+        &:hover {
+            border-color: var(--m3-login-on-surface);
+        }
+        &:focus {
+            border-color: var(--m3-login-action);
+            box-shadow: inset 0 0 0 1px var(--m3-login-action);
+        }
+        &[readonly] {
+            background: transparent;
+        }
+    }
+    .form-label:has(+ .form-control:focus), .field-login:focus-within label, .o_caps_lock_warning:focus-within label {
+        color: var(--m3-login-action);
+    }
+    textarea.form-control {
+        padding-top: 16px;
+    }
+    // Password + visibility toggle as one outlined field
+    .input-group {
+        border-radius: 4px;
+        > .form-control {
+            border-right: 0;
+            border-top-right-radius: 0;
+            border-bottom-right-radius: 0;
+        }
+        > .btn {
+            min-width: 48px;
+            border: 1px solid var(--m3-login-outline) !important;
+            border-left: 0 !important;
+            border-radius: 0 4px 4px 0 !important;
+            background: transparent;
+            color: var(--m3-login-on-surface-variant);
+            &:hover {
+                background: color-mix(in srgb, var(--m3-login-on-surface) 8%, transparent);
+            }
+        }
+        &:focus-within {
+            > .form-control, > .btn {
+                border-color: var(--m3-login-action) !important;
+            }
+            > .form-control {
+                box-shadow: inset 1px 0 0 0 var(--m3-login-action), inset 0 1px 0 0 var(--m3-login-action), inset 0 -1px 0 0 var(--m3-login-action);
+            }
+            > .btn {
+                box-shadow: inset -1px 0 0 0 var(--m3-login-action), inset 0 1px 0 0 var(--m3-login-action), inset 0 -1px 0 0 var(--m3-login-action);
+            }
+        }
+    }
+    .mb-3, .field-login, .field-password, .field-confirm_password, .field-name, .field-db {
+        margin-bottom: 20px !important;
+    }
+
+    // = Buttons
+    .btn {
+        border-radius: 999px;
+        font-family: var(--m3-login-font);
+        font-weight: 500;
+        letter-spacing: .00625em;
+    }
+    .btn-primary {
+        --portal-primary-color: var(--m3-login-brand);
+        min-height: 48px;
+        padding: 0 24px;
+        border: 0;
+        background: var(--m3-login-brand);
+        color: var(--m3-login-on-brand);
+        &:hover {
+            background: color-mix(in srgb, var(--m3-login-on-brand) 8%, var(--m3-login-brand));
+            box-shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 1px 3px 1px rgba(0, 0, 0, .15);
+        }
+        &:focus-visible {
+            outline: 2px solid var(--m3-login-action);
+            outline-offset: 2px;
+        }
+    }
+    .btn-link, .btn-secondary, .oe_login_buttons a.btn, .o_login_auth .list-group-item {
+        min-height: 40px;
+        border: 0;
+        background: transparent;
+        color: var(--m3-login-action);
+        text-decoration: none;
+        &:hover {
+            background: color-mix(in srgb, var(--m3-login-action) 8%, transparent);
+        }
+    }
+    .oe_login_buttons {
+        gap: 8px;
+        .d-flex, .justify-content-between {
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        a.btn-link, a.btn {
+            display: inline-flex;
+            align-items: center;
+            padding: 0 12px;
+        }
+    }
+    // Choose a user / database selector: tonal
+    .o_login_auth .list-group, .list-group {
+        gap: 8px;
+        .list-group-item {
+            min-height: 48px;
+            border: 0 !important;
+            border-radius: 999px !important;
+            background: var(--m3-login-secondary-container);
+            color: var(--m3-login-on-secondary-container);
+            &:hover {
+                background: color-mix(in srgb, var(--m3-login-on-secondary-container) 8%, var(--m3-login-secondary-container));
+            }
+        }
+    }
+    // Doubled classes: the frontend's `:where(.card) .card-body:not(.card[data-vxml] .card-body)
+    // .text-muted` (0,5,0) forces rgba(0,0,0,.7), unreadable on the dark card.
+    .o_login_auth.o_login_auth em.text-muted.text-muted, em.text-muted {
+        color: var(--m3-login-on-surface-variant) !important;
+    }
+    .list-group-item, .list-group-item * {
+        color: var(--m3-login-on-secondary-container) !important;
+    }
+    .btn-link, a.btn-link, .oe_login_buttons a {
+        --btn-color: var(--m3-login-action);
+        --btn-hover-color: var(--m3-login-action);
+        color: var(--m3-login-action) !important;
+    }
+    .o_database_list .list-group .btn, .o_database_list > .card-body > .list-group > a {
+        border-radius: 999px !important;
+    }
+
+    // = Alerts
+    .alert {
+        border: 0;
+        border-radius: 12px;
+        padding: 12px 16px;
+    }
+    .alert-danger {
+        background: var(--m3-login-error-container);
+        color: var(--m3-login-on-error-container);
+    }
+    .alert-success {
+        background: var(--m3-login-success-container);
+        color: var(--m3-login-on-success-container);
+    }
+    .text-muted, .form-text, .small {
+        color: var(--m3-login-on-surface-variant) !important;
+    }
+}
+
+@include media-breakpoint-down(sm) {
+    body.o_m3_login .card.o_database_list > .card-body, #{$-m3-login-site} {
+        padding: 32px 24px 20px;
+    }
+}
+
+@keyframes m3-login-card-in {
+    from {
+        opacity: 0;
+        transform: translateY(24px) scale(.96);
+    }
+}
+@keyframes m3-login-shape-in {
+    from {
+        opacity: 0;
+        transform: scale(.6) rotate(-30deg);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    body.o_m3_login .card.o_database_list, #{$-m3-login-site}, body.o_m3_login .o_m3_login_bg > span {
+        animation: none;
+    }
+}
+
+
+// Settings / design-mode preview (login_preview.js): the admin's "already logged in" notice isn't
+// what visitors see.
+html.o_m3_login_previewing .oe_login_form .alert {
+    display: none;
+}

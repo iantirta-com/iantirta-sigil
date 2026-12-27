@@ -1,0 +1,325 @@
+// = CE launcher home (client action "menu", see launcher.js)
+// ============================================================================
+@mixin m3-launcher-typescale($style, $emphasized: false) {
+    font-size: var(--m3-sys-typescale-#{$style}-size);
+    line-height: var(--m3-sys-typescale-#{$style}-line-height);
+    font-weight: var(--m3-sys-typescale-#{if($emphasized, 'emphasized-', '')}#{$style}-weight);
+    letter-spacing: var(--m3-sys-typescale-#{$style}-tracking);
+}
+
+// Icon shapes cycle through this list by position.
+$m3-launcher-shapes: ('cookie-9', 'clover-4', 'soft-burst', 'cookie-6', 'sunny', 'cookie-12', 'clover-8', 'pentagon', 'flower', 'cookie-4');
+
+// No rotate here: a second animation on `rotate` (with the spin) kept both off the compositor,
+// a main-thread style recalc every frame for as long as the home was open.
+@keyframes m3-launcher-blob-in {
+    from {
+        scale: .4;
+        opacity: 0;
+    }
+}
+
+@keyframes m3-launcher-spin {
+    to { rotate: 360deg; }
+}
+
+.o_m3_launcher {
+    position: relative;
+    height: 100%;
+    isolation: isolate;
+    overflow: auto;
+    background: var(--m3-sys-color-surface);
+    color: var(--m3-sys-color-on-surface);
+
+    .o_m3_launcher_deco {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        overflow: hidden;
+        pointer-events: none;
+    }
+
+    .o_m3_launcher_blob {
+        position: absolute;
+        animation: m3-launcher-blob-in var(--m3-sys-motion-spring-slow-spatial) backwards,
+            m3-launcher-spin 120s linear infinite;
+    }
+
+    .o_m3_launcher_blob_1 {
+        top: -220px;
+        inset-inline-end: -180px;
+        width: 560px;
+        height: 560px;
+        clip-path: polygon(#{m3-shape('soft-burst')});
+        background: var(--m3-sys-color-primary-container);
+        opacity: .4;
+    }
+
+    .o_m3_launcher_blob_2 {
+        bottom: -160px;
+        inset-inline-start: -140px;
+        width: 440px;
+        height: 440px;
+        clip-path: polygon(#{m3-shape('cookie-12')});
+        background: var(--m3-sys-color-tertiary-container);
+        opacity: .35;
+        animation-delay: 60ms;
+        animation-direction: normal, reverse;
+    }
+
+    .o_m3_launcher_blob_3 {
+        bottom: 14%;
+        inset-inline-end: 8%;
+        width: 140px;
+        height: 140px;
+        clip-path: polygon(#{m3-shape('clover-4')});
+        background: var(--m3-sys-color-secondary-container);
+        opacity: .7;
+        animation-delay: 120ms;
+    }
+
+    .o_m3_launcher_body {
+        max-width: 1040px;
+        margin: 0 auto;
+        padding: 56px 32px 64px;
+    }
+
+    .o_m3_launcher_header {
+        animation: m3-motion-fade-in var(--m3-sys-motion-spring-slow-effects) backwards,
+            m3-motion-slide-in var(--m3-sys-motion-spring-slow-spatial) backwards;
+        --m3-motion-slide-from: 0 24px;
+    }
+
+    // Search hidden in Settings: keep the header/apps gap.
+    .o_m3_launcher_header + .o_m3_launcher_apps {
+        margin-top: 40px;
+    }
+
+    // M3 search bar: a 56px full-rounded field on surface-container-high.
+    .o_m3_launcher_search {
+        position: relative;
+        display: flex;
+        align-items: center;
+        max-width: 560px;
+        margin: 32px 0 40px;
+
+        > .oi {
+            position: absolute;
+            inset-inline-start: 18px;
+            font-size: 24px;
+            color: var(--m3-sys-color-on-surface-variant);
+            pointer-events: none;
+        }
+    }
+
+    .o_m3_launcher_search_input {
+        width: 100%;
+        height: 56px;
+        padding: 0 24px 0 56px;
+        border: 0;
+        border-radius: 28px;
+        background: var(--m3-sys-color-surface-container-high);
+        color: var(--m3-sys-color-on-surface);
+        @include m3-launcher-typescale('body-large');
+        transition: background-color var(--m3-sys-motion-spring-fast-effects), border-radius var(--m3-sys-motion-spring-fast-spatial);
+
+        &::placeholder {
+            color: var(--m3-sys-color-on-surface-variant);
+        }
+
+        &:hover {
+            background: var(--m3-sys-color-surface-container-highest);
+        }
+
+        &:focus {
+            outline: 2px solid var(--m3-sys-color-secondary);
+            outline-offset: 0;
+            border-radius: var(--m3-sys-shape-corner-large);
+        }
+    }
+
+    .o_m3_launcher_apps {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+        gap: 28px 12px;
+        margin: 0;
+        padding: 0;
+    }
+
+    .o_m3_launcher_app {
+        animation: m3-motion-fade-in var(--m3-sys-motion-spring-default-effects) backwards,
+            m3-motion-scale-in var(--m3-sys-motion-spring-slow-spatial) backwards;
+        animation-delay: calc(min(var(--m3-launcher-i), 24) * 25ms + 80ms);
+        --m3-motion-scale-from: .3;
+
+        > a {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            padding: map-get($spacers, 2);
+            border-radius: var(--m3-sys-shape-corner-extra-large);
+            color: var(--m3-sys-color-on-surface);
+            text-decoration: none;
+            outline-offset: 0;
+
+            &:focus-visible {
+                outline: 3px solid var(--m3-sys-color-secondary);
+            }
+        }
+    }
+
+    .o_m3_launcher_icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 88px;
+        height: 88px;
+        padding: 18px;
+        background-color: var(--m3-sys-color-surface-container-highest);
+        object-fit: contain;
+        transition: clip-path var(--m3-sys-motion-spring-default-spatial),
+            scale var(--m3-sys-motion-spring-fast-spatial),
+            rotate var(--m3-sys-motion-spring-default-spatial),
+            background-color var(--m3-sys-motion-spring-fast-effects);
+
+        .oi {
+            font-size: 44px;
+        }
+    }
+
+    @for $-i from 1 through length($m3-launcher-shapes) {
+        .o_m3_launcher_app:nth-child(#{length($m3-launcher-shapes)}n + #{$-i}) .o_m3_launcher_icon {
+            clip-path: polygon(#{m3-shape(nth($m3-launcher-shapes, $-i))});
+        }
+    }
+
+    // Hover / focus: morph to a circle, a small spin and lift.
+    .o_m3_launcher_app > a:is(:hover, :focus-visible) .o_m3_launcher_icon {
+        clip-path: polygon(#{m3-shape('circle')});
+        scale: 1.08;
+        rotate: 8deg;
+        background-color: var(--m3-sys-color-secondary-container);
+    }
+
+    .o_m3_launcher_app > a:active .o_m3_launcher_icon {
+        scale: .94;
+    }
+
+    .o_m3_launcher_label {
+        max-width: 100%;
+        @include m3-launcher-typescale('title-small');
+        text-align: center;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+    }
+
+    .o_m3_launcher_empty {
+        @include m3-launcher-typescale('body-large');
+        color: var(--m3-sys-color-on-surface-variant);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .o_m3_launcher .o_m3_launcher_blob {
+        animation: none;
+    }
+    // Only the short fade stays: no stagger.
+    .o_m3_launcher .o_m3_launcher_app {
+        animation-delay: 0s;
+    }
+}
+
+// Phone (Odoo isSmall): Pixel-launcher layout, 4 columns, 56px shaped icons, 1-line labels.
+@include media-breakpoint-down(md) {
+    .o_m3_launcher {
+        overflow-x: hidden;
+
+        // Infinite spin off on phone: battery, and it keeps the layer busy.
+        .o_m3_launcher_blob {
+            animation: m3-launcher-blob-in var(--m3-sys-motion-spring-slow-spatial) backwards;
+        }
+
+        .o_m3_launcher_blob_1 {
+            width: 320px;
+            height: 320px;
+            top: -140px;
+            inset-inline-end: -120px;
+        }
+
+        .o_m3_launcher_blob_2 {
+            width: 260px;
+            height: 260px;
+        }
+
+        .o_m3_launcher_blob_3 {
+            display: none;
+        }
+
+        .o_m3_launcher_body {
+            padding: 16px 16px 96px;
+        }
+
+        .o_m3_home_clock {
+            font-size: var(--m3-sys-typescale-display-small-size);
+            line-height: var(--m3-sys-typescale-display-small-line-height);
+        }
+
+        .o_m3_home_headline {
+            font-size: var(--m3-sys-typescale-headline-small-size);
+            line-height: var(--m3-sys-typescale-headline-small-line-height);
+        }
+
+        .o_m3_launcher_search {
+            max-width: none;
+            margin: 16px 0 24px;
+        }
+
+        .o_m3_launcher_header + .o_m3_launcher_apps {
+            margin-top: 24px;
+        }
+
+        .o_m3_launcher_apps {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 20px 4px;
+        }
+
+        // Shorter stagger: 4 per row reads as one wave.
+        .o_m3_launcher_app {
+            animation-delay: calc(min(var(--m3-launcher-i), 16) * 15ms + 40ms);
+
+            > a {
+                gap: 8px;
+                padding: 4px 0;
+                border-radius: var(--m3-sys-shape-corner-large);
+            }
+        }
+
+        .o_m3_launcher_icon {
+            width: 60px;
+            height: 60px;
+            padding: 12px;
+
+            .oi {
+                font-size: 30px;
+            }
+        }
+
+        // No hover on touch: only the press feedback.
+        .o_m3_launcher_app > a:hover:not(:focus-visible) .o_m3_launcher_icon {
+            scale: none;
+            rotate: none;
+        }
+
+        .o_m3_launcher_label {
+            @include m3-launcher-typescale('label-medium');
+            white-space: nowrap;
+            display: block;
+            width: 100%;
+            padding: 0 2px;
+        }
+    }
+}
