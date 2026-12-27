@@ -34,6 +34,7 @@ Long description of module's purpose
             'web_iantirta/static/src/webclient/**/*',
             'web_iantirta/static/src/search/**/*',
             'web_iantirta/static/src/views/**/*',
+            'web_iantirta/static/src/webclient/expressive/optional_templates.js',
         ],
         'web._assets_core': [
             'web_iantirta/static/src/core/**/*',

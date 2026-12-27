@@ -20,6 +20,14 @@
         </title>
     </template>
 
+    <!-- Runs BEFORE website.login_layout (priority 20), so div[@t-if='not disable_footer']/a
+     still exists whether website is installed or not. When website IS installed,
+     priority 20 replaces <t t-call> and cleanly discards the old card footer. -->
+    <template id="login_layout_footer" inherit_id="web.login_layout" priority="19">
+        <xpath expr="//div[@t-if='not disable_footer']/a" position="replace">
+            <a href="https://www.iantirta.com?utm_source=db&amp;utm_medium=auth" target="_blank">Powered by <span>Sigil</span></a>
+        </xpath>
+    </template>
     <!-- M3 sign-in skin: body.o_m3_login scopes static/src/login/login.scss to the login layout
          only (shared with reset password, signup, 2FA and the database selector).
          Priority 21: after web_enterprise (16, its own body_classname) and website (20, which
@@ -37,9 +45,6 @@
             <div class="o_m3_login_bg" aria-hidden="true" t-att-data-m3-home-bg="m3_login['bg']" t-att-style="m3_login.get('style') or None">
                 <span/><span/><span/>
             </div>
-        </xpath>
-        <xpath expr="//div[@t-if='not disable_footer']/a" position="replace">
-            <a href="https://www.iantirta.com?utm_source=db&amp;utm_medium=auth" target="_blank">Powered by <span>Sigil</span></a>
         </xpath>
     </template>
 
@@ -651,4 +656,12 @@
             <p class="o_m3_login_supporting">to continue to <t t-out="res_company.name"/></p>
         </xpath>
     </template>
+
+    <!-- Server-side so the expressive layout and motion are applied before first paint (no flash). -->
+    <template id="webclient_bootstrap" inherit_id="web.webclient_bootstrap">
+        <xpath expr="//t[@t-call='web.layout']" position="attributes">
+            <attribute name="body_classname.f">o_web_client{{ (' o_m3_expressive' if m3_expressive_layout else '') + (' o_m3_motion_expressive' if m3_motion_expressive else '') }}</attribute>
+        </xpath>
+    </template>
+    
 </sigil>

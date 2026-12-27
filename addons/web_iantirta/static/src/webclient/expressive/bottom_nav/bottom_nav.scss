@@ -1,0 +1,456 @@
+// = Combining BottomNav, BottomSheet
+
+.o_m3_bottom_nav {
+    display: none;
+}
+
+@include media-breakpoint-down(md) {
+    .o_m3_expressive {
+        // View switcher bottom sheet: an M3 list (icon + label), the current view as a pill.
+        .o_bottom_sheet .o_cp_switch_buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            padding: 0 12px 12px;
+            background: transparent;
+
+            .o-dropdown-item {
+                display: flex;
+                justify-items: initial;
+                align-items: center;
+                gap: 16px;
+                min-height: 56px;
+                padding: 0 16px;
+                border: 0;
+                border-radius: var(--m3-sys-shape-corner-full);
+                background: transparent;
+                box-shadow: none;
+                color: var(--m3-sys-color-on-surface-variant);
+                font-size: var(--m3-sys-typescale-label-large-size);
+                font-weight: var(--m3-sys-typescale-label-large-weight);
+
+                > .oi {
+                    font-size: 24px;
+                }
+
+                &.selected {
+                    background: var(--m3-sys-color-secondary-container);
+                    color: var(--m3-sys-color-on-secondary-container);
+                    font-weight: 700;
+                }
+            }
+        }
+
+        // Filters / group by / favorites bottom sheet: filter chips.
+        .o_bottom_sheet .o_search_bar_menu {
+            position: static !important;
+            display: block !important;
+            margin: 0 !important;
+            transform: none !important;
+            background: transparent;
+            border: 0;
+            box-shadow: none;
+
+            > .o_dropdown_container {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+                padding: 8px 16px 16px !important;
+                border: 0 !important;
+
+                > .fs-5 {
+                    flex: 0 0 100%;
+                    margin: 8px 0 0 !important;
+                    color: var(--m3-sys-color-on-surface-variant);
+
+                    .o_dropdown_title {
+                        font-size: var(--m3-sys-typescale-title-small-size);
+                        font-weight: var(--m3-sys-typescale-title-small-weight);
+                    }
+                }
+
+                > .dropdown-divider {
+                    display: none;
+                }
+
+                > .o_menu_item, > .o-dropdown-item.o_menu_item {
+                    display: inline-flex;
+                    flex: none;
+                    align-items: center;
+                    gap: 8px;
+                    min-height: 32px !important;
+                    width: auto;
+                    padding: 0 16px !important;
+                    border: 1px solid var(--m3-sys-color-outline-variant);
+                    border-radius: var(--m3-sys-shape-corner-small);
+                    color: var(--m3-sys-color-on-surface-variant);
+                    font-size: var(--m3-sys-typescale-label-large-size);
+                    font-weight: var(--m3-sys-typescale-label-large-weight);
+
+                    &.selected {
+                        border-color: transparent;
+                        background: var(--m3-sys-color-secondary-container);
+                        color: var(--m3-sys-color-on-secondary-container);
+                    }
+
+                    &::after {
+                        display: none !important;
+                    }
+
+                    // M3 selected filter chip: leading check.
+                    &.selected::before {
+                        content: "check" !important;
+                        position: static;
+                        transform: none !important;
+                        color: inherit !important;
+                        margin-inline-start: -8px;
+                        @include m3-mobile-symbol;
+                        font-size: 18px;
+                    }
+                }
+
+                > .o_accordion, > .o_add_custom_group_menu, > select {
+                    flex: 0 0 100%;
+                }
+            }
+        }
+
+        // = Bottom sheets: M3 drag handle + 28px top corners.
+        .o_bottom_sheet_sheet {
+            border-radius: var(--m3-sys-shape-corner-extra-large) var(--m3-sys-shape-corner-extra-large) 0 0;
+            background: var(--m3-sys-color-surface-container-low);
+            padding-bottom: $m3-mobile-safe-bottom;
+        }
+
+        .o_bottom_sheet_handle {
+            opacity: 1 !important;
+            padding-block: 16px 8px !important;
+        }
+
+        .o_bottom_sheet_handle_bar {
+            width: 32px;
+            height: 4px;
+            padding: 0 !important;
+            background: var(--m3-sys-color-on-surface-variant) !important;
+            opacity: .4;
+        }
+
+        .o_bottom_sheet .dropdown-item, .o_bottom_sheet .o-dropdown-item {
+            min-height: 48px;
+            display: flex;
+            align-items: center;
+        }
+    }
+    // = Navigation bar (M3 Expressive): 80px + safe area, surface-container (app tint via
+    // mobile.js), no border/shadow. Background stays one property (--m3-nav-bar-bg hook).
+    .o_m3_expressive .o_m3_bottom_nav {
+        position: fixed;
+        z-index: 10;
+        inset-inline: 0;
+        bottom: 0;
+        display: flex;
+        height: calc(#{$m3-mobile-navbar-height} + #{$m3-mobile-safe-bottom});
+        padding: 12px 8px calc(16px + #{$m3-mobile-safe-bottom});
+        border: 0;
+        box-shadow: none;
+        background-color: var(--m3-nav-bar-bg, var(--m3-sys-color-surface-container));
+        color: var(--m3-sys-color-on-surface-variant);
+        transition: translate var(--m3-sys-motion-spring-default-spatial);
+
+        // Hides on scroll down, back on scroll up (data-* set by mobile.js; compositor-only).
+        &[data-m3-hidden] {
+            translate: 0 100%;
+        }
+    }
+
+    // = Modal navigation drawer (M3): scrim + 360px max sheet, section headers, active pill.
+    .o_m3_expressive .o_m3_drawer_scrim {
+        position: fixed;
+        z-index: $zindex-modal-backdrop;
+        inset: 0;
+        background: rgba(0, 0, 0, .32);
+        touch-action: none;
+        animation: m3-motion-fade-in var(--m3-sys-motion-spring-default-effects);
+
+        &[data-m3-closing] {
+            animation: o_m3_drawer_scrim_out var(--m3-sys-motion-spring-fast-effects) forwards;
+        }
+    }
+
+    .o_m3_expressive .o_m3_drawer {
+        position: fixed;
+        z-index: $zindex-modal-backdrop + 1;
+        inset-block: 0;
+        inset-inline-start: 0;
+        width: unquote("min(360px, calc(100vw - 56px))");
+        padding: 12px 12px calc(12px + #{$m3-mobile-safe-bottom});
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        border-radius: 0 var(--m3-sys-shape-corner-large) var(--m3-sys-shape-corner-large) 0;
+        background: var(--m3-sys-color-surface-container-low);
+        color: var(--m3-sys-color-on-surface-variant);
+        animation: o_m3_drawer_in var(--m3-sys-motion-spring-default-spatial);
+        // Swipe to close (mobile.js): the sheet follows the finger via an inline translate,
+        // and springs back when released short of the threshold.
+        touch-action: pan-y;
+        transition: translate var(--m3-sys-motion-spring-fast-spatial);
+
+        &[data-m3-dragging] {
+            transition: none;
+        }
+
+        // Exit: slides out from wherever it is (no `from`: the inline drag offset), then unmounts.
+        &[data-m3-closing] {
+            animation: o_m3_drawer_out var(--m3-sys-motion-spring-fast-spatial) forwards;
+        }
+
+        &:dir(rtl) {
+            --m3-drawer-from: -100%;
+        }
+
+        .o_m3_drawer_headline {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-height: 56px;
+            padding-inline: 16px;
+            color: var(--m3-sys-color-on-surface);
+            font-size: var(--m3-sys-typescale-title-large-size);
+            line-height: var(--m3-sys-typescale-title-large-line-height);
+        }
+
+        .o_m3_drawer_section {
+            margin: 8px 16px 0;
+            padding: 16px 0 4px;
+            border-top: 1px solid var(--m3-sys-color-outline-variant);
+            color: var(--m3-sys-color-on-surface-variant);
+            font-size: var(--m3-sys-typescale-label-medium-size);
+            font-weight: 600;
+            line-height: 16px;
+            letter-spacing: .5px;
+
+            &.o_m3_drawer_subsection {
+                margin-top: 0;
+                border-top: 0;
+                padding-inline-start: 12px;
+                font-weight: 400;
+            }
+        }
+
+        .o_m3_drawer_item {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            height: 56px;
+            padding-inline: 16px 24px;
+            border-radius: var(--m3-sys-shape-corner-full);
+            color: inherit;
+            font-size: var(--m3-sys-typescale-label-large-size);
+            font-weight: var(--m3-sys-typescale-label-large-weight);
+            text-decoration: none;
+            overflow: hidden;
+            isolation: isolate;
+
+            &::after {
+                content: "";
+                position: absolute;
+                z-index: -1;
+                inset: 0;
+                background: currentColor;
+                opacity: 0;
+                transition: opacity var(--m3-sys-motion-spring-fast-effects);
+            }
+
+            &:active::after {
+                opacity: var(--m3-sys-state-pressed-state-layer-opacity, .1);
+            }
+
+            &:focus-visible {
+                outline: 2px solid $o-action;
+                outline-offset: -2px;
+            }
+
+            &[aria-current] {
+                background: var(--m3-sys-color-secondary-container);
+                color: var(--m3-sys-color-on-secondary-container);
+                font-weight: 700;
+            }
+        }
+
+        .o_m3_drawer_app_icon .o_app_icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: var(--m3-sys-shape-corner-small);
+            font-size: 20px;
+            object-fit: contain;
+        }
+    }
+
+    
+    @keyframes o_m3_drawer_in {
+        from {
+            translate: calc(-1 * var(--m3-drawer-from, 100%)) 0;
+        }
+    }
+
+    @keyframes o_m3_drawer_out {
+        to {
+            translate: calc(-1 * var(--m3-drawer-from, 100%)) 0;
+        }
+    }
+
+    @keyframes o_m3_drawer_scrim_out {
+        to {
+            opacity: 0;
+        }
+    }
+}
+
+
+// Destinations: icon in a 64x32 slot, label-medium always visible. The active indicator
+// grows from the centre (scale on the fast spatial spring), the icon crossfades outlined ->
+// filled and bounces once. Compositor-only; the spring tokens drop to 0s on reduced motion.
+.o_m3_bottom_nav_item {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    min-height: 56px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--m3-sys-color-on-surface-variant);
+    font-size: var(--m3-sys-typescale-label-medium-size);
+    font-weight: var(--m3-sys-typescale-label-medium-weight);
+    line-height: var(--m3-sys-typescale-label-medium-line-height);
+    letter-spacing: var(--m3-sys-typescale-label-medium-tracking);
+    -webkit-tap-highlight-color: transparent;
+
+    &:focus-visible {
+        outline: 0;
+
+        .o_m3_bottom_nav_pill {
+            outline: 2px solid $o-action;
+            outline-offset: 2px;
+        }
+    }
+
+    .o_m3_bottom_nav_pill {
+        position: relative;
+        display: flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 64px;
+        height: 32px;
+        border-radius: var(--m3-sys-shape-corner-full);
+        isolation: isolate;
+
+        // State layer (press): 8% on-surface over the indicator area.
+        &::after {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            inset: 0;
+            border-radius: inherit;
+            background: var(--m3-sys-color-on-surface);
+            opacity: 0;
+            transition: opacity var(--m3-sys-motion-spring-fast-effects);
+        }
+    }
+
+    &:active .o_m3_bottom_nav_pill::after {
+        opacity: var(--m3-sys-state-hover-state-layer-opacity, .08);
+    }
+
+    .o_m3_bottom_nav_indicator {
+        position: absolute;
+        z-index: -2;
+        inset: 0;
+        border-radius: inherit;
+        background: var(--m3-sys-color-secondary-container);
+        scale: 0 1;
+        opacity: 0;
+        transition: scale var(--m3-sys-motion-spring-fast-spatial), opacity var(--m3-sys-motion-spring-fast-effects);
+    }
+
+    .o_m3_bottom_nav_icon {
+        width: 24px;
+        height: 24px;
+        fill: currentColor;
+
+        path {
+            transition: opacity var(--m3-sys-motion-spring-fast-effects);
+        }
+    }
+
+    .o_m3_bottom_nav_fill {
+        opacity: 0;
+    }
+
+    // M3 large badge: 16px pill, label-small, error colour, on the icon's top-right corner.
+    .o_m3_bottom_nav_badge {
+        position: absolute;
+        top: 0;
+        inset-inline-start: calc(50% + 4px);
+        min-width: 16px;
+        height: 16px;
+        padding: 0 4px;
+        border-radius: var(--m3-sys-shape-corner-full);
+        background: var(--m3-sys-color-error);
+        color: var(--m3-sys-color-on-error);
+        font-size: var(--m3-sys-typescale-label-small-size);
+        font-weight: var(--m3-sys-typescale-label-small-weight);
+        line-height: 16px;
+        text-align: center;
+        font-variant-numeric: tabular-nums;
+    }
+
+    &[aria-current] {
+        color: var(--m3-sys-color-on-secondary-container);
+        font-weight: 700;
+
+        .o_m3_bottom_nav_indicator {
+            scale: 1;
+            opacity: 1;
+        }
+
+        .o_m3_bottom_nav_outline {
+            opacity: 0;
+        }
+
+        .o_m3_bottom_nav_fill {
+            opacity: 1;
+        }
+
+        .o_m3_bottom_nav_icon {
+            animation: o_m3_bottom_nav_bounce var(--m3-sys-motion-spring-fast-spatial);
+        }
+    }
+
+    .o_m3_bottom_nav_label {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+
+@keyframes o_m3_bottom_nav_bounce {
+    from {
+        scale: .9;
+    }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+    .o_m3_expressive .o_m3_bottom_nav, .o_m3_expressive .o_navbar {
+        transition: none !important;
+    }
+}

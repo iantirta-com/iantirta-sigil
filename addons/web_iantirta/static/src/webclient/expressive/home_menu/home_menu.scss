@@ -323,3 +323,31 @@ $m3-launcher-shapes: ('cookie-9', 'clover-4', 'soft-burst', 'cookie-6', 'sunny',
         }
     }
 }
+
+
+// = Expressive layout
+
+@include media-breakpoint-down(md) {
+    .o_m3_expressive {
+        // Home screens scroll fully past the nav bar (CE launcher, EE home menu).
+        .o_m3_launcher,
+        .o_home_menu {
+            padding-bottom: calc(#{$m3-mobile-navbar-height} + 16px + #{$m3-mobile-safe-bottom});
+        }
+
+        // Compact home greeting on phone (display size is for desktop).
+        .o_m3_home_header {
+            padding-top: 8px;
+
+            .o_m3_home_headline {
+                font-size: var(--m3-sys-typescale-headline-medium-size);
+                line-height: var(--m3-sys-typescale-headline-medium-line-height);
+            }
+
+            .o_m3_home_date {
+                font-size: var(--m3-sys-typescale-body-large-size);
+            }
+        }
+
+    }
+}

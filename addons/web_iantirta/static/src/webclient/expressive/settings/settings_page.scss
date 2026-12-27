@@ -1,0 +1,256 @@
+
+@include media-breakpoint-down(md) {
+    .o_m3_expressive {
+        // = Settings, Android style: app chips on top, grouped cards of list items,
+        // switches on the right, save/discard as a bottom bar while dirty.
+        .o_base_settings_view {
+            .o_m3_settings_chips {
+                display: flex;
+                flex: none !important;
+                gap: 8px;
+                padding: 4px 16px 12px;
+                overflow-x: auto !important;
+                scrollbar-width: none;
+                scroll-padding-inline: 16px;
+                background: var(--m3-sys-color-surface);
+            }
+
+            .o_m3_settings_chip {
+                flex: none;
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                height: 32px;
+                padding: 0 16px 0 8px;
+                border: 1px solid var(--m3-sys-color-outline-variant);
+                border-radius: var(--m3-sys-shape-corner-small);
+                background: transparent;
+                color: var(--m3-sys-color-on-surface-variant);
+                white-space: nowrap;
+                @include m3-screens-type('label-large');
+
+                &.selected {
+                    border-color: transparent;
+                    background: var(--m3-sys-color-secondary-container);
+                    color: var(--m3-sys-color-on-secondary-container);
+                }
+
+                &.o_page_invalid {
+                    border-color: transparent;
+                    background: var(--m3-sys-color-error-container);
+                    color: var(--m3-sys-color-on-error-container);
+                }
+            }
+
+            .o_m3_settings_chip_icon {
+                width: 18px;
+                height: 18px;
+                background: no-repeat center / contain;
+            }
+
+            .settings {
+                margin: 0 !important;
+                border: 0 !important;
+                border-radius: 0 !important;
+                background: transparent;
+            }
+
+            .o_content {
+                padding-bottom: 0;
+            }
+
+            .settings {
+                padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+                background: var(--m3-sys-color-surface) !important;
+
+                .settingSearchHeader {
+                    display: flex;
+                    align-items: center;
+                    gap: 12px;
+                    margin: 0;
+                    padding: 24px 16px 4px;
+                    background: transparent !important;
+                    color: var(--m3-sys-color-on-surface);
+                    @include m3-screens-type('title-large');
+
+                    .icon {
+                        width: 24px;
+                        height: 24px;
+                    }
+                }
+
+                .highlighter {
+                    border-radius: 4px;
+                    background: var(--m3-sys-color-tertiary-container);
+                    color: var(--m3-sys-color-on-tertiary-container);
+                    font-weight: inherit;
+                }
+            }
+
+            .app_settings_block {
+                padding: 0 16px 16px;
+
+                h2 {
+                    margin: 0;
+                    padding: 20px 16px 8px;
+                    border: 0;
+                    background: transparent !important;
+                    color: $o-action;
+                    @include m3-screens-type('title-small');
+                }
+
+                h3.o_setting_tip {
+                    padding: 0 16px 8px;
+                }
+            }
+
+            .o_settings_container {
+                gap: 2px;
+                margin: 0 !important;
+
+                > * {
+                    width: 100%;
+                    margin: 0 !important;
+                    padding: 16px !important;
+                    border-radius: var(--m3-sys-shape-corner-extra-small);
+                    background: var(--m3-sys-color-surface-container-low);
+                }
+
+                > :first-child {
+                    border-start-start-radius: var(--m3-sys-shape-corner-large);
+                    border-start-end-radius: var(--m3-sys-shape-corner-large);
+                }
+
+                > :last-child {
+                    border-end-start-radius: var(--m3-sys-shape-corner-large);
+                    border-end-end-radius: var(--m3-sys-shape-corner-large);
+                }
+            }
+
+            .o_setting_box {
+                display: flex;
+                gap: 16px;
+
+                .o_field_boolean {
+                    background-color: transparent;
+                }
+
+                .o_setting_left_pane {
+                    order: 1;
+                    flex: none;
+                    float: none;
+                    width: auto;
+                    margin: 0;
+                    padding: 0;
+
+                    &:empty {
+                        display: none;
+                    }
+                }
+
+                .o_setting_right_pane {
+                    flex: 1 1 auto;
+                    min-width: 0;
+                    margin: 0 !important;
+                    padding: 0 !important;
+                    border: 0 !important;
+
+                    > .o_form_label, > span.o_form_label, > .o_form_label .o_form_label {
+                        color: var(--m3-sys-color-on-surface);
+                        @include m3-screens-type('title-medium');
+                    }
+
+                    > .text-muted {
+                        margin-top: 2px;
+                        color: var(--m3-sys-color-on-surface-variant) !important;
+                        @include m3-screens-type('body-medium');
+                    }
+
+                    > .mt16:empty {
+                        display: none;
+                    }
+                }
+
+                // Booleans: M3 switch (52x32) on the right.
+                .o_setting_left_pane .form-check {
+                    margin: 0;
+                    padding: 0;
+                    min-height: 32px;
+                }
+
+                .o_setting_left_pane .form-check-input[type="checkbox"] {
+                    float: none;
+                    width: 52px;
+                    height: 32px;
+                    margin: 0;
+                    border: 2px solid var(--m3-sys-color-outline);
+                    border-radius: var(--m3-sys-shape-corner-full);
+                    box-shadow: none !important;
+                    background-color: var(--m3-sys-color-surface-container-highest);
+                    background-image: m3-switch-handle(8, m3-color('outline'));
+                    background-position: left center;
+                    background-size: contain;
+                    transition: background-position var(--m3-sys-motion-spring-fast-spatial),
+                        background-color var(--m3-sys-motion-spring-fast-effects);
+
+                    &:checked {
+                        border-color: $o-brand-primary;
+                        background-color: $o-brand-primary;
+                        background-image: m3-switch-handle(12, m3-color('on-primary'));
+                        background-position: right center;
+                    }
+                }
+            }
+        }
+
+        // Settings save / discard: an M3 bottom app bar over the nav bar while dirty
+        // (.o_dirty_warning is settings-only; works in the control panel or the app bar).
+        .o_control_panel_breadcrumbs:has(.o_dirty_warning) .o_control_panel_main_buttons {
+            position: fixed;
+            z-index: 12;
+            inset-inline: 0;
+            bottom: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            height: calc(80px + env(safe-area-inset-bottom, 0px));
+            margin: 0;
+            padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)) !important; // .pe-1
+            background: var(--m3-sys-color-surface-container);
+            justify-content: flex-end;
+            border-radius: 0 !important;
+            box-shadow: 0 -1px 3px rgba(0, 0, 0, .08);
+        }
+
+        // Must beat the app bar's "main buttons live in the overflow menu" rule (mobile.scss),
+        // whatever its selector: :not(#…) always matches and adds ID specificity.
+        .o_control_panel_breadcrumbs:has(.o_dirty_warning) .o_control_panel_main_buttons:not(#m3-settings-bar) {
+            > .btn {
+                display: inline-flex !important;
+                flex: none;
+                margin: 0 !important;
+                align-items: center;
+                height: 40px;
+                @include m3-screens-type('label-large');
+                padding-inline: 24px;
+                border-radius: var(--m3-sys-shape-corner-full) !important;
+            }
+
+            > .o_form_button_save {
+                background: $o-brand-primary !important;
+                color: color-contrast($o-brand-primary) !important;
+            }
+
+            > .o_form_button_cancel {
+                order: -1;
+                border: 0 !important;
+                background: transparent !important;
+                color: $o-action !important;
+            }
+
+            > .dropdown-toggle-split {
+                display: none !important;
+            }
+        }
+    }
+}

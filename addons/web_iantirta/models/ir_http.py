@@ -2,7 +2,7 @@
 from odoo import api, fields, models, release
 from odoo.http import request
 
-# Mirrors the browser's prefers-color-scheme for the "System" choice (written by md_color_scheme_service.js).
+# Mirrors the browser's prefers-color-scheme for the "System" choice (written by m3_color_scheme_service.js).
 OS_SCHEME_COOKIE = 'm3_color_scheme'
 SCHEMES = ('light', 'dark')
 
@@ -25,9 +25,9 @@ class IrHttp(models.AbstractModel):
 
     def webclient_rendering_context(self):
         context = super().webclient_rendering_context()
-        # user = self.env.user
-        # context['md_expressive_layout'] = not user._is_public() and user.res_users_settings_id.md_expressive_layout
-        # context['md_motion_expressive'] = not user._is_public() and user.res_users_settings_id.md_motion == 'expressive'
+        user = self.env.user
+        context['m3_expressive_layout'] = not user._is_public() and user.res_users_settings_id.m3_expressive_layout
+        context['m3_motion_expressive'] = not user._is_public() and user.res_users_settings_id.m3_motion == 'expressive'
         if request and self._m3_handles_color_scheme():
             # Community's graph/ace/diff code reads this cookie to know the served scheme;
             # set it with the page so it is right before any JS module evaluates.

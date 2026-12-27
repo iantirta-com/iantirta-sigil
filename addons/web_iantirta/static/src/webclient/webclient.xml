@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- Toggle off: this.mdBottomNav is undefined, stock DOM. -->
+    <t t-inherit="web.WebClient" t-inherit-mode="extension">
+        <xpath expr="//NavBar" position="after">
+            <t t-if="this.m3BottomNav" t-component="this.m3BottomNav"/>
+        </xpath>
+    </t>
+
+</templates>

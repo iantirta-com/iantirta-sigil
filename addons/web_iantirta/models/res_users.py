@@ -10,3 +10,12 @@ class ResUsers(models.Model):
         readonly=False,
         user_writeable=True
     )
+    m3_expressive_layout = fields.Boolean(
+        related='res_users_settings_id.m3_expressive_layout',
+        readonly=False, user_writeable=True
+    )
+    m3_motion = fields.Selection(
+        related='res_users_settings_id.m3_motion',
+        readonly=False, user_writeable=True
+    )
+    

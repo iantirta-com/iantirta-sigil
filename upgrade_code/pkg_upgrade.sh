@@ -27,16 +27,18 @@ echo "[2/5] Downloading DEB package (Run ID: $GH_RUN_ID)..."
 gh run download "$GH_RUN_ID" -R iantirta-com/iantirta-sigil -n built-deb-package
 
 # Find the downloaded .deb file
-DEB_FILE="$PUBLISH_DIR"/*latest*.deb
+shopt -s nullglob
+DEB_FILES=("$PUBLISH_DIR"/*latest*.deb)
+shopt -u nullglob
 
-if [[ -z "$DEB_FILE" ]]; then
+if [[ ${#DEB_FILES[@]} -eq 0 ]]; then
     echo "Error: No .deb file was found in the downloaded artifact."
     exit 1
 fi
 
 echo "[3/5] Installing the package..."
 # 'apt-get install ./*.deb' is safer than 'dpkg -i' as it handles dependencies
-sudo apt-get install -y "$DEB_FILE"
+sudo apt-get install -y "${DEB_FILES[@]}"
 
 echo "[4/5] Running database migrations/updates..."
 # The bash -c command string must be wrapped in quotes

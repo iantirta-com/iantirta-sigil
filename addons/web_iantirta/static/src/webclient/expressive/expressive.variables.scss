@@ -1,0 +1,56 @@
+
+$m3-mobile-navbar-height: 80px;
+$m3-mobile-safe-bottom: env(safe-area-inset-bottom, 0px);
+
+// 48px round icon button with an M3 state layer that grows from the centre on press
+// (compositor-only: scale/opacity on a pseudo element).
+@mixin m3-mobile-icon-button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 48px;
+    height: 48px;
+    padding: 0;
+    border-radius: var(--m3-sys-shape-corner-full);
+    overflow: hidden;
+    isolation: isolate;
+
+    &::after {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: 4px;
+        border-radius: inherit;
+        background: currentColor;
+        opacity: 0;
+        scale: .4;
+        transition: opacity var(--m3-sys-motion-spring-fast-effects), scale var(--m3-sys-motion-spring-fast-spatial);
+        pointer-events: none;
+    }
+
+    &:active::after {
+        opacity: var(--m3-sys-state-pressed-state-layer-opacity, .1);
+        scale: 1;
+    }
+
+    &:focus-visible::after {
+        opacity: var(--m3-sys-state-focus-state-layer-opacity, .1);
+        scale: 1;
+    }
+}
+
+@mixin m3-mobile-symbol {
+    font-family: "Material Symbols Outlined"; // the theme's .oi font
+    font-size: 24px;
+    line-height: 1;
+    font-feature-settings: "liga";
+    text-rendering: geometricPrecision;
+}
+
+@mixin m3-screens-type($style) {
+    font-size: var(--m3-sys-typescale-#{$style}-size);
+    line-height: var(--m3-sys-typescale-#{$style}-line-height);
+    font-weight: var(--m3-sys-typescale-#{$style}-weight);
+    letter-spacing: var(--m3-sys-typescale-#{$style}-tracking);
+}

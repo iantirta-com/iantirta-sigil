@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- Phone settings: the app dropdown becomes a horizontal chip scroller (toggle off: stock dropdown). -->
+    <t t-inherit="web.SettingsPage.SidePanel.Small" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('settings_tab')]" position="before">
+            <div t-if="this.m3Expressive" class="o_m3_settings_chips" role="tablist" aria-label="Apps">
+                <t t-foreach="this.props.modules" t-as="module" t-key="module.key">
+                    <t t-set="selected" t-value="this.selectedModule().key === module.key and this.state.search.value.length === 0"/>
+                    <button t-if="!module.isVisible" type="button" role="tab" class="o_m3_settings_chip"
+                        t-att-class="{ selected: selected, o_page_invalid: this.invalidApps.includes(module.key) }"
+                        t-att-aria-selected="selected ? 'true' : 'false'" t-att-data-key="module.key"
+                        t-on-click="(ev) => this.m3SelectApp(module.key, ev)">
+                        <span class="o_m3_settings_chip_icon" aria-hidden="true" t-attf-style="background-image: url('#{module.imgurl}')"/>
+                        <span t-out="module.string"/>
+                    </button>
+                </t>
+            </div>
+        </xpath>
+        <xpath expr="//div[hasclass('settings_tab')]" position="attributes">
+            <attribute name="t-if">!this.m3Expressive</attribute>
+        </xpath>
+    </t>
+
+</templates>

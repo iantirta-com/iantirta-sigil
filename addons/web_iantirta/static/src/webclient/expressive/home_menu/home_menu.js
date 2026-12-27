@@ -9,6 +9,22 @@ import { standardActionServiceProps } from "@web/webclient/actions/action_plugin
 
 const { DateTime } = luxon;
 
+/** Show the home: EE's home menu, or our launcher on CE. Toggles back to the previous action when already home. */
+export async function openHome(env) {
+    const homeMenu = env.services.home_menu;
+    if (homeMenu) {
+        return homeMenu.toggle();
+    }
+    const action = env.services.action;
+    if (action.currentController?.action.tag === "menu") {
+        if (action.currentController.config.breadcrumbs.length) {
+            return action.restore();
+        }
+        return;
+    }
+    return action.doAction("menu");
+}
+
 /** Company home-screen settings (res.company m3_home_*), delivered in session_info. Reactive: the live preview updates them. */
 export const homeSettings = proxy({
     m3_home_bg: "dynamic",
@@ -128,6 +144,11 @@ export class HomeMenu extends Component {
         const apps = this.menuService.getApps();
         const query = this.state.query.trim();
         return query ? fuzzyLookup(query, apps, (app) => app.name) : apps;
+    }
+
+    iconStyle(app) {
+        const [, color, background] = (app.webIcon || "").split(",");
+        return `color: ${color}; background-color: ${background}`;
     }
 
     onInput(ev) {

@@ -20,4 +20,27 @@
             </xpath>
         </field>
     </record>
+
+    <record id="view_users_form_simple_modif_m3_expressive" model="ir.ui.view">
+        <field name="name">res.users.preferences.form.m3_expressive</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form_simple_modif"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='other_preferences']" position="inside">
+                <field name="m3_expressive_layout" widget="boolean_toggle"/>
+                <field name="m3_motion" widget="radio" options="{'horizontal': true}"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_users_form_m3_expressive" model="ir.ui.view">
+        <field name="name">res.users.form.m3_expressive</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='other_preferences']" position="inside">
+                <field name="m3_expressive_layout" widget="boolean_toggle"/>
+                <field name="m3_motion" widget="radio" options="{'horizontal': true}"/>
+            </xpath>
+        </field>
+    </record>
 </sigil>
