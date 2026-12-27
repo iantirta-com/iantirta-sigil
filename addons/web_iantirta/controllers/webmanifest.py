@@ -27,7 +27,7 @@ class WebManifest(WebManifest):
             'icons': [
                 {
                     **icon,
-                    'src': icon.get('src').replace('odoo', 'sigil')
+                    'src': icon.get('src').replace('odoo', 'sigil').replace('web/', 'web_iantirta/')
                 }
                 for icon in manifest.get("icons")
             ]

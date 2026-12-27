@@ -16,9 +16,9 @@ export class ColorSchemePlugin extends Plugin {
 
     setup() {
         let colorScheme = this.colorScheme();
-        const current = cookie.get("color_scheme");
+        const current = cookie.get("m3_color_scheme");
         if (colorScheme !== current) {
-            cookie.set("color_scheme", colorScheme);
+            cookie.set("m3_color_scheme", colorScheme);
             if (current || (!current && colorScheme === "dark")) {
                 location.reload();
                 onWillStart(() => new Promise(() => {})); // block WebClient rendering to avoid flickering
@@ -35,7 +35,7 @@ services.add(ColorSchemePlugin);
  * temporary - to remove when all use of the color_scheme service are removed
  * -----------------------------------------------------------------------------
  */
-registry.category("services").add("color_scheme", {
+registry.category("services").add("m3_color_scheme", {
     start() {
         return usePlugin(ColorSchemePlugin);
     },

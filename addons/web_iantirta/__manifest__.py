@@ -27,6 +27,7 @@ Long description of module's purpose
             ('prepend', 'web_iantirta/static/src/scss/bootstrap_overridden.scss'),
         ],
         'web.assets_backend': [
+            'web_iantirta/static/src/webclient/color_scheme/**/*',
             'web_iantirta/static/src/scss/tokens.scss',
             'web_iantirta/static/src/scss/typography.scss',
             'web_iantirta/static/src/scss/home_backgrounds.scss',
