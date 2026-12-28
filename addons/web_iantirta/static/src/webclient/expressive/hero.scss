@@ -1,0 +1,101 @@
+// = PX expression: hero record headers and decorative shapes
+// ============================================================================
+
+// A MaterialShape as a background image (backgrounds follow the corners and
+// never cover the content, unlike pseudo-elements).
+@function m3-expr-shape-bg($name, $color) {
+    @return escape-svg(url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'><path d='#{m3-shape($name, 'path')}' fill='#{$color}'/></svg>"));
+}
+
+// = Hero header: the sheet's header block, marked .o_m3_hero by expression.js (Odoo 20: the first child holding
+// the h1: avatar + title row, or a bare .oe_title) becomes a tonal band.
+// Desktop only, main forms only (dialogs keep Odoo's compact header).
+@include media-breakpoint-up(md) {
+    .o_m3_expressive .o_form_sheet > .o_m3_hero {
+        // People get a big clover that morphs to a cookie on hover (shapes.scss transitions it).
+        --m3-shape-avatar: polygon(#{m3-shape('clover-8')});
+        --m3-shape-avatar-hover: polygon(#{m3-shape('cookie-12')});
+        max-width: none;
+        margin-bottom: 24px;
+        padding: 24px 32px;
+        border-radius: var(--m3-sys-shape-corner-extra-large-increased);
+        background: m3-expr-shape-bg('flower', rgba(m3-color('on-secondary-container'), .07)) right -48px top -72px / 240px no-repeat,
+            m3-expr-shape-bg('soft-burst', rgba(m3-color('on-secondary-container'), .05)) right 200px bottom -64px / 128px no-repeat,
+            var(--m3-sys-color-secondary-container);
+        color: var(--m3-sys-color-on-secondary-container);
+
+        h1 {
+            font-size: var(--m3-sys-typescale-headline-large-size);
+            line-height: var(--m3-sys-typescale-headline-large-line-height);
+            font-weight: var(--m3-sys-typescale-emphasized-headline-large-weight);
+            letter-spacing: var(--m3-sys-typescale-headline-large-tracking);
+        }
+
+        .o_form_label {
+            color: var(--m3-sys-color-on-secondary-container);
+        }
+
+        :is(.o_field_contact_image, .o_field_image) img {
+            border: 0 !important; // .border
+            border-radius: var(--m3-sys-shape-corner-extra-large) !important; // .rounded (non-people images)
+        }
+    }
+}
+
+// = Decorative shapes: big, low-contrast, slowly turning behind empty states and Discuss' empty
+// pane. Rotation only: it runs on the compositor; a looping clip-path morph repainted forever.
+@keyframes m3-expr-deco-turn {
+    to { rotate: 360deg; }
+}
+
+@mixin m3-expr-deco-shapes {
+    isolation: isolate;
+    overflow: hidden;
+
+    &::before, &::after {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        aspect-ratio: 1;
+        pointer-events: none;
+    }
+
+    &::before {
+        top: 50%;
+        left: 50%;
+        width: 520px;
+        margin: -300px 0 0 -520px;
+        background-color: color-mix(in srgb, var(--m3-sys-color-secondary-container) 40%, transparent);
+        clip-path: polygon(#{m3-shape('cookie-12')});
+        animation: m3-expr-deco-turn 90s linear infinite;
+    }
+
+    &::after {
+        top: 50%;
+        left: 50%;
+        width: 300px;
+        margin: 20px 0 0 120px;
+        background-color: color-mix(in srgb, var(--m3-sys-color-tertiary-container) 40%, transparent);
+        clip-path: polygon(#{m3-shape('soft-burst')});
+        animation: m3-expr-deco-turn 70s linear infinite reverse;
+    }
+}
+
+.o_m3_expressive {
+    .o_view_nocontent {
+        @include m3-expr-deco-shapes;
+    }
+
+    .o-mail-DiscussContent-core > .justify-content-center:has(> h4:only-child) {
+        position: relative;
+        @include m3-expr-deco-shapes;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .o_m3_expressive :is(.o_view_nocontent, .o-mail-DiscussContent-core > .justify-content-center) {
+        &::before, &::after {
+            animation: none;
+        }
+    }
+}

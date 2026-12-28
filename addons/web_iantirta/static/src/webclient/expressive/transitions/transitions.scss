@@ -1,0 +1,175 @@
+// = Expressive page transitions (View Transitions API)
+// ============================================================================
+// transitions.js puts html[data-m3-vt] (value: the kind, once known) only for the duration of a
+// transition and only when the expressive layout is on. Pseudo-elements hang off
+// <html>, so they can't be scoped under body.o_m3_expressive themselves.
+
+$m3-vt-in-delay: 60ms;
+
+html[data-m3-vt] {
+    // The root isn't captured: navbar, rail and FAB stay live and still.
+    view-transition-name: none;
+
+    body.o_m3_expressive .o_action_manager {
+        view-transition-name: m3-page;
+    }
+    // Persistent chrome: the control panel cross-fades in place instead of sliding.
+    body.o_m3_expressive .o_action_manager > .o_action > .o_control_panel {
+        view-transition-name: m3-control-panel;
+    }
+
+    // The FAB and floating toolbars (actions area) are position:fixed inside the page:
+    // their own groups keep them in place instead of riding the page snapshot.
+    body.o_m3_expressive .o_action_manager .o_m3_fab_host .o_control_panel_main_buttons {
+        view-transition-name: m3-fab;
+    }
+    body.o_m3_expressive .o_action_manager .o_statusbar_buttons.o_m3_floating {
+        view-transition-name: m3-floating-toolbar;
+    }
+
+    // Fast springs throughout: the whole transition is over in ~350ms (was ~550ms).
+    &::view-transition-group(*) {
+        animation-duration: var(--m3-sys-motion-spring-fast-spatial-duration);
+        animation-timing-function: var(--m3-sys-motion-spring-fast-spatial-easing);
+    }
+    // The floating toolbar is not ours to move: no position morph, just a cross-fade where the
+    // new one sits. The FAB keeps the default group morph: it slides when the dock moves (e.g. a
+    // form's FAB sits left of the side chatter), and stays still otherwise.
+    &::view-transition-group(m3-floating-toolbar) {
+        animation: none;
+    }
+    // The action manager keeps its box: its group's (main-thread) size/position animation
+    // would only restyle the pseudo tree every frame for nothing.
+    &::view-transition-group(m3-page) {
+        animation: none;
+    }
+    // Natural size, on the docked edge: a FAB menu's box is a tall column, and by default the
+    // other page's FAB would be stretched to its width at its top.
+    &::view-transition-old(m3-fab),
+    &::view-transition-new(m3-fab) {
+        inset: auto 0 0 auto;
+        width: auto;
+        height: auto;
+    }
+    &::view-transition-old(m3-floating-toolbar),
+    &::view-transition-new(m3-floating-toolbar) {
+        inset: auto 0 0;
+        width: auto;
+        height: auto;
+        margin-inline: auto;
+    }
+    &::view-transition-old(m3-control-panel),
+    &::view-transition-new(m3-control-panel) {
+        animation-duration: var(--m3-sys-motion-spring-fast-effects-duration);
+        animation-timing-function: var(--m3-sys-motion-spring-fast-effects-easing);
+    }
+
+    // Outgoing content always leaves quickly; incoming overlaps its second half (fade-through).
+    &::view-transition-old(m3-page) {
+        animation: m3-vt-out var(--m3-sys-motion-spring-fast-effects) both;
+    }
+    &::view-transition-new(m3-page) {
+        animation: m3-vt-in var(--m3-sys-motion-spring-fast-effects) $m3-vt-in-delay both;
+    }
+}
+
+// Shared axis X: deeper slides in from the end, back from the start.
+// On the pseudo tree, not <html>: an inherited var on the root would restyle the whole page.
+html[data-m3-vt="forward"]::view-transition { --m3-vt-axis: 30px; }
+html[data-m3-vt="back"]::view-transition { --m3-vt-axis: -30px; }
+html[data-m3-vt="forward"],
+html[data-m3-vt="back"] {
+    &::view-transition-old(m3-page) {
+        animation:
+            m3-vt-out var(--m3-sys-motion-spring-fast-effects) both,
+            m3-vt-axis-out var(--m3-sys-motion-spring-fast-spatial) both;
+    }
+    &::view-transition-new(m3-page) {
+        animation:
+            m3-vt-in var(--m3-sys-motion-spring-fast-effects) $m3-vt-in-delay both,
+            m3-vt-axis-in var(--m3-sys-motion-spring-fast-spatial) both;
+    }
+}
+
+// Fade-through: the home, blank pages (app and view switches get the light fade in transitions.js).
+html[data-m3-vt="fade"]::view-transition-new(m3-page) {
+    animation:
+        m3-vt-in var(--m3-sys-motion-spring-fast-effects) $m3-vt-in-delay both,
+        m3-vt-scale-in var(--m3-sys-motion-spring-fast-spatial) both;
+}
+
+@keyframes m3-vt-out { to { opacity: 0; } }
+@keyframes m3-vt-in { from { opacity: 0; } }
+@keyframes m3-vt-axis-out { to { translate: calc(-1 * var(--m3-vt-axis)); } }
+@keyframes m3-vt-axis-in { from { translate: var(--m3-vt-axis); } }
+@keyframes m3-vt-scale-in { from { scale: .92; } }
+
+// No View Transitions support: a short fade on the newly mounted action.
+@supports not (view-transition-name: none) {
+    .o_m3_expressive .o_action_manager > .o_action {
+        animation: m3-motion-fade-in var(--m3-sys-motion-spring-default-effects) backwards;
+    }
+}
+
+// = Expressive motion (Preferences → Motion: Expressive)
+// ============================================================================
+// html[data-m3-motion="expressive"] is set once at startup by transitions.js. Every navigation
+// (app switch, record <-> list/kanban, view switch) runs a view transition, on the default springs.
+html[data-m3-motion="expressive"][data-m3-vt] {
+    &::view-transition-group(*) {
+        animation-duration: var(--m3-sys-motion-spring-default-spatial-duration);
+        animation-timing-function: var(--m3-sys-motion-spring-default-spatial-easing);
+    }
+    &::view-transition-group(m3-floating-toolbar),
+    &::view-transition-group(m3-page) {
+        animation: none;
+    }
+    &::view-transition-old(m3-control-panel),
+    &::view-transition-new(m3-control-panel) {
+        animation-duration: var(--m3-sys-motion-spring-default-effects-duration);
+        animation-timing-function: var(--m3-sys-motion-spring-default-effects-easing);
+    }
+    // Outgoing content leaves quickly; incoming waits for it (fade-through timing).
+    &::view-transition-old(m3-page),
+    &::view-transition-old(m3-container) {
+        animation: m3-vt-out var(--m3-sys-motion-spring-fast-effects) both;
+    }
+    &::view-transition-new(m3-page),
+    &::view-transition-new(m3-container) {
+        animation: m3-vt-in var(--m3-sys-motion-spring-default-effects) var(--m3-sys-motion-spring-fast-effects-duration) both;
+    }
+}
+html[data-m3-motion="expressive"][data-m3-vt="forward"],
+html[data-m3-motion="expressive"][data-m3-vt="back"] {
+    &::view-transition-old(m3-page) {
+        animation:
+            m3-vt-out var(--m3-sys-motion-spring-fast-effects) both,
+            m3-vt-axis-out var(--m3-sys-motion-spring-default-spatial) both;
+    }
+    &::view-transition-new(m3-page) {
+        animation:
+            m3-vt-in var(--m3-sys-motion-spring-default-effects) var(--m3-sys-motion-spring-fast-effects-duration) both,
+            m3-vt-axis-in var(--m3-sys-motion-spring-default-spatial) both;
+    }
+}
+// Fade-through: app and view-type switches.
+html[data-m3-motion="expressive"][data-m3-vt="fade"]::view-transition-new(m3-page) {
+    animation:
+        m3-vt-in var(--m3-sys-motion-spring-default-effects) var(--m3-sys-motion-spring-fast-effects-duration) both,
+        m3-vt-scale-in var(--m3-sys-motion-spring-default-spatial) var(--m3-sys-motion-spring-fast-effects-duration) both;
+}
+// Container transform: the card/row box morphs into the form sheet (and back). Both
+// snapshots keep their natural size, anchored top-start, clipped by the morphing box.
+html[data-m3-vt="container"] {
+    &::view-transition-group(m3-container) {
+        overflow: clip;
+        border-radius: var(--m3-sys-shape-corner-large);
+        box-shadow: 0 2px 6px 2px rgba(0, 0, 0, .15);
+    }
+    &::view-transition-old(m3-container),
+    &::view-transition-new(m3-container) {
+        height: 100%;
+        object-fit: none;
+        object-position: left top;
+    }
+}

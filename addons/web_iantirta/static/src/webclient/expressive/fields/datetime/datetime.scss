@@ -1,0 +1,95 @@
+
+@include media-breakpoint-down(md) {
+    .o_m3_expressive {
+        // Date picker: M3 modal date picker (headline from content.xml, round 40px days).
+        .o_datetime_picker {
+            padding: 0 12px 12px;
+
+            .o_m3_picker_headline {
+                display: flex;
+                flex-direction: column;
+                gap: 4px;
+                margin: 0 -12px 8px;
+                padding: 4px 24px 12px;
+                border-bottom: $m3-content-divider;
+            }
+
+            .o_m3_picker_label {
+                font-size: var(--m3-sys-typescale-label-large-size);
+                font-weight: var(--m3-sys-typescale-label-large-weight);
+                color: var(--m3-sys-color-on-surface-variant);
+            }
+
+            .o_m3_picker_date {
+                font-size: var(--m3-sys-typescale-headline-large-size);
+                line-height: var(--m3-sys-typescale-headline-large-line-height);
+                color: var(--m3-sys-color-on-surface);
+            }
+
+            .o_datetime_picker_header {
+                align-items: center;
+
+                .o_zoom_out {
+                    order: -1;
+                    margin-inline-end: auto;
+                    font-size: var(--m3-sys-typescale-title-small-size);
+                    color: var(--m3-sys-color-on-surface-variant);
+                    opacity: 1;
+                }
+
+                .o_previous, .o_next {
+                    width: 48px;
+                    height: 48px;
+                    border-radius: var(--m3-sys-shape-corner-full);
+                    opacity: 1;
+                }
+            }
+
+            // M3 has no week numbers.
+            .o_date_picker {
+                grid-template-columns: repeat(7, 1fr) !important;
+            }
+
+            .o_week_number_cell,
+            &:not(.o_datetime_picker_reduced) .o_day_of_week_cell:first-child {
+                display: none !important;
+            }
+
+            .o_day_of_week_cell {
+                background: none !important;
+                font-weight: 400 !important;
+                font-size: var(--m3-sys-typescale-body-large-size);
+                color: var(--m3-sys-color-on-surface);
+            }
+
+            .o_date_item_cell {
+                aspect-ratio: auto;
+                height: 48px;
+                padding: 4px;
+                background: none !important;
+                font-size: var(--m3-sys-typescale-body-large-size);
+
+                > div {
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    width: 40px !important;
+                    height: 40px;
+                    margin: auto;
+                    border-radius: 50%;
+                }
+
+                &.o_today > div {
+                    border: 1px solid $o-action;
+                    color: $o-action;
+                }
+
+                &.o_selected > div {
+                    background: $o-brand-primary;
+                    color: color-contrast($o-brand-primary);
+                    font-weight: 500;
+                }
+            }
+        }
+    }
+}

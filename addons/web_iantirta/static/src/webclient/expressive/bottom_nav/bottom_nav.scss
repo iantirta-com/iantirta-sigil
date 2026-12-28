@@ -140,6 +140,67 @@
             display: flex;
             align-items: center;
         }
+
+        // ============ Pickers ============
+        // Bottom sheet lists (selection, dropdowns): 56px items; single selection shows M3 radios.
+        .o_bottom_sheet .o_bottom_sheet_body {
+            overscroll-behavior: contain;
+        }
+
+        .o_bottom_sheet .dropdown-item, .o-dropdown--menu .dropdown-item {
+            min-height: 48px;
+            display: flex;
+            align-items: center;
+        }
+
+        .o_bottom_sheet .dropdown-item {
+            min-height: 56px;
+            padding-inline: 16px 24px;
+        }
+
+        // Odoo marks the chosen entry with a tinted box + trailing check; selection menus get a
+        // leading M3 radio instead.
+        .o_bottom_sheet .o_bottom_sheet_sheet .o_bottom_sheet_body .o_select_menu-choices .o_select_menu_item.dropdown-item {
+            gap: 16px;
+            padding-inline: 16px 24px;
+            border: 0;
+            border-radius: 0;
+            background: transparent;
+            font-weight: 400 !important;
+            font-size: var(--m3-sys-typescale-body-large-size);
+            color: var(--m3-sys-color-on-surface);
+
+            &::before {
+                content: "" !important;
+                display: block !important;
+                position: static !important;
+                transform: none !important;
+                flex: none;
+                width: 20px;
+                height: 20px;
+                border: 2px solid var(--m3-sys-color-on-surface-variant);
+                border-radius: 50%;
+            }
+
+            &::after {
+                content: none;
+            }
+
+            &.selected {
+                border: 0;
+                background: transparent;
+
+                &::before {
+                    border-color: $o-action;
+                    background: radial-gradient(circle, #{$o-action} 0 5px, transparent 5.5px);
+                }
+            }
+        }
+
+        .o_bottom_sheet .o_select_menu_multi_select .o_select_menu_item::before {
+            content: none !important;
+        }
+
     }
     // = Navigation bar (M3 Expressive): 80px + safe area, surface-container (app tint via
     // mobile.js), no border/shadow. Background stays one property (--m3-nav-bar-bg hook).

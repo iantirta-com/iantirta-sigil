@@ -9,13 +9,6 @@
     'depends': ['base', 'mail'],
     'auto_install': True,
     'assets': {
-        'web.assets_backend': [
-            'mail_iantirta/static/src/core/common/**/*',
-            'mail_iantirta/static/src/**/web/**/*',
-        ],
-        'web.assets_backend_lazy': [
-            'mail_iantirta/static/src/views/web/activity/**',
-        ],
     },
     'data': [
         # 'security/ir.model.access.csv',

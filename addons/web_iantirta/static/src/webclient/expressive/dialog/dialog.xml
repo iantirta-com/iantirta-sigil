@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <!-- Full-screen dialog top app bar: X instead of back (stock icon when off). -->
+    <t t-inherit="web.Dialog.header" t-inherit-mode="extension">
+        <xpath expr="//button[@data-icon='arrow_back']" position="attributes">
+            <attribute name="data-icon"/>
+            <attribute name="t-att-data-icon">this.m3Phone ? 'close' : 'arrow_back'</attribute>
+        </xpath>
+    </t>
+</templates>

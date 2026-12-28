@@ -18,3 +18,15 @@ export function extendOptionalTemplate(jsModule, template, url, xml) {
     };
     bus.addEventListener("module-started", onStarted);
 }
+
+/** Width covered by a side chatter at the end of the view, as a CSS length ("" when none). */
+export function chatterInset(view) {
+    const chatter = view?.querySelector(".o-mail-Form-chatter.o-aside");
+    return chatter ? `${Math.max(0, window.innerWidth - chatter.getBoundingClientRect().left)}px` : "";
+}
+
+export function setInsetEnd(el, inset) {
+    if (el.style.getPropertyValue("--m3-actions-inset-end") !== inset) {
+        el.style.setProperty("--m3-actions-inset-end", inset);
+    }
+}

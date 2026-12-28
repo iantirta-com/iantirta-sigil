@@ -1,0 +1,114 @@
+
+@include media-breakpoint-down(md) {
+    .o_m3_expressive {
+        -webkit-tap-highlight-color: transparent;
+
+        // ============ Dialogs ============
+        // Full screen (Odoo's .o_modal_full): M3 top app bar with X, title and the primary action
+        // as a text button on the right; secondary actions stay in a bottom bar.
+        .o_modal_full .modal-content {
+            .modal-header {
+                gap: 4px;
+                min-height: 64px;
+                padding: 8px 8px 8px 4px;
+
+                > .btn.oi {
+                    width: 48px;
+                    height: 48px;
+                    padding: 0;
+                    border-radius: var(--m3-sys-shape-corner-full);
+                }
+
+                .modal-title {
+                    margin: 0 !important;
+                    overflow: hidden;
+                    white-space: nowrap !important; // .text-wrap
+                    text-overflow: ellipsis;
+                    font-size: var(--m3-sys-typescale-title-large-size) !important;
+                    line-height: var(--m3-sys-typescale-title-large-line-height);
+                }
+            }
+
+            &:has(> .modal-footer > .btn-primary:first-child) .modal-header {
+                padding-inline-end: 132px;
+            }
+
+            .modal-body {
+                padding: 8px 16px 16px;
+                overscroll-behavior: contain;
+            }
+
+            > .modal-footer {
+                justify-content: flex-end !important;
+                flex-wrap: nowrap !important;
+                gap: 8px;
+                padding: 8px 16px calc(8px + env(safe-area-inset-bottom, 0px));
+                border-top: $m3-content-divider;
+                background: var(--m3-sys-color-surface-container);
+                overflow-x: auto;
+                scrollbar-width: none;
+
+                &:not(:has(> :not(.btn-primary:first-child))) {
+                    display: none;
+                }
+
+                > .btn {
+                    flex: 0 0 auto;
+                    width: auto;
+                    min-height: 40px;
+                    margin: 0;
+                }
+
+                > .btn-primary:first-child {
+                    position: absolute;
+                    z-index: 2;
+                    top: 12px;
+                    inset-inline-end: 8px;
+                    max-width: 120px;
+                    overflow: hidden;
+                    white-space: nowrap; // one line next to the title ("Update Preferences")
+                    text-overflow: ellipsis;
+                    --#{$prefix}btn-bg: transparent;
+                    --#{$prefix}btn-border-color: transparent;
+                    --#{$prefix}btn-color: #{$o-action};
+                    --#{$prefix}btn-hover-bg: color-mix(in srgb, #{$o-action} 8%, transparent);
+                    --#{$prefix}btn-hover-color: #{$o-action};
+                    --#{$prefix}btn-active-bg: color-mix(in srgb, #{$o-action} 12%, transparent);
+                    --#{$prefix}btn-active-color: #{$o-action};
+                    box-shadow: none;
+                    font-weight: var(--m3-sys-typescale-label-large-weight);
+                }
+
+                > .btn-secondary {
+                    --#{$prefix}btn-bg: transparent;
+                    --#{$prefix}btn-border-color: transparent;
+                    --#{$prefix}btn-color: #{$o-action};
+                }
+            }
+        }
+
+        // Basic dialogs (short wizards, confirmations): M3 dialog, text buttons right-aligned.
+        // Centred, as tall as its content.
+        .modal:not(.o_modal_full):not(.o_inactive_modal) .modal-dialog {
+            display: flex;
+            align-items: center;
+            min-height: calc(100% - 48px);
+            margin: 24px 16px;
+
+            .modal-content {
+                width: 100%;
+                border-radius: var(--m3-sys-shape-corner-extra-large);
+            }
+
+            .modal-footer {
+                justify-content: flex-end !important;
+
+                .btn {
+                    min-height: 40px;
+                    border-radius: var(--m3-sys-shape-corner-full);
+                }
+            }
+        }
+
+    }
+}

@@ -1,0 +1,33 @@
+
+@include media-breakpoint-down(md) {
+    .o_m3_expressive {
+        // -- List view: comfortable touch rows, same hairline as kanban rows.
+        .o_list_renderer .o_list_table .o_data_row > td {
+            height: 56px;
+            vertical-align: middle;
+            border-bottom: $m3-content-divider;
+            border-top: 0;
+        }
+
+    }
+}
+
+// = Phone audit leftovers (qa/mobile/AUDIT.md)
+@include media-breakpoint-down(md) {
+    .o_m3_expressive {
+        // x2many tables wider than the screen (content.js flags them): fade the clipped edge(s).
+        // A mask, not a shadow: cells paint opaque backgrounds over anything behind them.
+        .o_list_renderer[data-m3-overflow="end"] {
+            mask-image: linear-gradient(to left, transparent, #000 32px);
+        }
+
+        .o_list_renderer[data-m3-overflow="start"] {
+            mask-image: linear-gradient(to right, transparent, #000 32px);
+        }
+
+        .o_list_renderer[data-m3-overflow="both"] {
+            mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent);
+        }
+
+    }
+}

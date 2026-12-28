@@ -54,3 +54,7 @@ $m3-mobile-safe-bottom: env(safe-area-inset-bottom, 0px);
     font-weight: var(--m3-sys-typescale-#{$style}-weight);
     letter-spacing: var(--m3-sys-typescale-#{$style}-tracking);
 }
+
+$m3-content-divider: 1px solid var(--m3-sys-color-outline-variant);
+// Section cards: one step above the page in either scheme (low is too close to surface in dark).
+$m3-content-card-bg: var(--m3-sys-color-#{if($m3-scheme == 'dark', 'surface-container', 'surface-container-low')});

@@ -272,5 +272,38 @@
                 @include m3-screens-type('label-large');
             }
         }
+
+        // ============ Chatter: list items with a pill composer ============
+        .o-mail-Chatter {
+            .o-mail-Chatter-topbar {
+                align-items: center;
+                scrollbar-width: none;
+
+                .btn {
+                    min-height: 40px;
+                    flex-shrink: 0;
+                }
+
+                .btn-link {
+                    min-width: 40px;
+                    justify-content: center;
+                }
+            }
+
+            .o-mail-Message {
+                padding: 8px 16px;
+            }
+
+            .o-mail-Composer-input, .o-mail-Composer-inputContainer {
+                border-radius: var(--m3-sys-shape-corner-extra-large);
+            }
+
+            .o-mail-Composer-coreMain {
+                border: 0;
+                border-radius: var(--m3-sys-shape-corner-extra-large);
+                background: var(--m3-sys-color-surface-container-high);
+            }
+        }
+
     }
 }
