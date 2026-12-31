@@ -229,3 +229,4 @@ tsconfig.json
 package-lock.json
 package.json
 .husky
+scripts/odoo_enterprise
