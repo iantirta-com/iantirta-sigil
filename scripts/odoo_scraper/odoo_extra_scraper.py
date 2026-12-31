@@ -4,7 +4,7 @@ import argparse
 import concurrent.futures
 import contextlib
 import dataclasses
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -23,317 +23,6 @@ import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
-BASE_URL = "https://edu-test-odoo-202.odoo.com"
-ODOO_API_KEY = os.getenv("ODOO_API_KEY")
-if not ODOO_API_KEY:
-    raise OSError("``ODOO_API_KEY`` Environment is needed. but got empty")
-
-STATIC_SOURCE_RE = re.compile(r"[^\s'\"`]+/static/[^\s'\"`]+")
-
-
-class OdooApi:
-    def __init__(self):
-        self.session = requests.Session()
-        self.session.headers.update({
-            "Authorization": f"bearer {ODOO_API_KEY}",
-            "Content-Type": "application/json",
-        })
-
-    def req(self, path: str, params: dict, method="POST"):
-        res = self.session.request(
-            method,
-            BASE_URL + "/json/2/" + path,
-            json=params
-        )
-        res.raise_for_status()
-        return res.json()
-
-    def get_assets_url(self):
-        return self.req(
-            'ir.attachment/search_read',
-            {
-                "domain": [
-                    ('public', '=', True),
-                    ["url", "=like", "/web/assets/%"],
-                    ["res_model", "=", "ir.ui.view"],
-                    ('res_id', '=', 0),
-                    ('create_uid', '=', 1),
-                ],
-                "fields": ["name", "url"]
-            }
-        )
-
-
-oapi = OdooApi()
-
-
-def get_community_addons():
-    odoo_addons_dir = Path(__file__).parents[2] / "sigil/.odoo/addons"
-    if not odoo_addons_dir.exists():
-        raise FileNotFoundError()
-    return {p.name for p in odoo_addons_dir.iterdir() if p.is_dir()}
-
-
-community_addons = get_community_addons()
-
-
-def _get_suffix(name: str) -> str | None:
-    return Path(name).suffix
-
-
-def _get_module_name_from_static_url(url: str):
-    return url.split('/static')[0].split('/')[-1]
-
-
-_OWNER_ONLY_MODE = 0o600
-
-
-def private_opener(path: str, flags: int) -> int:
-    """Opens `path` for `open(opener=...)` and returns its file descriptor.
-
-    New files are created readable only by the owner.
-    """
-    return os.open(path, flags, _OWNER_ONLY_MODE)
-
-
-def make_private(path: str) -> None:
-    """Restricts an existing file to owner-only access, ignoring errors."""
-    with contextlib.suppress(OSError):
-        os.chmod(path, _OWNER_ONLY_MODE)
-
-
-class _LockedFileStore:
-    def __init__(self, path: str):
-        self.path = path
-        self.lock_path = "%s.lock" % self.path
-        # ReadWriteLock gives us shared (concurrent) readers and exclusive
-        # writers -- the cross-platform equivalent of fcntl LOCK_SH/LOCK_EX.
-        # is_singleton=False keeps each store's lock independent: with the
-        # default (True), two StateStore instances for the same path in one
-        # process are merged into a single reentrant lock, whose reentrancy
-        # guard then raises RuntimeError when two threads contend for the write
-        # lock. We want them to actually serialize via the underlying file lock.
-        self._rwlock = filelock.ReadWriteLock(self.lock_path, is_singleton=False)
-        self._ensure_dir()
-        make_private(self.path)
-
-    def _ensure_dir(self):
-        os.makedirs(os.path.dirname(self.path), exist_ok=True)
-
-    def _write_data(self, f, data: str):
-        f.seek(0)
-        f.truncate()
-        f.write(data)
-        f.flush()
-        os.fsync(f.fileno())
-
-    @contextlib.contextmanager
-    def _lock_shared(self):
-        if not os.path.exists(self.path):
-            yield None
-            return
-        with self._rwlock.read_lock():
-            with open(self.path, "r") as f:
-                yield f
-
-    @contextlib.contextmanager
-    def _lock_exclusive(self):
-        with self._rwlock.write_lock():
-            with open(self.path, "a+", opener=private_opener) as f:
-                yield f
-
-
-@dataclass(slots=True)
-class CacheState:
-    etag: str
-    size: int
-    name: str | None = None
-
-
-class CacheStore(_LockedFileStore):
-    def __init__(self, path: Optional[str] = None):
-        if not path:
-            path = os.path.join(os.path.dirname(__file__), '.cache.json')
-        super().__init__(path)
-
-    def _load_raw(self, f) -> dict[str, CacheState]:
-        try:
-            f.seek(0)
-            content = f.read()
-            if not content or content.isspace():
-                return {}
-            data = json.loads(content)
-            return {k: CacheState(**v) for k, v in data.items()}
-        except Exception:
-            return {}
-
-    def _save_raw(self, f, sessions: dict[str, CacheState]):
-        content = json.dumps(
-            {k: asdict(v) for k, v in sessions.items()}, indent=2
-        )
-        self._write_data(f, content)
-
-    def add(self, state: CacheState):
-        with self._lock_exclusive() as f:
-            sessions = self._load_raw(f)
-            sessions[state.name] = state
-            self._save_raw(f, sessions)
-
-    def get(self, name: str) -> Optional[CacheState]:
-        with self._lock_shared() as f:
-            if f is None:
-                return None
-            sessions = self._load_raw(f)
-            return sessions.get(name)
-
-    def remove(self, name: str):
-        with self._lock_exclusive() as f:
-            sessions = self._load_raw(f)
-            if name in sessions:
-                del sessions[name]
-                self._save_raw(f, sessions)
-
-    def list(self) -> dict[str, CacheState]:
-        with self._lock_shared() as f:
-            if f is None:
-                return {}
-            return self._load_raw(f)
-
-
-def _parse_file_length(headers):
-    headers = {k.lower(): v for k, v in headers.items()}
-    if headers.get("Content-Encoding", "identity").lower() != "identity":
-        return # gzip/br/deflate/zstd etc
-
-    if content_range := headers.get("Content-Range"):
-        return int(content_range.rsplit("/")[-1])
-    elif content_length := headers.get("Content-Length"):
-        return int(content_length)
-    return None
-
-
-def parse_headers(headers):
-    headers = {k.lower(): v for k, v in headers.items()}
-    return CacheState(
-        etag=headers['etag'].lstrip("W/").strip('"'),
-        size=_parse_file_length(headers)
-    )
-
-
-class OdooStaticScraper:
-    def __init__(self):
-        self.cache = CacheStore()
-        self.assets_url = set()
-
-   # @cached_property
-    def assetbundle(self) -> list:
-        res = oapi.get_assets_url()
-        assetbundle = {}
-        for item in res:
-            bundle_name = item['name']
-            if _get_suffix(bundle_name) in ('.woff2', '.map'):
-                continue
-
-            bundle_id = item['id']
-            if (
-                bundle_name not in assetbundle
-                or bundle_id > assetbundle[bundle_name]['id']
-            ):
-                assetbundle[bundle_name] = item
-
-        return assetbundle
-
-    def _get_module_name_from_static_url(self, url: str):
-        parts = url.split('/static')
-        return parts[0].split('/')[-1], '/static' + parts[1]
-
-    def _parse_asset_url_from_res(self, res):
-        asset_urls = STATIC_SOURCE_RE.findall(res.text)
-        for url in asset_urls:
-            mod_name, path = self._get_module_name_from_static_url(url)
-            full_uri = mod_name + path
-            if (
-                mod_name not in community_addons
-                and "*" not in path
-                and Path(path).suffix in (
-                    '.js', '.scss', '.xml',
-                    '.css'
-                )
-            ):
-                self.assets_url.add(full_uri)
-
-    def try_fetch_bundle(self):
-        print("\n=== Fetching bundles ===")
-        request = oapi.session.request
-
-        for name, item in self.assetbundle.items():
-            end_uri = f"{BASE_URL}{item['url']}"
-            if cached := self.cache.get(name):
-                res = request("HEAD", end_uri)
-                res.raise_for_status()
-
-                new_cached = parse_headers(res.headers)
-                if cached.etag == new_cached.etag:
-                    continue
-                if new_cached.size and new_cached.size == cached.size:
-                    continue
-
-            print('  Fetching:', name)
-            res = request(
-                'GET', end_uri,
-                timeout=30
-            )
-            res.raise_for_status()
-
-            cached = parse_headers(res.headers)
-            cached.name = name
-            if cached.size is None:
-                cached.size = len(res.content)
-            self.cache.add(cached)
-
-            # Parse
-            self._parse_asset_url_from_res(res)
-        print("\nExtracted:", len(self.assets_url))
-
-    def download_asset_url(self):
-        if not self.assets_url:
-            return
-        print("\n=== Downloading assets url ===")
-
-        output_dir = Path(__file__).resolve().parent / "odoo_enterprise"
-        output_dir.mkdir(parents=True, exist_ok=True)
-    
-        downloaded = 0
-        failed = []
-    
-        for src_path in self.assets_url:
-            dest_file = output_dir / src_path.lstrip("/")
-            dest_file.parent.mkdir(parents=True, exist_ok=True)
-    
-            file_url = f"{BASE_URL}/{src_path.lstrip('/')}"
-            try:
-                res = oapi.session.get(file_url, timeout=20)
-                res.raise_for_status()
-                dest_file.write_bytes(res.content)
-                downloaded += 1
-                print(f"[OK] {src_path}")
-            except requests.RequestException as exc:
-                failed.append((src_path, str(exc)))
-                print(f"[FAIL] {src_path} -> {exc}")
-
-        print(f"\nDone! Saved {downloaded}/{len(self.assets_url)} files to {output_dir}")
-        if failed:
-            print(f"Failed ({len(failed)}): {[path for path, _ in failed]}")
-
-    def run(self):
-        print("Starting Odoo Static Addons Scraper")
-        print("  BaseUrl:", BASE_URL)
-        print("  CommunityAddons:", len(community_addons))
-        print("  AssetsBundle:", len(self.assetbundle))
-
-        self.try_fetch_bundle()
-        self.download_asset_url()
-
 
 DEFAULT_BASE_URL = "https://edu-test-odoo-202.odoo.com"
 DEFAULT_OUTPUT_DIR = Path(__file__).resolve().parent / "odoo_enterprise"
@@ -346,9 +35,153 @@ _OWNER_ONLY_MODE = 0o600
 IGNORED_BUNDLE_SUFFIXES = frozenset({".woff2", ".map"})
 ALLOWED_ASSET_SUFFIXES = frozenset({".js", ".scss", ".css", ".xml"})
 
+# Standard Odoo addon icon URL path. Change to "{module}/description/icon.png"
+ICON_URL_TEMPLATE = "{module}/static/description/icon.png"
+
+STATIC_SOURCE_RE = re.compile(r"[^\s'\"`]+/static/[^\s'\"`]+")
+MODULE_NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 
 TRANSIENT_STATUS_CODES = frozenset({429, 500, 502, 503, 504})
 PERMANENT_MISSING_CODES = frozenset({404, 410})
+
+T = TypeVar("T")
+
+
+# ---------------------------------------------------------------------------
+# Helpers
+# ---------------------------------------------------------------------------
+
+
+def utc_now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def sha256_file(path: Path, chunk_size: int = 1024 * 1024) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        while chunk := f.read(chunk_size):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def same_origin(url: str, base_url: str) -> bool:
+    u, b = urlparse(url), urlparse(base_url)
+    return (u.scheme.lower(), u.netloc.lower()) == (b.scheme.lower(), b.netloc.lower())
+
+
+def build_safe_url(base_url: str, path_or_url: str) -> str:
+    if path_or_url.startswith(("http://", "https://")):
+        return path_or_url
+    encoded = quote(path_or_url.lstrip("/"), safe="/-_.~%")
+    return urljoin(base_url.rstrip("/") + "/", encoded)
+
+
+def safe_resolve_under(base_dir: Path, rel_path: str) -> Path:
+    base_resolved = base_dir.resolve()
+    candidate = (base_resolved / rel_path.lstrip("/")).resolve()
+    if not candidate.is_relative_to(base_resolved):
+        raise ValueError(f"Refusing path outside output directory: {rel_path!r}")
+    return candidate
+
+
+def atomic_write_bytes(dest: Path, data: bytes, mode: int | None = None) -> None:
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(prefix=f".{dest.name}.", suffix=".tmp", dir=str(dest.parent))
+    try:
+        if mode is not None:
+            with contextlib.suppress(OSError):
+                os.fchmod(fd, mode)
+        with os.fdopen(fd, "wb") as f:
+            f.write(data)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp_name, dest)
+    except Exception:
+        with contextlib.suppress(OSError):
+            os.unlink(tmp_name)
+        raise
+
+
+def load_community_addons(addons_dir: Path | None) -> set[str]:
+    if addons_dir is None:
+        return set()
+    if not addons_dir.exists():
+        raise FileNotFoundError(
+            f"Community addons directory not found: {addons_dir} "
+            "(pass --community-dir or --no-community-filter)"
+        )
+    return {p.name for p in addons_dir.iterdir() if p.is_dir()}
+
+
+def _from_dict(cls: type[T], raw: Mapping[str, Any]) -> T:
+    """Forward-compatible dataclass hydration (ignores unknown keys)."""
+    allowed = {f.name for f in dataclasses.fields(cls)}
+    filtered = {k: v for k, v in raw.items() if k in allowed}
+    return cls(**filtered)
+
+
+@dataclass(slots=True)
+class HttpMeta:
+    etag_raw: str | None = None
+    last_modified: str | None = None
+    size: int | None = None
+
+
+def parse_http_meta(headers: Mapping[str, str]) -> HttpMeta:
+    lowered = {k.lower(): v for k, v in headers.items()}
+
+    etag_raw = lowered.get("etag")
+    if etag_raw:
+        etag_raw = etag_raw.strip() or None
+
+    last_modified = lowered.get("last-modified")
+    if last_modified:
+        last_modified = last_modified.strip() or None
+
+    size: int | None = None
+    encoding = lowered.get("content-encoding", "identity").lower().strip()
+    if encoding == "identity":
+        if content_range := lowered.get("content-range"):
+            tail = content_range.rsplit("/", 1)[-1].strip()
+            if tail.isdigit():
+                size = int(tail)
+        elif content_length := lowered.get("content-length"):
+            cl = content_length.strip()
+            if cl.isdigit():
+                size = int(cl)
+
+    return HttpMeta(etag_raw=etag_raw, last_modified=last_modified, size=size)
+
+
+def parse_asset_urls(text: str, community_addons: set[str]) -> tuple[set[str], set[str]]:
+    """Return (asset_uris, non_community_modules) extracted from bundle text."""
+    assets: set[str] = set()
+    modules: set[str] = set()
+
+    for raw in STATIC_SOURCE_RE.findall(text):
+        cleaned = raw.split("?", 1)[0].split("#", 1)[0].rstrip(".:")
+        if "*" in cleaned or "/static/" not in cleaned:
+            continue
+
+        prefix, rel = cleaned.split("/static/", 1)
+        rel = rel.lstrip("/")
+        if not rel or ".." in Path(rel).parts:
+            continue
+
+        mod_name = prefix.rsplit("/", 1)[-1].strip()
+        if not MODULE_NAME_RE.match(mod_name) or mod_name in community_addons:
+            continue
+
+        modules.add(mod_name)
+        if Path(rel).suffix.lower() in ALLOWED_ASSET_SUFFIXES:
+            assets.add(f"{mod_name}/static/{rel}")
+
+    return assets, modules
+
 
 # ---------------------------------------------------------------------------
 # Configuration & State Store
@@ -374,6 +207,116 @@ class ScraperConfig:
         self.base_url = self.base_url.rstrip("/")
         self.output_dir = self.output_dir.resolve()
         self.state_file = self.state_file.resolve()
+
+
+@dataclass(slots=True)
+class BundleRecord:
+    name: str
+    attachment_id: int
+    url: str
+    checksum: str | None = None
+    write_date: str | None = None
+    file_size: int | None = None
+    etag_raw: str | None = None
+    last_modified: str | None = None
+    http_size: int | None = None
+    content_sha256: str | None = None
+    assets: list[str] = field(default_factory=list)
+    modules: list[str] = field(default_factory=list)
+    status: str = "pending"  # ok | pending | failed
+    last_error: str | None = None
+    last_checked_at: str | None = None
+    last_updated_at: str | None = None
+
+
+@dataclass(slots=True)
+class AssetRecord:
+    uri: str
+    module: str
+    kind: str = "static"  # static | icon
+    etag_raw: str | None = None
+    last_modified: str | None = None
+    http_size: int | None = None
+    sha256: str | None = None
+    status: str = "pending"  # pending | ok | failed | not_found
+    needs_recheck: bool = False
+    attempts: int = 0
+    http_status: int | None = None
+    last_error: str | None = None
+    last_checked_at: str | None = None
+    last_updated_at: str | None = None
+
+
+@dataclass(slots=True)
+class ModuleRecord:
+    name: str
+    icon_uri: str
+    sources: list[str] = field(default_factory=list)
+    last_seen_at: str | None = None
+
+
+@dataclass(slots=True)
+class ModuleManifest:
+    # On ir.module.module
+    name: str # technical_name
+    category_id: int # into category_id.name after?
+    shortdesc: str # Module name
+    summary: str
+    description: str
+    author: str
+    maintainer: str
+    contributors: list[str]
+    website: str
+
+    # installed_version refers the latest version (the one on disk)
+    installed_version: str # `version` on manifest
+
+    url: str
+    sequence: int
+    dependencies_id: list[int] # to name later
+    country_ids: list[int] # to country name later
+    exclusion_ids: list[int] # Not sure
+    auto_install: bool
+    # state
+    demo: bool # bool on ir.module, list on manifest []
+    # test_data: bool
+    license: str
+    application: bool
+    icon: str
+    to_buy: bool
+    iap_paid_service: bool
+
+    # Manifest
+    # bootstrap: bool = False  # web
+    # assets: {},
+    
+    
+    # cloc_exclude: [],
+    # configurator_snippets: {},  # website themes
+    # configurator_snippets_addons: {},  # website themes
+    
+    # data: [],
+    
+    # installable: bool = True,
+    # images: [],  # website
+    # kpi_providers: [],
+    # live_test_url: '',  # website themes
+    # new_page_templates: {},  # website themes
+    # other_files: [],
+    # post_init_hook: '',
+    # post_load: '',
+    # pre_init_hook: '',
+    
+    
+    # test: [],
+    # theme_customizations: {},  # themes
+    # uninstall_hook: '',
+    # version: '1.0',
+    # web: bool = False,
+    
+    @classmethod
+    def get_keys(cls):
+        return [f.name for f in fields(cls)]
 
 
 @dataclass(slots=True)
@@ -459,6 +402,11 @@ class StateStore:
                     file=sys.stderr,
                 )
                 return SyncState()
+
+    def save(self, state: SyncState) -> None:
+        payload = json.dumps(state.to_dict(), indent=2, sort_keys=True).encode("utf-8")
+        with self._rwlock.write_lock():
+            atomic_write_bytes(self.path, payload, mode=_OWNER_ONLY_MODE)
 
 
 # ---------------------------------------------------------------------------
@@ -547,6 +495,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_pull.add_argument("--prune", action="store_true", help="Delete orphaned local files.")
     p_pull.add_argument("--allow-empty", action="store_true")
 
+    p_manifest = sub.add_parser("manifest")
     return parser
 
 
@@ -606,11 +555,70 @@ class HttpClient:
                     s.close()
             self._sessions.clear()
 
+    def get(
+        self,
+        url: str,
+        *,
+        etag_raw: str | None = None,
+        last_modified: str | None = None,
+        timeout: tuple[float, float] | None = None,
+    ) -> requests.Response:
+        headers: dict[str, str] = {}
+        if same_origin(url, self.config.base_url):
+            headers["Authorization"] = f"bearer {self.config.api_key}"
+        if etag_raw:
+            headers["If-None-Match"] = etag_raw
+        if last_modified:
+            headers["If-Modified-Since"] = last_modified
+
+        return self.session.get(
+            url,
+            headers=headers,
+            timeout=timeout or (self.config.connect_timeout, self.config.read_timeout),
+        )
+
+
+class OdooApiError(Exception):
+    """ Raised when odoo api endpoint error. """
 
 class OdooApi:
     def __init__(self, config: ScraperConfig, http: HttpClient):
         self.config = config
         self.http = http
+
+    def raise_for_status(self, res: requests.Response):
+        if res.status_code // 100 == 3:
+            return  # Do not raise on redirects to stay consistent with `requests`
+        
+        try:
+            data = res.json()
+        except ValueError:
+            res.raise_for_status()
+            return
+
+        if isinstance(data, dict):
+            # 1. Handle standard JSON-RPC nested 'error' format
+            if error := data.get("error"):
+                error_data = error.get("data", {})
+                raise OdooApiError(
+                    f"\nOdoo API Error: ({error.get('code')}) "
+                    f"{error.get('message')}:\n"
+                    f"ErrorType: {error_data.get('name')}\n"
+                    f"Message: {error_data.get('message')}\n"
+                    f"Traceback: {error_data.get('debug')}"
+                )
+            
+            # 2. Handle Odoo /json/2/ flat error format (when HTTP status >= 400)
+            if not res.ok and ("message" in data or "name" in data):
+                raise OdooApiError(
+                    f"\nOdoo API Error: ({res.status_code}) "
+                    f"{data.get('message')}:\n"
+                    f"ErrorType: {data.get('name')}\n"
+                    f"Message: {data.get('message')}\n"
+                    f"Traceback: {data.get('debug')}"
+                )
+
+        res.raise_for_status()
 
     def req(
         self,
@@ -653,7 +661,7 @@ class OdooApi:
                     )
                     time.sleep(min(delay, 30.0))
                     continue
-                res.raise_for_status()
+                self.raise_for_status(res)
                 return res.json()
             except (requests.RequestException, ValueError) as exc:
                 last_exc = exc
@@ -721,17 +729,246 @@ class OdooApi:
 
         return bundles
 
+    def get_manifest(self, modules: list[str]):
+        domain = [
+            ('name', 'in', modules)
+        ]
+        fields = [
+
+        ]
+
+
+@dataclass(slots=True)
+class DownloadOutcome:
+    uri: str
+    action: str  # added | updated | unchanged | not_found | failed
+    http_status: int | None = None
+    meta: HttpMeta | None = None
+    sha256: str | None = None
+    error: str | None = None
+
 
 class OdooStaticScraper:
     def __init__(self, config: ScraperConfig):
         self.config = config
+        self.community_addons = load_community_addons(config.community_addons_dir)
         self.http = HttpClient(config)
         self.api = OdooApi(config, self.http)
         self.store = StateStore(config.state_file)
         self.state = self.store.load()
 
+        self._dirty_ops = 0
+
     def close(self) -> None:
         self.http.close()
+
+    def _validate_state_origin(self, *, force: bool) -> None:
+        if not self.state.base_url:
+            self.state.base_url = self.config.base_url
+            return
+        if self.state.base_url != self.config.base_url:
+            if not force:
+                raise RuntimeError(
+                    f"State file belongs to {self.state.base_url}, "
+                    f"not {self.config.base_url}. Use a separate --state file or pass --force."
+                )
+            self.state = SyncState(base_url=self.config.base_url)
+
+    def _save_if_dirty(self, *, force: bool = False) -> None:
+        if force or self._dirty_ops >= self.config.checkpoint_every:
+            self.store.save(self.state)
+            self._dirty_ops = 0
+
+    def _register_module(self, mod_name: str, source: str, now: str) -> None:
+        icon_uri = ICON_URL_TEMPLATE.format(module=mod_name)
+        mod_rec = self.state.modules.get(mod_name)
+        if mod_rec is None:
+            self.state.modules[mod_name] = ModuleRecord(
+                name=mod_name,
+                icon_uri=icon_uri,
+                sources=[source],
+                last_seen_at=now,
+            )
+        else:
+            if source not in mod_rec.sources:
+                mod_rec.sources.append(source)
+            mod_rec.last_seen_at = now
+
+        if self.config.fetch_icons and icon_uri not in self.state.assets:
+            self.state.assets[icon_uri] = AssetRecord(
+                uri=icon_uri,
+                module=mod_name,
+                kind="icon",
+                status="pending",
+            )
+
+    def _fetch_single_bundle(
+        self,
+        name: str,
+        remote: dict[str, Any],
+        existing: BundleRecord | None,
+        *,
+        force: bool,
+    ) -> tuple[str, dict[str, Any] | None]:
+        url = build_safe_url(self.config.base_url, remote["url"])
+        use_cond = (not force) and existing is not None and existing.status == "ok"
+        res = self.http.get(
+            url,
+            etag_raw=existing.etag_raw if use_cond else None,
+            last_modified=existing.last_modified if use_cond else None,
+        )
+        if res.status_code == 304:
+            return "not_modified", {"meta": parse_http_meta(res.headers)}
+        res.raise_for_status()
+        meta = parse_http_meta(res.headers)
+        if meta.size is None:
+            meta.size = len(res.content)
+        assets, modules = parse_asset_urls(res.text, self.community_addons)
+        return "updated", {
+            "meta": meta,
+            "sha256": sha256_bytes(res.content),
+            "assets": sorted(assets),
+            "modules": sorted(modules),
+        }
+
+    @staticmethod
+    def _bundle_changed(existing: BundleRecord | None, remote: dict[str, Any]) -> bool:
+        if existing is None or existing.status != "ok":
+            return True
+        if existing.url != remote.get("url"):
+            return True
+        remote_checksum = remote.get("checksum")
+        if remote_checksum and existing.checksum:
+            return remote_checksum != existing.checksum
+        return (
+            existing.attachment_id != remote.get("id")
+            or existing.write_date != remote.get("write_date")
+        )
+
+    def _active_asset_uris(self) -> set[str]:
+        active: set[str] = set()
+        for bundle in self.state.bundles.values():
+            active.update(bundle.assets)
+        return active
+    
+    def _active_modules(self) -> set[str]:
+        active: set[str] = set()
+        for bundle in self.state.bundles.values():
+            active.update(bundle.modules)
+        # Preserve modules discovered by non-bundle collectors (e.g. ir.model.data).
+        for mod_name, mod_rec in self.state.modules.items():
+            if any(src != "bundle" for src in mod_rec.sources):
+                active.add(mod_name)
+        return active
+
+    def _collect_targets(
+        self,
+        *,
+        force: bool,
+        check_assets: bool,
+        retry_missing: bool,
+    ) -> list[str]:
+        active_uris = self._active_asset_uris()
+        if self.config.fetch_icons:
+            for mod_name in self._active_modules():
+                icon_uri = ICON_URL_TEMPLATE.format(module=mod_name)
+                if icon_uri not in self.state.assets:
+                    self.state.assets[icon_uri] = AssetRecord(
+                        uri=icon_uri, module=mod_name, kind="icon", status="pending"
+                    )
+                active_uris.add(icon_uri)
+
+        targets: list[str] = []
+        for uri in sorted(active_uris):
+            rec = self.state.assets.get(uri)
+            if rec is None:
+                continue
+            if force or check_assets:
+                if rec.status != "not_found" or retry_missing or force:
+                    targets.append(uri)
+                continue
+            if rec.status in ("pending", "failed") or rec.needs_recheck:
+                targets.append(uri)
+                continue
+            if rec.status == "not_found":
+                if retry_missing:
+                    targets.append(uri)
+                continue
+            # Repair files deleted from disk even if bundle/ETag didn't change.
+            try:
+                if not safe_resolve_under(self.config.output_dir, uri).exists():
+                    targets.append(uri)
+            except ValueError:
+                continue
+
+        return targets
+
+    def _download_worker(
+        self,
+        uri: str,
+        existing: AssetRecord,
+        *,
+        force: bool,
+    ) -> DownloadOutcome:
+        try:
+            dest = safe_resolve_under(self.config.output_dir, uri)
+        except ValueError as exc:
+            return DownloadOutcome(uri=uri, action="failed", error=str(exc))
+
+        local_exists = dest.exists()
+        use_cond = (not force) and local_exists and existing.status == "ok"
+        url = build_safe_url(self.config.base_url, uri)
+
+        try:
+            res = self.http.get(
+                url,
+                etag_raw=existing.etag_raw if use_cond else None,
+                last_modified=existing.last_modified if use_cond else None,
+            )
+        except requests.RequestException as exc:
+            return DownloadOutcome(uri=uri, action="failed", error=str(exc))
+
+        meta = parse_http_meta(res.headers)
+        if res.status_code == 304 and local_exists:
+            return DownloadOutcome(uri=uri, action="unchanged", http_status=304, meta=meta)
+
+        if res.status_code in PERMANENT_MISSING_CODES:
+            return DownloadOutcome(
+                uri=uri,
+                action="not_found",
+                http_status=res.status_code,
+                meta=meta,
+                error=f"HTTP {res.status_code}",
+            )
+
+        if not res.ok:
+            return DownloadOutcome(
+                uri=uri,
+                action="failed",
+                http_status=res.status_code,
+                meta=meta,
+                error=f"HTTP {res.status_code} {res.reason}",
+            )
+
+        content = res.content
+        if meta.size is None:
+            meta.size = len(content)
+        digest = sha256_bytes(content)
+
+        if not force and local_exists and existing.sha256 == digest:
+            return DownloadOutcome(
+                uri=uri, action="unchanged", http_status=res.status_code, meta=meta, sha256=digest
+            )
+
+        try:
+            atomic_write_bytes(dest, content)
+        except OSError as exc:
+            return DownloadOutcome(uri=uri, action="failed", error=f"Disk write failed: {exc}")
+
+        action = "updated" if local_exists else "added"
+        return DownloadOutcome(
+            uri=uri, action=action, http_status=res.status_code, meta=meta, sha256=digest
+        )
 
     # --- Public commands ---------------------------------------------------
 
@@ -739,12 +976,357 @@ class OdooStaticScraper:
         remote_bundles = self.api.get_asset_bundles()
         remote_names = set(remote_bundles)
         local_names = set(self.state.bundles)
-    
 
+        new_bundles = sorted(n for n in remote_names if n not in self.state.bundles)
+        removed_bundles = sorted(n for n in local_names if n not in remote_names)
+        failed_bundles = sorted(n for n, b in self.state.bundles.items() if b.status == "failed")
+        modified_bundles = sorted(
+            n
+            for n in (remote_names & local_names)
+            if self.state.bundles[n].status == "ok"
+            and self._bundle_changed(self.state.bundles[n], remote_bundles[n])
+        )
+
+        active_assets = self._active_asset_uris()
+        active_modules = self._active_modules()
+        active_icons = (
+            {ICON_URL_TEMPLATE.format(module=m) for m in active_modules}
+            if self.config.fetch_icons
+            else set()
+        )
+        expected_uris = active_assets | active_icons
+
+        pending, failed, missing_local, modified_local, recheck, not_found, orphaned = (
+            [], [], [], [], [], [], []
+        )
+
+        for uri, rec in sorted(self.state.assets.items()):
+            if uri not in expected_uris:
+                orphaned.append(uri)
+                continue
+            if rec.status == "pending":
+                pending.append(uri)
+            elif rec.status == "failed":
+                failed.append(uri)
+            elif rec.status == "not_found":
+                not_found.append(uri)
+            elif rec.status == "ok":
+                if rec.needs_recheck:
+                    recheck.append(uri)
+                try:
+                    dest = safe_resolve_under(self.config.output_dir, uri)
+                except ValueError:
+                    failed.append(uri)
+                    continue
+                if not dest.exists():
+                    missing_local.append(uri)
+                elif verify_hash and rec.sha256 and sha256_file(dest) != rec.sha256:
+                    modified_local.append(uri)
+        
+        report = {
+            "base_url": self.config.base_url,
+            "last_sync_at": self.state.last_sync_at,
+            "bundles": {
+                "remote_total": len(remote_bundles),
+                "tracked_total": len(self.state.bundles),
+                "new": new_bundles,
+                "modified": modified_bundles,
+                "removed": removed_bundles,
+                "failed": failed_bundles,
+            },
+            "assets": {
+                "tracked_total": len(self.state.assets),
+                "pending": pending,
+                "recheck": recheck,
+                "failed": failed,
+                "missing_local": missing_local,
+                "modified_local": modified_local,
+                "not_found": not_found,
+                "orphaned": orphaned,
+            },
+        }
+
+        if as_json:
+            print(json.dumps(report, indent=2))
+            return 0
+        
+        print(f"Base URL:  {self.config.base_url}")
+        print(f"Last sync: {self.state.last_sync_at or 'never'}")
+        print(
+            f"\nBundles (remote={len(remote_bundles)}, tracked={len(self.state.bundles)}):\n"
+            f"  new={len(new_bundles)}  modified={len(modified_bundles)}  "
+            f"removed={len(removed_bundles)}  failed={len(failed_bundles)}"
+        )
+        print(
+            f"\nAssets & Icons (tracked={len(self.state.assets)}):\n"
+            f"  pending={len(pending)}  recheck={len(recheck)}  failed={len(failed)}  "
+            f"missing_local={len(missing_local)}  modified_local={len(modified_local)}  "
+            f"not_found={len(not_found)}  orphaned={len(orphaned)}"
+        )
+        for label, items in (
+            ("New bundles", new_bundles),
+            ("Modified bundles", modified_bundles),
+            ("Removed bundles", removed_bundles),
+            ("Failed bundles", failed_bundles),
+            ("Failed assets", failed),
+            ("Missing locally", missing_local),
+            ("Modified locally", modified_local),
+        ):
+            if items:
+                print(f"  {label} ({len(items)}):")
+                for item in items:
+                    print(f"    {item}")
+        return 0
+
+    def fetch(self, *, force: bool = False, allow_empty: bool = False) -> dict[str, int]:
+        self._validate_state_origin(force=force)
+        remote_bundles = self.api.get_asset_bundles()
+        if (
+            not remote_bundles
+            and self.state.bundles
+            and not (allow_empty or force)
+            ):
+            raise RuntimeError(
+                "Server returned 0 asset bundles while state tracks existing bundles. "
+                "Aborting to prevent accidental wipe (pass --allow-empty if intended)."
+            )
+
+        now = utc_now_iso()
+        stats = {"updated": 0, "unchanged": 0, "removed": 0, "failed": 0}
+
+        # Drop bundles that vanished from the server.
+        removed_names = [n for n in self.state.bundles if n not in remote_bundles]
+        for name in removed_names:
+            del self.state.bundles[name]
+            stats["removed"] += 1
+            self._dirty_ops += 1
+        
+        try:
+            for name, remote in sorted(remote_bundles.items()):
+                existing = self.state.bundles.get(name)
+                if not force and not self._bundle_changed(existing, remote):
+                    stats["unchanged"] += 1
+                    continue
+
+                print(f"  fetching {name}")
+                try:
+                    status, payload = self._fetch_single_bundle(name, remote, existing, force=force)
+                except requests.RequestException as exc:
+                    stats["failed"] += 1
+                    print(f"  [BUNDLE FAIL] {name} -> {exc}", file=sys.stderr)
+                    # Preserve previous manifest/checksum on error so next pull retries cleanly.
+                    if existing is None:
+                        self.state.bundles[name] = BundleRecord(
+                            name=name,
+                            attachment_id=remote["id"],
+                            url=remote["url"],
+                            status="failed",
+                            last_error=str(exc),
+                            last_checked_at=now,
+                        )
+                    else:
+                        existing.status = "failed"
+                        existing.last_error = str(exc)
+                        existing.last_checked_at = now
+                    self._dirty_ops += 1
+                    self._save_if_dirty()
+                    continue
+                
+                meta: HttpMeta = payload["meta"]
+                if status == "not_modified" and existing is not None:
+                    existing.attachment_id = remote["id"]
+                    existing.url = remote["url"]
+                    existing.checksum = remote.get("checksum")
+                    existing.write_date = remote.get("write_date")
+                    existing.file_size = remote.get("file_size")
+                    existing.etag_raw = meta.etag_raw or existing.etag_raw
+                    existing.last_modified = meta.last_modified or existing.last_modified
+                    existing.status = "ok"
+                    existing.last_error = None
+                    existing.last_checked_at = now
+                    stats["unchanged"] += 1
+                else:
+                    assets: list[str] = payload["assets"]
+                    modules: list[str] = payload["modules"]
+                    self.state.bundles[name] = BundleRecord(
+                        name=name,
+                        attachment_id=remote["id"],
+                        url=remote["url"],
+                        checksum=remote.get("checksum"),
+                        write_date=remote.get("write_date"),
+                        file_size=remote.get("file_size"),
+                        etag_raw=meta.etag_raw,
+                        last_modified=meta.last_modified,
+                        http_size=meta.size,
+                        content_sha256=payload["sha256"],
+                        assets=assets,
+                        modules=modules,
+                        status="ok",
+                        last_error=None,
+                        last_checked_at=now,
+                        last_updated_at=now,
+                    )
+                    for uri in assets:
+                        mod_name = uri.split("/static/", 1)[0]
+                        rec = self.state.assets.get(uri)
+                        if rec is None:
+                            self.state.assets[uri] = AssetRecord(
+                                uri=uri, module=mod_name, kind="static", status="pending"
+                            )
+                        elif rec.status in ("ok", "pending"):
+                            rec.needs_recheck = True
+                    for mod_name in modules:
+                        self._register_module(mod_name, "bundle", now)
+                    stats["updated"] += 1
+
+                self._dirty_ops += 1
+                self._save_if_dirty()
+        finally:
+            self._save_if_dirty(force=True)
+        
+        print(
+            f"Bundles: updated={stats['updated']} unchanged={stats['unchanged']} "
+            f"removed={stats['removed']} failed={stats['failed']}"
+        )
+        return stats
+
+    def prune(self) -> int:
+        active_uris = self._active_asset_uris()
+        if self.config.fetch_icons:
+            active_uris |= {ICON_URL_TEMPLATE.format(module=m) for m in self._active_modules()}
+
+        orphans = [uri for uri in list(self.state.assets) if uri not in active_uris]
+        removed = 0
+        for uri in orphans:
+            with contextlib.suppress(ValueError, OSError):
+                dest = safe_resolve_under(self.config.output_dir, uri)
+                if dest.exists():
+                    dest.unlink()
+                # Clean empty parent dirs up to output_dir.
+                parent = dest.parent
+                while parent != self.config.output_dir and parent.exists():
+                    try:
+                        parent.rmdir()
+                    except OSError:
+                        break
+                    parent = parent.parent
+            del self.state.assets[uri]
+            removed += 1
+            self._dirty_ops += 1
+
+        # Remove modules with no remaining active sources.
+        active_mods = self._active_modules()
+        for mod_name in [m for m in self.state.modules if m not in active_mods]:
+            del self.state.modules[mod_name]
+            self._dirty_ops += 1
+
+        self._save_if_dirty(force=True)
+        return removed
+
+    def pull(
+        self,
+        *,
+        force: bool = False,
+        check_assets: bool = False,
+        retry_missing: bool = False,
+        do_prune: bool = False,
+        allow_empty: bool = False,
+    ) -> int:
+        bundle_stats = self.fetch(force=force, allow_empty=allow_empty)
+        targets = self._collect_targets(
+            force=force, check_assets=check_assets, retry_missing=retry_missing
+        )
+        asset_stats = {"added": 0, "updated": 0, "unchanged": 0, "not_found": 0, "failed": 0}
+
+        if targets:
+            self.config.output_dir.mkdir(parents=True, exist_ok=True)
+            print(f"\nSyncing {len(targets)} assets/icons with {self.config.workers} workers...")
+            try:
+                with concurrent.futures.ThreadPoolExecutor(max_workers=self.config.workers) as pool:
+                    futures = [
+                        pool.submit(self._download_worker, uri, self.state.assets[uri], force=force)
+                        for uri in targets
+                    ]
+                    for fut in concurrent.futures.as_completed(futures):
+                        outcome = fut.result()
+                        now = utc_now_iso()
+                        rec = self.state.assets[outcome.uri]
+                        rec.last_checked_at = now
+                        rec.http_status = outcome.http_status
+                        asset_stats[outcome.action] += 1
+
+                        if outcome.action in ("added", "updated", "unchanged"):
+                            if outcome.meta:
+                                rec.etag_raw = outcome.meta.etag_raw or rec.etag_raw
+                                rec.last_modified = outcome.meta.last_modified or rec.last_modified
+                                rec.http_size = outcome.meta.size or rec.http_size
+                            if outcome.sha256:
+                                rec.sha256 = outcome.sha256
+                            if outcome.action in ("added", "updated"):
+                                rec.last_updated_at = now
+                                print(f"  [{outcome.action.upper()}] {outcome.uri}")
+                            rec.status = "ok"
+                            rec.needs_recheck = False
+                            rec.attempts = 0
+                            rec.last_error = None
+                        elif outcome.action == "not_found":
+                            rec.status = "not_found"
+                            rec.needs_recheck = False
+                            rec.attempts += 1
+                            rec.last_error = outcome.error
+                            if rec.kind != "icon":
+                                print(f"  [404] {outcome.uri}")
+                        else:
+                            rec.status = "failed"
+                            rec.attempts += 1
+                            rec.last_error = outcome.error
+                            print(f"  [FAIL] {outcome.uri} -> {outcome.error}", file=sys.stderr)
+
+                        self._dirty_ops += 1
+                        self._save_if_dirty()
+            finally:
+                self._save_if_dirty(force=True)
+        else:
+            print("\nAll tracked assets and icons are already up to date.")
+
+        pruned = self.prune() if do_prune else 0
+        self.state.last_sync_at = utc_now_iso()
+        self.store.save(self.state)
+
+        print(
+            f"\nSummary: added={asset_stats['added']} updated={asset_stats['updated']} "
+            f"unchanged={asset_stats['unchanged']} not_found={asset_stats['not_found']} "
+            f"failed={asset_stats['failed']} pruned={pruned}"
+        )
+        has_errors = bundle_stats["failed"] > 0 or asset_stats["failed"] > 0
+        return 1 if has_errors else 0
+
+    def manifest(self):
+        domain: list[Any] = [
+            ['name', '=', 'account_accountant']
+        ]
+        res = self.api.req(
+            f"ir.module.module/search_read",
+            {
+                "domain": domain,
+                "fields": ModuleManifest.get_keys(),
+            },
+            should_retry=True,
+        )
+        for r in res:
+            print(r["category_id"])
+            cat_res = self.api.req(
+                "ir.module.category/search_read",
+                {
+                    "domain": [["id", "=", r['category_id']]],
+                    "fields": ["parent_id", "child_ids", "module_ids", "exclusive"],
+                }
+            )
+            print("MANIFEST", cat_res)
 
 def main(argv: list[str] | None = None) -> int:
     if not argv:
-        argv = ['status']
+        argv = ['manifest']
 
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -777,6 +1359,20 @@ def main(argv: list[str] | None = None) -> int:
                 verify_hash=args.verify_hash,
                 as_json=args.json
             )
+        if args.command == "fetch":
+            stats = scraper.fetch(force=args.force, allow_empty=args.allow_empty)
+            return 1 if stats["failed"] else 0
+        if args.command == "pull":
+            return scraper.pull(
+                force=args.force,
+                check_assets=args.check_assets,
+                retry_missing=args.retry_missing,
+                do_prune=args.prune,
+                allow_empty=args.allow_empty,
+            )
+        if args.command == "manifest":
+            return scraper.manifest()
+        return 2
     except KeyboardInterrupt:
         print(
             "\nInterrupted; progress checkpointed to state file.",
@@ -787,7 +1383,6 @@ def main(argv: list[str] | None = None) -> int:
         scraper.close()
 
     return 1
-    OdooStaticScraper().run()
 
 
 if __name__ == "__main__":
