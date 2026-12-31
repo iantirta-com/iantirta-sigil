@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<templates>
-    <t t-name="saas_website.DnsMenu" owl="1">
-        <a class="dropdown-item o-dropdown-item o-navigable" role="menuitem" tabindex="0" t-on-click.prevent="this.onClickDnsMenuItem">Domain Name</a>
-    </t>
-</templates>

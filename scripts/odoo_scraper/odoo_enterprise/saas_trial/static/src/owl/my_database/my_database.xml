@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="UTF-8" ?>
-<templates xml:space="preserve">
-    <t t-name="MyDatabase" owl="1" >
-        <iframe t-if="this.state.token" t-attf-src="{{this.state.url}}/my/database?lang={{this.state.lang}}&amp;token={{this.state.token}}" style="height:100%;width:100%;"  title="My Subscription" allow="clipboard-write"/>
-    </t>
-</templates>

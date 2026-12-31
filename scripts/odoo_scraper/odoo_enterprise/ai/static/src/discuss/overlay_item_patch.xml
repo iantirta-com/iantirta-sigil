@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<templates xml:space="preserve">
-    <t t-inherit="web.OverlayContainer.Item" t-inherit-mode="extension">
-        <xpath expr="//div[hasclass('o-overlay-item')]" position="attributes">
-            <attribute name="t-att-data-above-ai-chat-window">this.isAboveAiChatWindow</attribute>
-        </xpath>
-    </t>
-</templates>
