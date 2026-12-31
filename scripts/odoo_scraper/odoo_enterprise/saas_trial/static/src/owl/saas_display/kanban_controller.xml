@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="saas_trial.KanbanView" t-inherit="web.KanbanView" t-inherit-mode="extension">
+        <xpath expr="//Layout/t[@t-component]" position="before">
+            <t t-if="this.props.resModel === 'res.users'" t-set-slot="saas-display">
+                <div>
+                    <SaasUserSeats model="this.props.resModel" t-if="this.props.resModel === 'res.users'"/>
+                </div>
+            </t>
+        </xpath>
+    </t>
+
+</templates>

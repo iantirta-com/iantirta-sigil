@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- Allow us to insert custom components on any view of the res.users model -->
+    <t t-name="saas_trial.ControlPanel" t-inherit="web.ControlPanel" t-inherit-mode="extension" owl="1">
+        <xpath expr="//div[hasclass('o_control_panel')]" position="inside">
+            <t t-if="this.props.resModel = 'res.users'" t-custom-slot="saas-display"/>
+        </xpath>
+    </t>
+
+</templates>

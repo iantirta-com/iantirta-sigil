@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+
+    <t t-name="saas_trial.WarnDialog" t-inherit="web.Dialog" t-inherit-mode="primary" owl="1">
+        <xpath expr="//header" position="attributes">
+            <attribute name="class" separator=" " add="bg-warning"/>
+        </xpath>
+    </t>
+
+</templates>

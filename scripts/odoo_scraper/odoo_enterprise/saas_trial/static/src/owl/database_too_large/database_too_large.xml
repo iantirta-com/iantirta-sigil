@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+
+    <t t-name="saas_trial.DatabaseTooLargeModal" t-inherit="web_enterprise.HomeMenu" t-inherit-mode="extension" owl="1">
+        <xpath expr="//ExpirationPanel" position="after">
+            <DatabaseTooLargePanel/>
+        </xpath>
+    </t>
+
+    <t t-name="saas_trial.DatabaseTooLargePanel" owl="1">
+        <div t-if="this.state.display" class="mail_warning_container">
+            <div class="alert alert-warning o_database_too_large_warning" role="alert">
+                <p>Your database storage has reached <b><t t-out="this.state.storageTotalGB"/>GB</b>. Our <a href="https://www.odoo.com/acceptable-use#abuse" target="_blank">usage policy</a> recommends staying under 100 GB to keep things running smoothly.</p>
+                <p>Heavy files and attachments can slow down your database over time. To maintain good performance, try sorting your Documents by size to remove old large files, and use lightweight images in your Email Marketing campaigns. Need help? <a href="https://www.odoo.com/help" target="_blank">Contact Odoo Support</a>.</p>
+            </div>
+        </div>
+        <span t-else=""/>
+    </t>
+</templates>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates>
+
+    <t t-name="saas_trial.ResendActivationEmailModalBody" owl="1" >
+        <div t-if="!this.state.isAdmin">
+            <span t-if="!!this.state.timeLeft">Your database expires in <b class="oe_time_left"><t t-out="this.state.timeLeft"/></b>!<br/></span>
+            To keep your database running, ask an administrator to activate the database.
+        </div>
+        <div t-elif="!this.state.isSendingDone">
+            <p>
+            <span t-if="!!this.state.timeLeft">Your database expires in <b class="oe_time_left"><t t-out="this.state.timeLeft"/></b>!<br/></span>
+            To keep your database running, use the activation link sent by email to <strong><t t-out="this.props.activationEmail"/></strong>.
+            </p>
+            <p>Didn't get the email?</p>
+            <form class="form-inline">
+            <div class="input-group w-100">
+                <input type="email" name="email" class="form-control" placeholder="email@example.com" t-custom-model="this.state.userEmail" required="required"/>
+            </div>
+            </form>
+        </div>
+        <div t-else="">
+            <span t-out="this.state.resultMessage"/>
+        </div>
+        <small t-if="this.saas_meta.isOffline" class="d-block mt-2">
+            You are currently offline: this information dates from your last connection.
+        </small>
+    </t>
+
+    <t t-name="saas_trial.ResendActivationEmailModalFooter" owl="1">
+        <button t-if="!this.state.isAdmin" class="btn btn-primary" t-on-click="this.close">
+            <t>Ok</t>
+        </button>
+        <button t-elif="!this.state.isSendingDone" t-att-disabled="this.state.isButtonDisabled" class="btn btn-primary" t-on-click="this._send_email">
+            <t t-out="this.state.buttonText"></t>
+        </button>
+    </t>
+
+    <t t-name="saas_trial.ResendActivationEmailModal" owl="1">
+        <Dialog size="'md'" title="this.props.title">
+            <t t-call="saas_trial.ResendActivationEmailModalBody"/>
+            <t t-set-slot="footer" owl="1">
+                <t t-call="saas_trial.ResendActivationEmailModalFooter"/>
+            </t>
+        </Dialog>
+    </t>
+</templates>

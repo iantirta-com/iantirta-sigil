@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+
+
+    <!--
+    >= 16.0
+    Inject the DnsMenu OWL component in the NavBar menu so we dont have to rely on custom MenuItems and
+    the Website custom menus implementation.
+    -->
+    <t t-name="saas_website.navbar_dns_menu" t-inherit="web.NavBar.SectionsMenu" t-inherit-mode="extension" owl="1">
+        <!-- MenuDropDown: >=16.0, <= saas~17.1, DropDown 'content' slot: >= saas~17.2 -->
+        <xpath expr="//MenuDropdown | //Dropdown//t[@t-set-slot='content']" position="inside">
+            <DnsMenu t-if="this.currentApp and this.currentApp.xmlid == 'website.menu_website_configuration' and section.xmlid == 'website.menu_website_global_configuration'"/>
+        </xpath>
+    </t>
+</templates>

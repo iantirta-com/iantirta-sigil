@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
-    <t t-name="UserMenu" t-inherit="web.UserMenu" t-inherit-mode="extension">
+    <!-- <t t-name="UserMenu" t-inherit="web.UserMenu" t-inherit-mode="extension">
         <xpath expr="//img[hasclass('o_avatar')]" position="replace">
             <span class="o_sigil_user_menu_avatar rounded-circle">
                 <img class="o_avatar o_user_avatar rounded-circle" t-att-src="source" alt="User"/>
@@ -21,5 +21,5 @@
         <div>
             <t t-out="userName"></t>
         </div>
-    </div>
+    </div> -->
 </templates>

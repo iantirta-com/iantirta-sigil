@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+
+    <t t-name="saas_trial.RollingReleaseDialog" owl="1">
+        <Dialog size="'md'" title="this.props.title" modalRef="modalRef">
+            <t t-out="this.props.body"/>
+            <t t-set-slot="footer" owl="1">
+                <button t-if="this.props.confirm" class="btn btn-primary o_prod_upgrade_confirm" t-on-click="this._confirm" t-out="this.props.confirmLabel"/>
+                <a t-if="this.props.db_manager_btn" href="https://www.odoo.com/my/databases" class="btn btn-secondary">Database manager</a>
+                <button t-if="this.props.cancel" class="btn btn-secondary o_prod_upgrade_cancel" t-on-click="this._cancel" t-out="this.props.cancelLabel"/>
+            </t>
+        </Dialog>
+    </t>
+
+    <t t-name="saas_trial.RollingReleaseConfirmUpgradeDialog" t-inherit="saas_trial.RollingReleaseDialog" t-inherit-mode="primary" owl="1">
+        <xpath expr="//t[@t-out='this.props.body']" position="replace">
+            <p>
+                This action will perform an upgrade of your database, adapting your data and the user interface for all users, in order to bring you the latest Odoo features.<br/>
+                Be aware that all users will be logged off and the database will be unavailable for up to 30 minutes during the upgrade. <br/>
+                If you'd like to preview the result before actually doing it, you can request a test upgrade through the Database Manager.
+            </p>
+        </xpath>
+    </t>
+
+</templates>

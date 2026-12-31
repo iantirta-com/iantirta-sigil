@@ -132,6 +132,8 @@ def _rebind_everywhere(orig_fn, wrapped_fn) -> list[str]:
 
 def patch_module():
     odoo.release.author = "iantirta.com"
+    odoo.release.version_info = (20, 0, 0, "final", 0, 'e')
+    odoo.release.version = odoo.release.version + "+e"
     # odoo.release.author_email = 'info@iantirta.com'
     convert.xml_import.DATA_ROOTS.append("sigil")
 

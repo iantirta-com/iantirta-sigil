@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+
+    <t t-name="saas_trial.HomeMenuWithMailPanel" t-inherit="web_enterprise.HomeMenu" t-inherit-mode="extension" owl="1">
+        <xpath expr="//ExpirationPanel" position="after">
+            <MailLimitPanel/>
+        </xpath>
+    </t>
+
+    <t t-name="saas_trial.MailLimitPanel" owl="1">
+        <div t-if="this.state.display" class="mail_warning_container">
+            <div class="alert alert-warning" role="alert">
+                <span>
+                    The daily email limit has been reached.<br/>
+                    Contact <a href="https://odoo.com/help">Odoo Help</a> to raise this limit.
+                    <i class="fa fa-info-circle text-primary" title="To protect the reputation of email servers, an anti-spam best practice is to verify the legitimacy of emails before increasing the limit"/><br/>
+                </span>
+            </div>
+        </div>
+        <span t-else=""/>
+    </t>
+</templates>

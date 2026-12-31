@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+
+    <t t-name="saas_trial.RollingReleaseSystray" owl="1">
+        <div t-if="this.state.upgradeAvailable" class="o_rr_widget dropdown" t-custom-ref="root">
+            <a class="dropdown-toggle o-no-caret o-dropdown--narrow" t-att-aria-expanded="this.state.open ? 'true' : 'false'"
+                title="Upgrade available" href="#" role="button" t-on-click.stop.prevent="this.onToggleDropdown">
+
+                <i class="fa fa-arrow-circle-o-up fa-fw" role="img" aria-label="Upgrade available"/>
+                <span t-attf-class="badge #{!!this.rr.rr_forced_date ? 'border-danger bg-danger': '' }">1</span>
+
+            </a>
+            <div t-if="this.state.open" class="o_popover popover bs-popover-auto o-dropdown--menu dropdown-menu dropdown-menu-end d-block p-0 show rr-widget-dropdown" role="menu">
+                <div class="rr-widget-div p-3">
+                    <t t-set="is_admin" t-value="this.rr.is_admin"/>
+                    <t t-set="is_failed" t-value="this.rr.state === 'failed'"/>
+                    <t t-set="rr_leave_lts" t-value="this.rr.leave_lts"/>
+                    <t t-set="is_rr_forced" t-value="!!this.rr.rr_forced_date"/>
+                    <t t-set="rr_note_link" t-value="'https://www.odoo.com/r/rr-release-notes-' + this.rr.target_version"/>
+                    <h2>Ready to upgrade?</h2>
+                    <div t-if="!is_rr_forced">
+                        Your database can be upgraded to a newer version, to enjoy <a t-att-href="rr_note_link" target="_new">plenty of new features</a>.
+                    </div>
+                    <div t-else="">
+                        The upgrade of your database <t t-if="this.rr.rr_upgrade_lock">was scheduled</t><t t-else="">is scheduled</t> from <span t-out="this.rr.rr_forced_date"/>
+                    </div>
+                    <br/>
+                        <p t-if="this.rr.rr_upgrade_lock">
+                            However, <a href="https://www.odoo.com/my/tasks">some tasks</a> are currently blocking the upgrade. Please follow up on these tasks and test your upgraded database now to prevent any unexpected issues.
+                        </p>
+                        <p t-else="">Test your upgraded database now to prevent any unexpected issues.</p>
+                        <p>We recommend upgrading as soon as you are ready to avoid a 20-minute downtime during your business peak hours.</p>
+
+                    <hr/>
+                    <div t-if="!is_admin" class="rr_users_only">
+                        Contact the administrator of this database to perform the upgrade.<br/>
+                    </div>
+                    <div t-if="is_admin" class="d-flex align-items-center justify-content-between mt-3">
+                        <div class="d-flex gap-2">
+                            <button t-if="!is_failed" t-on-click.stop="this.onUpgradeNow" type="button" class="btn btn-primary o_prod_upgrade px-2 px-md-3">Upgrade now</button>
+                            <button t-if="!is_failed &amp;&amp; rr_leave_lts" t-on-click.stop="this.onUpgradeDismiss" type="button" class="btn btn-secondary o_prod_dismiss px-2 px-md-3">Upgrade later</button>
+                        </div>
+                        <div class="d-flex align-items-center justify-content-end gap-2">
+                            <a t-if="!is_failed" href="https://www.odoo.com/my/databases" class="btn btn-secondary px-2 px-md-3">Test first</a>
+                            <a t-if="is_failed" href="https://www.odoo.com/my/databases" class="btn btn-primary px-2 px-md-3">Upgrade from your database manager</a>
+                            <a t-att-href="rr_note_link" target="_new" class="o_release_notes_link btn btn-secondary px-2 px-md-3">view release notes</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="saas_trial.RollingReleaseSystrayOwl3" t-inherit="saas_trial.RollingReleaseSystray" t-inherit-mode="primary">
+        <div t-custom-ref="root" position="attributes">
+            <attribute name="t-custom-ref"></attribute>
+            <attribute name="t-ref">this.rootRef</attribute>
+        </div>
+    </t>
+
+</templates>

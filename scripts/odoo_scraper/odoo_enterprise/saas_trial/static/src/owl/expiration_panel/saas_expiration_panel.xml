@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+
+    <!-- The HomeMenu adds conditions that we have no use for rendering the ExpirationPanel -->
+    <t t-name="saas_trial.SaasHomeMenu" t-inherit="web_enterprise.HomeMenu" t-inherit-mode="extension" owl="1">
+        <xpath expr="//ExpirationPanel" position="replace">
+            <ExpirationPanel/>
+        </xpath>
+    </t>
+
+    <div t-name="saas_trial.SaasExpirationPanel" owl="1">
+        <div t-if="this.state.eduEndOfLifeDate" role="alert"
+            class="database_expiration_panel alert alert-danger o_edu_eol_warning">
+            <span>
+                Your education database is on an unsupported version of Odoo.
+                The database will be blocked on <b><u class="eol-date" t-out="this.formatDate(this.state.eduEndOfLifeDate)"></u></b>.
+                From this date you will not have access to your database anymore.
+                You can create a <a t-att-href="this._getEducationLink()" target="_blank" class="edu-link">new education database</a> on the latest version of Odoo
+            </span>
+        </div>
+        <div t-if="this.state.display" role="alert"
+            class="database_expiration_panel alert o-hidden-ios"
+            t-attf-class="alert-{{this.state.alertType}}"
+            >
+
+            <span class="oe_instance_register_main_span">
+
+                <t t-if="this.saas_meta.status === 'to_activate'">
+                    <t t-if="this.state.timeLeft">
+                        <span  class="oe_instance_expires">
+                            <i class="fa fa-fw fa-bell text-danger"/> Activation email sent! Your database will expire in <b><t t-out="this.state.timeLeft"/></b>.
+                            <a href="#" t-on-click.prevent="this._onResendActivationLink"><span class="oe_instance_register">Didn't get the email ?</span></a>
+                        </span>
+                    </t>
+                    <t t-else="">
+                        <span class="oe_instance_expires">Your database has expired. It will be deactivated soon unless you take action. </span>
+                        <a href="#" t-on-click.prevent="this._onResendActivationLink"><span class="oe_instance_register">Activate by email, it's free.</span></a>
+                    </t>
+                </t>
+                <t t-elif="this.saas_meta.mode === 'trial' &amp;&amp; this.saas_meta.extra_apps &amp;&amp; this.state.message !== 'success'">
+                    <span t-if="this.state.timeLeft" class="oe_instance_expires">Your free trial will expire in <b><t t-out="this.state.timeLeft"/></b>. </span>
+                    <span t-else="" class="oe_instance_expires">Your free trial has expired. This database will be deactivated soon unless you take action. </span>
+                    <a href="#" t-on-click.prevent="this.showRegistrationForm" class="oe_instance_register_show">Register your subscription</a> or <a href="#"  t-on-click.prevent="this._onBuy"><span class="oe_instance_register">buy a subscription.</span></a>
+                </t>
+                <t t-elif="this.state.mode === 'drop' &amp;&amp; this.saas_meta.status === 'close'">
+                    <span t-if="this.state.timeLeft" class="oe_instance_expires">This database will be deleted in <t t-out="this.state.timeLeft"/>. </span>
+                    <span t-else="" class="oe_instance_expires">This database will soon be deleted. </span>
+                    <a href="#" t-on-click.prevent="this._onRenew"><span class="oe_instance_register">Renew your contract to keep it running</span></a>
+                </t>
+                <t t-elif="this.saas_meta.mode === 'drop'">
+                    <span t-if="this.state.timeLeft" class="oe_instance_expires">This database will be deleted in <b><t t-out="this.state.timeLeft"/></b>. </span>
+                    <span t-else="" class="oe_instance_expires">This database will soon be deleted. </span>
+                    <a href="#"  t-on-click.prevent="this._onRenew"><span class="oe_instance_register">Subscribe again to keep it running</span></a>
+                </t>
+                <t t-elif="this.saas_meta.mode === 'paid' &amp;&amp; this.saas_meta.status === 'pending'">
+                    <span t-if="this.state.timeLeft" class="oe_instance_expires">Your subscription is pending. This database will be deactivated in <b><t t-out="this.state.timeLeft"/></b> unless you take action.</span>
+                    <span t-else="" class="oe_instance_expires">Your subscription has expired. This database will be deactivated soon unless you take action. </span>
+                    <a href="#"  t-on-click.prevent="this._onRenew"><span class="oe_instance_register">Go to our Customer Portal</span></a>
+                </t>
+                <t t-elif="this.saas_meta.is_edu &amp;&amp; this.saas_meta.mode === 'trial' &amp;&amp; this.saas_meta.status === 'activated'">
+                    <span t-if="this.state.timeLeft" class="oe_instance_expires">
+                        Your education database is reaching its expiration date. <b>In <t t-out="this.state.timeLeft"/>, on <t t-out="this.formatDate(this.state.expirationDate)"/> the database will be blocked.</b>
+                        From this date you will not have access to your database anymore.
+                        Here, you can create a <a t-att-href="this._getEducationLink()" target="_blank" class="edu-link">new education database</a> on the latest version of Odoo
+                    </span>
+                </t>
+
+                <Transition visible="this.state.displayRegisterForm" t-slot-scope="transition" leaveDuration="400" name="'o-vertical-slide'">
+                    <form style="display: flex" class="oe_instance_register oe_instance_register_form form-inline justify-content-center mt-4" t-att-class="transition.className">
+                        <div class="form-group">
+                            <div class="input-group">
+                                <label style="align-self: center;" for="enterprise_code">Subscription Code: </label>
+                                <input style="background-color: rgba(255,255,255,0.5)" type="text" class="form-control mx-2" t-custom-ref="input"
+                                    placeholder="Paste code here"
+                                    title="Your subscription code"
+                                />
+                                <button class="btn btn-primary" t-on-click.prevent="this._onCodeSubmit" >
+                                    <t t-if="this.state.isSendFail">Retry</t>
+                                    <t t-else="">Send</t>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </Transition>
+
+                <br t-if="this.state.message  &amp;&amp; this.state.message !== 'success'"/>
+                <t t-if="this.state.message === 'success'">
+                    <span  style="display: block" class="oe_instance_register oe_instance_success">Thank you, your registration was successful!</span>
+                </t>
+                <t t-elif="this.state.message">
+                    <span style="display: block" class="oe_instance_error">
+                        <span t-if="this.state.message === 'db_not_found'" style="display: block" class="oe_instance_register oe_instance_error_msg">Your database has not been found in our records.</span>
+                        <span t-elif="this.state.message === 'invalid_code'" style="display: block" class="oe_instance_register oe_instance_error_msg">Your subscription code is invalid.</span>
+                        <span t-elif="this.state.message === 'code_already_used'" style="display: block" class="oe_instance_register oe_instance_error_msg">
+                            Your subscription is already linked to a database.<br/>
+                            <span t-if="this.state.alreadyLinkedSendMailUrl" class="oe_contract_email_block">
+                                <a href="#" class="oe_contract_send_mail" t-on-click.prevent="this.sendUnlinkEmail">Send an email</a> to the subscription owner to confirm the change, enter a new code or <a class="oe_instance_buy" href="#" t-on-click.prevent="this._onBuy">buy a subscription</a>.
+                                <br/><br/>
+                                <p t-if="this.state.mailDeliveryStatus === 'ongoing'">Sending the instructions by email ...</p>
+                                <p t-elif="this.state.mailDeliveryStatus === 'success'">The instructions to unlink your subscription from the previous database(s) have been sent</p>
+                                <p t-elif="this.state.mailDeliveryStatus === 'fail'">Unable to send the instructions by email, please contact the <a href="https://www.odoo.com/help" target="_blank">Odoo Support</a><br/>
+                                    Error reason: <t t-out="this.state.mailDeliveryStatusError"/>
+                                </p>
+                            </span>
+                            <span t-else="">- Contact your sales representative to help you to unlink your previous database</span>
+                        </span>
+                        <span t-elif="this.state.message === 'already_linked'" style="display: block" class="oe_instance_register oe_instance_error_msg">This database is already linked to a contract.</span>
+                        <span t-else="" style="display: block" class="oe_instance_register oe_instance_error_msg">An unknown server error occured, please retry later.</span>
+                    </span>
+                </t>
+            </span>
+            <small t-if="this.saas_meta.isOffline" class="d-block mt-1">
+                You are currently offline: this information dates from your last connection.
+            </small>
+        </div>
+        <span t-else=""/>
+    </div>
+
+    <div t-name="saas_trial.SaasExpirationPanelOwl3" t-inherit="saas_trial.SaasExpirationPanel" t-inherit-mode="primary">
+        <input t-custom-ref="input" position="attributes">
+            <attribute name="t-custom-ref"></attribute>
+            <attribute name="t-ref">this.inputRef</attribute>
+        </input>
+    </div>
+
+</templates>
