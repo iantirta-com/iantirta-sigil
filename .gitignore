@@ -230,3 +230,5 @@ package-lock.json
 package.json
 .husky
 scripts/odoo_scraper/odoo_enterprise
+scripts/odoo_scraper/*.json
+scripts/odoo_scraper/*.lock
