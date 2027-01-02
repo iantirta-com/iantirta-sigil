@@ -1,0 +1,75 @@
+.o_md_colour_cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+    gap: 12px;
+}
+
+.o_md_colour_card {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding: 8px;
+    border: 2px solid var(--md-sys-color-outline-variant);
+    border-radius: var(--md-sys-shape-corner-large, 16px);
+    background: var(--md-sys-color-surface-container-low);
+    color: var(--md-sys-color-on-surface);
+    font: inherit;
+    cursor: pointer;
+    transition: border-color var(--md-sys-motion-spring-fast-effects), background-color var(--md-sys-motion-spring-fast-effects);
+    &:hover {
+        background: var(--md-sys-color-surface-container);
+    }
+    &:focus-visible {
+        outline: 2px solid var(--md-sys-color-primary);
+        outline-offset: 2px;
+    }
+    &[aria-pressed="true"] {
+        border-color: var(--md-sys-color-primary);
+        background: var(--md-sys-color-secondary-container);
+        color: var(--md-sys-color-on-secondary-container);
+    }
+}
+
+.o_md_colour_swatch {
+    display: flex;
+    height: 36px;
+    overflow: hidden;
+    border-radius: var(--md-sys-shape-corner-medium, 12px);
+    > span {
+        flex: 1;
+    }
+}
+
+.o_md_colour_name {
+    font-size: var(--md-sys-typescale-label-medium-size, 12px);
+    text-align: center;
+}
+
+.o_md_colour_custom {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.o_md_colour_input {
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--md-sys-shape-corner-full, 999px);
+    background: none;
+    cursor: pointer;
+}
+
+.o_md_colour_group_title {
+    margin: 16px 0 8px;
+    font-size: var(--md-sys-typescale-title-small-size, 14px);
+    color: var(--md-sys-color-on-surface-variant);
+}
+
+.o_md_colour_surprise {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}

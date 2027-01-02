@@ -1,0 +1,439 @@
+// = Home design mode (home_designer.js): body.o_md_home_design drives every transition.
+// The rail and top bar leave, the real home shrinks into a card (--md-design-* are set in JS
+// so the card fits beside the sheet), and the side sheet slides in.
+// ============================================================================
+
+$-md-design-panel: 400px;
+
+// Edit button: tonal, top-right of the home (CE launcher / EE home menu).
+.o_md_home_design_btn {
+    position: absolute;
+    top: 16px;
+    inset-inline-end: 16px;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--md-sys-shape-corner-full, 999px);
+    background: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+    font-size: 24px;
+    transition: opacity var(--md-sys-motion-spring-fast-effects), border-radius var(--md-sys-motion-spring-fast-spatial);
+
+    &:hover, &:focus-visible {
+        border-radius: var(--md-sys-shape-corner-large, 16px);
+    }
+}
+
+:is(.o_md_launcher, .o_home_menu) {
+    // The slow spring: this is the screen's big moment, the home becoming a card.
+    transition: translate var(--md-sys-motion-spring-slow-spatial), scale var(--md-sys-motion-spring-slow-spatial),
+        border-radius var(--md-sys-motion-spring-slow-spatial), box-shadow var(--md-sys-motion-spring-slow-effects, .3s);
+    transform-origin: 0 0;
+}
+
+.o_md_expressive .o_md_rail, .o_md_expressive .o_navbar {
+    transition: translate var(--md-sys-motion-spring-slow-spatial);
+}
+
+body.o_md_home_design {
+    // The card is translated over the rail's space: never a page scrollbar while designing.
+    &, .o_web_client {
+        overflow: hidden;
+    }
+    // The body keeps its rail padding: the card moves over it, so the layout never reflows mid-animation.
+    .o_md_rail {
+        translate: -100% 0;
+    }
+    // The header, not just .o_main_navbar inside it: on phones the header has its own background.
+    .o_navbar {
+        translate: 0 -100%;
+    }
+    // The card lives over the rail's space and the top bar's: the action area must not clip it.
+    .o_action_manager {
+        overflow: visible;
+    }
+    .o_md_home_design_btn {
+        opacity: 0;
+        pointer-events: none;
+    }
+    :is(.o_md_launcher, .o_home_menu) {
+        translate: var(--md-design-x, 0) var(--md-design-y, 0);
+        scale: var(--md-design-scale, 1);
+        border-radius: calc(var(--md-sys-shape-corner-extra-large, 28px) / var(--md-design-scale, 1));
+        // The outline keeps the card's edge visible on dark surfaces (divided: it is scaled with the card).
+        box-shadow: 0 0 0 calc(1px / var(--md-design-scale, 1)) var(--md-sys-color-outline-variant),
+            0 4px 12px 2px rgba(0, 0, 0, .18), 0 1px 3px rgba(0, 0, 0, .3);
+        // !important: EE's home menu is .overflow-auto, and a scaled card must not scroll.
+        overflow: hidden !important;
+        scrollbar-width: none;
+        // A picture of the home: no app opens, no search.
+        pointer-events: none;
+        user-select: none;
+    }
+}
+
+// The Icons and Sign-in tabs: the card gives way (shrinks and fades about its centre) to the App Icons grid in its box.
+body.o_md_home_design.o_md_design_stage :is(.o_md_launcher, .o_home_menu) {
+    --md-design-shrink: .94;
+    translate: calc(var(--md-design-x, 0px) + var(--md-design-w, 0px) * (1 - var(--md-design-shrink)) / 2)
+        calc(var(--md-design-y, 0px) + var(--md-design-h, 0px) * (1 - var(--md-design-shrink)) / 2);
+    scale: calc(var(--md-design-scale, 1) * var(--md-design-shrink));
+    opacity: 0;
+    visibility: hidden;
+    transition: translate var(--md-sys-motion-spring-slow-spatial), scale var(--md-sys-motion-spring-slow-spatial),
+        opacity var(--md-sys-motion-spring-slow-effects, .3s), visibility 0s linear .4s;
+}
+
+.o_md_designer_stage {
+    position: fixed;
+    inset-block-start: var(--md-design-box-y, 24px);
+    inset-inline-start: var(--md-design-box-x, 24px);
+    width: var(--md-design-box-w, 0);
+    height: var(--md-design-box-h, 0);
+    overflow: auto;
+    border-radius: var(--md-sys-shape-corner-extra-large, 28px);
+    background: var(--md-sys-color-surface);
+    box-shadow: 0 0 0 1px var(--md-sys-color-outline-variant), 0 4px 12px 2px rgba(0, 0, 0, .18);
+    opacity: 0;
+    scale: .94;
+    visibility: hidden;
+    pointer-events: none;
+    transition: scale var(--md-sys-motion-spring-slow-spatial), opacity var(--md-sys-motion-spring-slow-effects, .3s),
+        visibility 0s linear .4s;
+
+    // In as the card is out; the grid must stay interactive (the card is not).
+    body.o_md_home_design.o_md_design_stage & {
+        opacity: 1;
+        scale: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transition-delay: 80ms, 80ms, 0s;
+    }
+
+    .o_md_app_icons_grid {
+        padding: 16px;
+    }
+    // The sign-in preview fills the stage (its frame is scaled to the box); a phone preview (sign-in or
+    // home) is a device frame centred in it.
+    .o_md_designer_login {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+    }
+    .o_md_designer_login .o_md_login_preview:not([data-device='phone']) {
+        height: 100%;
+        border-radius: inherit;
+        box-shadow: none;
+    }
+}
+
+// = The side sheet
+.o_md_designer {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-end: 0;
+    display: flex;
+    flex-direction: column;
+    width: #{$-md-design-panel};
+    max-width: 100vw;
+    background: var(--md-sys-color-surface-container-low);
+    color: var(--md-sys-color-on-surface);
+    border-start-start-radius: var(--md-sys-shape-corner-extra-large, 28px);
+    border-end-start-radius: var(--md-sys-shape-corner-extra-large, 28px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .2);
+    translate: 100% 0;
+    transition: translate var(--md-sys-motion-spring-slow-spatial);
+    outline: none;
+
+    // In just behind the card's first move.
+    &.o_open {
+        transition-delay: 60ms;
+    }
+
+    &.o_open {
+        body.o_md_home_design & {
+            translate: none; // not "0 0": that would still offset the fixed row being dragged (Home sections)
+        }
+    }
+}
+
+.o_md_designer_header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 4px 12px;
+    padding: 20px 24px 12px;
+    border-bottom: 1px solid var(--md-sys-color-outline-variant);
+
+    .o_md_designer_title {
+        margin: 0;
+        font-size: var(--md-sys-typescale-title-large-size, 22px);
+        font-weight: var(--md-sys-typescale-emphasized-title-large-weight, 500);
+    }
+    .o_md_designer_help {
+        grid-column: 1 / -1;
+        margin: 0;
+        font-size: var(--md-sys-typescale-body-medium-size, 14px);
+    }
+    // Administrators: Company | Personal.
+    .o_md_designer_scope {
+        grid-column: 1 / -1;
+        display: flex;
+        margin: 12px 0 4px;
+        .o_md_tile {
+            flex: 1;
+            justify-content: center;
+            gap: 8px;
+        }
+        .oi {
+            font-size: 20px;
+        }
+    }
+    .o_md_designer_actions {
+        grid-row: 1;
+        grid-column: 2;
+        display: flex;
+        gap: 8px;
+    }
+}
+
+// Primary tabs under the header.
+// M3 scrollable tabs: labels on one line; six tabs (administrators) scroll sideways if they do not fit.
+.o_md_designer_tabs {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+    border-bottom: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.o_md_designer_tab {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 10px 6px 8px;
+    white-space: nowrap;
+    font-size: var(--md-sys-typescale-label-medium-size, 12px);
+
+    .oi {
+        font-size: 22px;
+    }
+    border: 0;
+    border-bottom: 3px solid transparent;
+    background: none;
+    color: var(--md-sys-color-on-surface-variant);
+    font-weight: 500;
+    transition: color var(--md-sys-motion-spring-fast-effects), border-color var(--md-sys-motion-spring-fast-effects);
+
+    &:hover {
+        background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
+    }
+    &:focus-visible {
+        outline: 2px solid var(--md-sys-color-primary);
+        outline-offset: -2px;
+    }
+    &[aria-selected="true"] {
+        color: var(--md-sys-color-primary);
+        border-bottom-color: var(--md-sys-color-primary);
+    }
+}
+
+// Segmented Material / Odoo (the App Icons switches, compact form).
+.o_md_icon_style {
+    display: flex;
+    margin: 8px 0 12px;
+    border: 1px solid var(--md-sys-color-outline);
+    border-radius: var(--md-sys-shape-corner-full, 999px);
+    overflow: hidden;
+}
+
+.o_md_icon_style_btn {
+    flex: 1;
+    padding: 8px 16px;
+    border: 0;
+    background: none;
+    color: var(--md-sys-color-on-surface);
+    & + & {
+        border-inline-start: 1px solid var(--md-sys-color-outline);
+    }
+    &[aria-checked="true"] {
+        background: var(--md-sys-color-secondary-container);
+        color: var(--md-sys-color-on-secondary-container);
+    }
+    &:focus-visible {
+        outline: 2px solid var(--md-sys-color-primary);
+        outline-offset: -2px;
+    }
+}
+
+// Desktop / Phone: a pill centred under the preview (fades in with the panel).
+.o_md_tiles.o_md_designer_devices {
+    position: fixed;
+    z-index: 1; // over the stage (rendered after the panel)
+    inset-block-end: 24px; // in the strip fitHome keeps free under the preview
+    inset-inline-start: calc(var(--md-design-box-x, 24px) + var(--md-design-box-w, 0px) / 2);
+    translate: -50% 0;
+    display: flex;
+    flex-wrap: nowrap;
+    border-radius: var(--md-sys-shape-corner-full, 999px);
+    background: var(--md-sys-color-surface-container-high);
+    box-shadow: 0 2px 6px 2px rgba(0, 0, 0, .15), 0 1px 2px rgba(0, 0, 0, .3);
+    opacity: 0;
+    transition: opacity var(--md-sys-motion-spring-slow-effects, .3s);
+    &.o_open {
+        opacity: 1;
+    }
+    .o_md_tile {
+        gap: 8px;
+    }
+    .oi {
+        font-size: 20px;
+    }
+}
+
+[dir='rtl'] .o_md_tiles.o_md_designer_devices {
+    translate: 50% 0;
+}
+
+.o_md_designer_body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 24px 32px;
+}
+
+.o_md_designer_section {
+    padding-top: 16px;
+
+    & + & {
+        margin-top: 16px;
+        border-top: 1px solid var(--md-sys-color-outline-variant);
+    }
+}
+
+// App icons title with the preview/replace eye at its end: a standard M3 icon button.
+.o_md_designer_section_head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    .o_md_designer_section_title {
+        margin: 0;
+    }
+}
+.o_md_designer_eye {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--md-sys-shape-corner-full, 999px);
+    background: none;
+    color: var(--md-sys-color-on-surface-variant);
+    font-size: 24px;
+    transition: background-color var(--md-sys-motion-spring-fast-effects);
+    &:hover {
+        background: color-mix(in srgb, var(--md-sys-color-on-surface-variant) 8%, transparent);
+    }
+    &:focus-visible {
+        outline: 2px solid var(--md-sys-color-primary);
+    }
+    &[aria-pressed="true"] {
+        background: var(--md-sys-color-secondary-container);
+        color: var(--md-sys-color-on-secondary-container);
+    }
+}
+
+.o_md_designer_section_title {
+    margin: 0 0 8px;
+    font-size: var(--md-sys-typescale-title-medium-size, 16px);
+    font-weight: var(--md-sys-typescale-emphasized-title-medium-weight, 500);
+    color: var(--md-sys-color-primary);
+}
+
+// Below md: a bottom sheet, the home card sits above it.
+@include media-breakpoint-down(md) {
+    .o_md_designer_stage {
+        scrollbar-width: thin;
+    }
+    .o_md_designer {
+        inset-inline: 0;
+        inset-block: auto 0;
+        width: auto;
+        height: 60vh;
+        border-radius: var(--md-sys-shape-corner-extra-large, 28px) var(--md-sys-shape-corner-extra-large, 28px) 0 0;
+        translate: 0 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :is(.o_md_launcher, .o_home_menu), .o_md_expressive .o_md_rail, .o_md_expressive .o_navbar, .o_md_designer, .o_md_designer_stage {
+        transition: none;
+    }
+}
+
+.o_home_menu:has(> .o_md_home_design_btn) {
+    position: relative;
+}
+
+// Home sections: each picker under its name, dragged by the handle before it.
+.o_md_section_order {
+    margin-block: 8px -8px;
+}
+
+// Its spacing is padding, so the lifted row is as tall as what it shows and has room around it.
+.o_md_section_pick {
+    margin-inline: -12px;
+    padding: 8px 12px;
+}
+
+.o_md_section_pick_head {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-inline-start: -8px; // the handle sits in the gutter: names stay aligned with the other labels
+
+    .o_form_label {
+        margin: 0;
+    }
+}
+
+.o_md_section_handle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--md-sys-color-on-surface-variant);
+    cursor: grab;
+    touch-action: none;
+
+    &:hover {
+        background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--md-sys-color-secondary);
+    }
+
+    .oi {
+        font-size: 20px;
+    }
+}
+
+// The picker being dragged: lifted.
+.o_md_section_pick.o_dragged {
+    border-radius: var(--md-sys-shape-corner-medium);
+    background: var(--md-sys-color-surface-container-high);
+    box-shadow: var(--md-sys-elevation-2, 0 2px 6px rgba(0, 0, 0, 0.2));
+}

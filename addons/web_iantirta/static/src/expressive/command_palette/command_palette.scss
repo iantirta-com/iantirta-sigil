@@ -1,0 +1,238 @@
+// Command palette (Ctrl+K) as an M3 search view. Styled in both layout modes:
+// the extra DOM (chips, two-line items) is added regardless of the toggle.
+@mixin md-cmdk-type($role) {
+    font-size: var(--md-sys-typescale-#{$role}-size);
+    line-height: var(--md-sys-typescale-#{$role}-line-height);
+    font-weight: var(--md-sys-typescale-#{$role}-weight);
+    letter-spacing: var(--md-sys-typescale-#{$role}-tracking);
+}
+
+.modal-content.o_command_palette {
+    --md-cmdk-gap: 12px;
+    background-color: var(--md-sys-color-surface-container-high);
+    color: var(--md-sys-color-on-surface);
+    border: 0;
+    border-radius: 28px;
+    overflow: hidden;
+    box-shadow: 0 8px 12px 6px rgba(0, 0, 0, .15), 0 4px 4px rgba(0, 0, 0, .3);
+
+    // Docked search bar: 56px full pill, leading search icon, trailing namespace.
+    .o_command_palette_search {
+        flex-wrap: nowrap;
+        align-items: center;
+        width: auto;
+        gap: 4px;
+        height: 56px;
+        margin: var(--md-cmdk-gap) var(--md-cmdk-gap) 8px !important;
+        padding: 0 16px 0 4px !important;
+        border: 0 !important;
+        border-radius: 28px;
+        background-color: var(--md-sys-color-surface-container-highest);
+
+        > .input-group-text {
+            order: -1;
+            width: 48px;
+            justify-content: center;
+            padding: 0;
+            color: var(--md-sys-color-on-surface-variant);
+            font-size: 24px;
+        }
+        > .form-control {
+            background: transparent;
+            box-shadow: none;
+            color: var(--md-sys-color-on-surface);
+            @include md-cmdk-type(body-large);
+            &::placeholder {
+                color: var(--md-sys-color-on-surface-variant);
+            }
+        }
+        > .o_namespace {
+            min-width: 28px;
+            height: 28px;
+            justify-content: center;
+            margin: 0 !important;
+            border-radius: 8px;
+            background-color: var(--md-sys-color-secondary-container);
+            color: var(--md-sys-color-on-secondary-container) !important;
+            opacity: 1 !important;
+            font-size: 16px !important;
+            font-weight: 500;
+        }
+    }
+
+    // Namespace filter chips.
+    .o_md_cmdk_chips {
+        scrollbar-width: none;
+        padding-left: calc(var(--md-cmdk-gap) + 4px) !important;
+    }
+    .o_md_cmdk_chip {
+        display: inline-flex;
+        align-items: center;
+        flex-shrink: 0;
+        gap: 6px;
+        height: 32px;
+        padding: 0 16px;
+        border: 1px solid var(--md-sys-color-outline-variant);
+        border-radius: 8px;
+        background: transparent;
+        color: var(--md-sys-color-on-surface-variant);
+        @include md-cmdk-type(label-large);
+        transition: background-color var(--md-sys-motion-spring-fast-effects),
+            color var(--md-sys-motion-spring-fast-effects);
+
+        kbd {
+            padding: 0;
+            background: none;
+            box-shadow: none;
+            color: inherit;
+            font: inherit;
+            opacity: .7;
+        }
+        &:hover {
+            background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
+        }
+        &:focus-visible {
+            outline: 3px solid var(--md-sys-color-secondary);
+            outline-offset: 2px;
+        }
+        &.active {
+            padding-left: 8px;
+            border-color: transparent;
+            background-color: var(--md-sys-color-secondary-container);
+            color: var(--md-sys-color-on-secondary-container);
+        }
+        .oi {
+            font-size: 18px;
+        }
+    }
+
+    // Results as an M3 list.
+    .o_command_palette_listbox {
+        padding: 0 8px 8px;
+        scroll-padding: 8px;
+
+        > hr {
+            margin: 8px 16px !important;
+            border-color: var(--md-sys-color-outline-variant);
+            opacity: 1;
+        }
+    }
+    .o_command_category > span:first-child {
+        display: block;
+        padding: 12px 16px 4px !important;
+        text-transform: none !important;
+        color: var(--md-sys-color-primary) !important;
+        opacity: 1 !important;
+        @include md-cmdk-type(label-large);
+    }
+    .o_command_palette_listbox_empty {
+        padding: 24px 16px !important;
+        font-style: normal !important;
+        color: var(--md-sys-color-on-surface-variant);
+        @include md-cmdk-type(body-large);
+    }
+
+    .o_command {
+        border-radius: 28px;
+        color: var(--md-sys-color-on-surface);
+
+        > a > div {
+            min-height: 48px;
+            gap: 12px;
+            padding: 8px 16px !important;
+            @include md-cmdk-type(body-large);
+        }
+        // Selection, not hover, carries the state color (hover moves row to row while scrolling).
+        &.focused {
+            background-color: var(--md-sys-color-secondary-container);
+            color: var(--md-sys-color-on-secondary-container);
+
+            .o_md_cmdk_support,
+            .o_md_cmdk_lead {
+                color: var(--md-sys-color-on-secondary-container);
+            }
+        }
+        .text-primary {
+            color: var(--md-sys-color-primary) !important;
+        }
+        .o_app_icon {
+            width: 32px;
+            height: 32px;
+            margin-right: 4px !important;
+            border-radius: 8px !important;
+        }
+    }
+    .o-mail-DiscussCommand-nameContainer {
+        @include md-cmdk-type(body-large);
+        font-weight: 500 !important;
+    }
+    .o_md_cmdk_label {
+        gap: 16px;
+        flex: 1 1 auto;
+    }
+    .o_md_cmdk_lead {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 32px;
+        height: 32px;
+        color: var(--md-sys-color-on-surface-variant);
+        font-size: 24px;
+    }
+    .o_md_cmdk_lead_img {
+        border-radius: 8px;
+        object-fit: contain;
+    }
+    .o_md_cmdk_headline {
+        @include md-cmdk-type(body-large);
+    }
+    .o_md_cmdk_support {
+        color: var(--md-sys-color-on-surface-variant);
+        @include md-cmdk-type(body-medium);
+    }
+
+    // Trailing keyboard hints as small outlined chips.
+    .o_command kbd {
+        display: inline-block;
+        min-width: 24px;
+        padding: 2px 6px !important;
+        border: 1px solid var(--md-sys-color-outline-variant);
+        border-radius: 6px;
+        background: var(--md-sys-color-surface-container-lowest);
+        box-shadow: none;
+        color: var(--md-sys-color-on-surface-variant);
+        text-align: center;
+        @include md-cmdk-type(label-medium);
+        font-family: inherit;
+    }
+    .o_command_focus {
+        color: var(--md-sys-color-on-secondary-container) !important;
+        @include md-cmdk-type(label-medium);
+    }
+
+    .o_command_palette_footer {
+        margin: 0 !important;
+        padding: 12px 24px !important;
+        border-top: 1px solid var(--md-sys-color-outline-variant) !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        color: var(--md-sys-color-on-surface-variant) !important;
+        @include md-cmdk-type(body-medium);
+    }
+
+    // Phones: full-screen search view.
+    @include media-breakpoint-down(md) {
+        border-radius: 0;
+        box-shadow: none;
+        height: 100%;
+        background-color: var(--md-sys-color-surface-container-high);
+
+        .o_command_palette_search {
+            margin: 8px 8px 4px !important;
+        }
+        .o_md_cmdk_chips {
+            padding-left: 12px !important;
+        }
+    }
+}

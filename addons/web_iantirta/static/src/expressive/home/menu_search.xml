@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="web_iantirta.MenuSearch">
+        <div t-if="this.search.open or this.state.closing" class="o_md_menu_search" t-ref="this.rootRef"
+            t-att-class="{ o_md_ms_closing: !this.search.open, o_md_ms_entering: this.state.entering }" role="dialog" aria-modal="true" t-att-aria-label="this.title"
+            t-on-keydown="this.onKeydown" t-on-animationend="this.onAnimationend">
+            <t t-set="view" t-value="this.view"/>
+            <div class="o_md_ms_top">
+                <div class="o_md_ms_bar">
+                    <button type="button" class="o_md_ms_icon_btn" aria-label="Back" title="Back" t-on-click="this.close">
+                        <i class="oi" data-icon="arrow_back" aria-hidden="true"/>
+                    </button>
+                    <input type="text" t-ref="this.inputRef" class="o_md_ms_input" role="combobox" aria-autocomplete="list"
+                        aria-expanded="true" aria-controls="o_md_ms_board" t-att-aria-activedescendant="view.active ? 'o_md_ms_' + view.active : null"
+                        placeholder="Search apps and menus" aria-label="Search apps and menus" autocomplete="off" spellcheck="false"
+                        t-att-value="this.search.query" t-on-input="this.onInput"/>
+                    <button t-if="this.search.query" type="button" class="o_md_ms_icon_btn" aria-label="Clear" title="Clear" t-on-click="this.onClear">
+                        <i class="oi" data-icon="close" aria-hidden="true"/>
+                    </button>
+                </div>
+                <button t-if="this.query" type="button" id="o_md_ms_r" role="option" class="o_md_ms_records" tabindex="-1"
+                    t-att-aria-selected="view.active === 'r' ? 'true' : 'false'" t-on-click="() => this.choose('r')"
+                    t-on-pointermove="() => this.state.active = 'r'">
+                    <i class="oi" data-icon="manage_search" aria-hidden="true"/>
+                    <span t-out="this.recordsLabel"/>
+                    <i class="oi o_md_ms_records_go" data-icon="arrow_forward" aria-hidden="true"/>
+                </button>
+            </div>
+            <div class="o_md_ms_body">
+                <p t-if="view.empty" class="o_md_ms_empty">No apps or menus match.</p>
+                <div id="o_md_ms_board" class="o_md_ms_board" role="listbox" t-att-aria-label="this.title">
+                    <t t-foreach="view.ordered" t-as="card" t-key="card.id">
+                        <t t-set="isOn" t-value="view.on.has(card.id)"/>
+                        <div class="o_md_ms_card" t-att-class="{ o_md_ms_off: !isOn }" t-att-inert="!isOn" t-att-aria-hidden="!isOn ? 'true' : null"
+                            t-att-data-tone="card.tone" t-att-data-shape="card.shape" t-att-style="'--md-ms-i:' + Math.min(card_index, 14)"
+                            role="group" t-att-aria-label="card.app.name">
+                            <div class="o_md_ms_card_in">
+                                <div t-att-id="'o_md_ms_' + card.header.id" role="option" class="o_md_ms_head"
+                                    t-att-aria-selected="view.active === card.header.id ? 'true' : 'false'"
+                                    t-on-click="() => this.choose(card.header.id)"
+                                    t-on-pointermove="() => this.state.active = card.header.id">
+                                    <img t-if="card.app.webIconData" class="o_md_ms_icon" t-att-src="card.app.webIconData" alt=""/>
+                                    <span t-else="" class="o_md_ms_icon" t-att-style="this.iconStyle(card.app)">
+                                        <i class="oi" t-att-data-icon="(card.app.webIcon || '').split(',')[0]" aria-hidden="true"/>
+                                    </span>
+                                    <span class="o_md_ms_head_name">
+                                        <t t-foreach="isOn ? this.pieces(card.app.name) : [[card.app.name, false]]" t-as="piece" t-key="piece_index">
+                                            <b t-if="piece[1]" t-out="piece[0]"/><t t-else="" t-out="piece[0]"/>
+                                        </t>
+                                    </span>
+                                </div>
+                                <t t-foreach="card.sections" t-as="section" t-key="section_index">
+                                    <div class="o_md_ms_section" t-att-hidden="section.items.every((item) => this.itemHidden(view, card, item))">
+                                        <div t-if="section.name" class="o_md_ms_section_name" aria-hidden="true">
+                                            <t t-foreach="this.query ? this.pieces(section.name) : [[section.name, false]]" t-as="piece" t-key="piece_index">
+                                                <b t-if="piece[1]" t-out="piece[0]"/><t t-else="" t-out="piece[0]"/>
+                                            </t>
+                                        </div>
+                                        <t t-foreach="section.items" t-as="item" t-key="item.id">
+                                            <div t-att-id="'o_md_ms_' + item.id" role="option" class="o_md_ms_item"
+                                                t-att-hidden="this.itemHidden(view, card, item)"
+                                                t-att-aria-selected="view.active === item.id ? 'true' : 'false'"
+                                                t-on-click="() => this.choose(item.id)"
+                                                t-on-pointermove="() => this.state.active = item.id">
+                                                <span class="o_md_ms_item_label">
+                                                    <t t-foreach="view.visible.has(item.id) and this.query ? this.pieces(item.label) : [[item.label, false]]" t-as="piece" t-key="piece_index">
+                                                        <b t-if="piece[1]" t-out="piece[0]"/><t t-else="" t-out="piece[0]"/>
+                                                    </t>
+                                                </span>
+                                                <span t-if="item.sub" class="o_md_ms_item_sub" t-out="item.sub"/>
+                                            </div>
+                                        </t>
+                                    </div>
+                                </t>
+                            </div>
+                        </div>
+                    </t>
+                </div>
+            </div>
+        </div>
+    </t>
+
+</templates>

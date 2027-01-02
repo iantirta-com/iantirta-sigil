@@ -1,0 +1,337 @@
+// ============================================================================
+// = Full-screen menu search (menu_search.js): a board of app cards over the home
+// ============================================================================
+// Card tones cycle primary / secondary / tertiary container; icons cycle the launcher's shapes.
+$-md-ms-shapes: ('cookie-9', 'clover-4', 'soft-burst', 'cookie-6', 'sunny', 'cookie-12', 'clover-8', 'pentagon', 'flower', 'cookie-4');
+$-md-ms-tones: ('primary', 'secondary', 'tertiary');
+
+@keyframes md-ms-in {
+    from {
+        opacity: 0;
+        translate: 0 24px;
+    }
+}
+
+@keyframes md-ms-out {
+    to {
+        opacity: 0;
+        translate: 0 16px;
+        scale: .98;
+    }
+}
+
+@keyframes md-ms-card-in {
+    from {
+        opacity: 0;
+        translate: 0 32px;
+        scale: .94;
+    }
+}
+
+.o_md_menu_search {
+    position: fixed;
+    inset: 0;
+    z-index: 1090;
+    display: flex;
+    flex-direction: column;
+    background: var(--md-sys-color-surface);
+    color: var(--md-sys-color-on-surface);
+    animation: md-ms-in var(--md-sys-motion-spring-default-spatial) backwards;
+
+    &.o_md_ms_closing {
+        pointer-events: none;
+        animation: md-ms-out var(--md-sys-motion-spring-fast-spatial) forwards;
+    }
+
+    [hidden] {
+        display: none !important;
+    }
+
+    b {
+        font-weight: var(--md-sys-typescale-emphasized-body-large-weight, 700);
+        color: var(--md-sys-color-primary);
+    }
+}
+
+// Sticky: the top never scrolls with the board.
+.o_md_ms_top {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 16px 8px;
+}
+
+.o_md_ms_bar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    width: 100%;
+    max-width: 720px;
+    height: 56px;
+    padding: 0 4px;
+    border-radius: 28px;
+    background: var(--md-sys-color-surface-container-high);
+    transition: background-color var(--md-sys-motion-spring-fast-effects);
+
+    &:focus-within {
+        background: var(--md-sys-color-surface-container-highest);
+    }
+}
+
+.o_md_ms_icon_btn {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 0;
+    border-radius: 24px;
+    background: transparent;
+    color: var(--md-sys-color-on-surface-variant);
+    font-size: 24px;
+    transition: background-color var(--md-sys-motion-spring-fast-effects), border-radius var(--md-sys-motion-spring-fast-spatial);
+
+    &:hover {
+        background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--md-sys-color-secondary);
+        border-radius: var(--md-sys-shape-corner-medium, 12px);
+    }
+}
+
+.o_md_ms_input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+    padding: 0 8px;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--md-sys-color-on-surface);
+    font-size: var(--md-sys-typescale-body-large-size);
+    line-height: var(--md-sys-typescale-body-large-line-height);
+
+    &::placeholder {
+        color: var(--md-sys-color-on-surface-variant);
+    }
+}
+
+// The hand-off to Odoo's palette: an extended-FAB-style pill under the field.
+.o_md_ms_records {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    max-width: 720px;
+    min-height: 56px;
+    padding: 0 20px 0 16px;
+    border: 0;
+    border-radius: var(--md-sys-shape-corner-large, 16px);
+    background: var(--md-sys-color-tertiary-container);
+    color: var(--md-sys-color-on-tertiary-container);
+    font-size: var(--md-sys-typescale-label-large-size);
+    font-weight: var(--md-sys-typescale-emphasized-label-large-weight, 600);
+    text-align: start;
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--md-sys-color-scrim) 22%, transparent);
+    animation: md-ms-card-in var(--md-sys-motion-spring-default-spatial) backwards;
+    transition: border-radius var(--md-sys-motion-spring-fast-spatial), box-shadow var(--md-sys-motion-spring-fast-effects);
+
+    > span {
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .oi {
+        font-size: 24px;
+    }
+
+    &[aria-selected='true'] {
+        border-radius: 28px;
+        box-shadow: 0 0 0 3px var(--md-sys-color-tertiary), 0 4px 12px color-mix(in srgb, var(--md-sys-color-scrim) 28%, transparent);
+    }
+}
+
+.o_md_ms_body {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-padding-block: 8px 16px;
+}
+
+.o_md_ms_empty {
+    margin: 24px 16px 0;
+    text-align: center;
+    color: var(--md-sys-color-on-surface-variant);
+}
+
+// Masonry: CSS columns fill the width, as many 300px+ columns as fit.
+.o_md_ms_board {
+    columns: 300px;
+    column-gap: 16px;
+    max-width: 1800px;
+    margin: 0 auto;
+    padding: 8px 16px 32px;
+}
+
+// The grid-rows trick: a card collapses to nothing with motion (margin included).
+.o_md_ms_card {
+    display: grid;
+    grid-template-rows: 1fr;
+    break-inside: avoid;
+    margin-bottom: 16px;
+    transition: grid-template-rows var(--md-sys-motion-spring-default-spatial), opacity var(--md-sys-motion-spring-default-effects),
+        margin-bottom var(--md-sys-motion-spring-default-spatial);
+
+    &.o_md_ms_off {
+        grid-template-rows: 0fr;
+        margin-bottom: 0;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .o_md_ms_entering & {
+        animation: md-ms-card-in var(--md-sys-motion-spring-slow-spatial) backwards;
+        animation-delay: calc(var(--md-ms-i, 0) * 40ms);
+    }
+}
+
+.o_md_ms_card_in {
+    min-height: 0;
+    overflow: hidden;
+    padding-bottom: 8px;
+    border-radius: var(--md-sys-shape-corner-extra-large, 28px);
+    background: var(--md-sys-color-surface-container-low);
+    box-shadow: inset 0 0 0 1px var(--md-sys-color-outline-variant);
+}
+
+.o_md_ms_head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 72px;
+    padding: 12px 20px;
+    margin-bottom: 4px;
+    cursor: pointer;
+    font-size: var(--md-sys-typescale-title-medium-size);
+    line-height: var(--md-sys-typescale-title-medium-line-height);
+    font-weight: var(--md-sys-typescale-emphasized-title-medium-weight, 700);
+    transition: box-shadow var(--md-sys-motion-spring-fast-effects);
+
+    b {
+        color: inherit;
+        text-decoration: underline;
+        text-decoration-thickness: 2px;
+        text-underline-offset: 4px;
+    }
+
+    &[aria-selected='true'] {
+        box-shadow: inset 0 0 0 3px var(--md-sys-color-primary);
+    }
+
+    .o_md_ms_icon {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 44px;
+        height: 44px;
+        object-fit: cover;
+        font-size: 26px;
+        transition: clip-path var(--md-sys-motion-spring-fast-spatial);
+    }
+
+    &[aria-selected='true'] .o_md_ms_icon {
+        clip-path: polygon(#{md-shape('circle')});
+    }
+}
+
+@each $-tone in $-md-ms-tones {
+    $-i: index($-md-ms-tones, $-tone) - 1;
+    .o_md_ms_card[data-tone='#{$-i}'] .o_md_ms_head {
+        background: var(--md-sys-color-#{$-tone}-container);
+        color: var(--md-sys-color-on-#{$-tone}-container);
+    }
+}
+
+@for $-i from 1 through length($-md-ms-shapes) {
+    .o_md_ms_card[data-shape='#{$-i - 1}'] .o_md_ms_icon {
+        clip-path: polygon(#{md-shape(nth($-md-ms-shapes, $-i))});
+    }
+}
+
+.o_md_ms_section {
+    padding: 4px 8px 0;
+}
+
+.o_md_ms_section_name {
+    padding: 10px 12px 4px;
+    color: var(--md-sys-color-primary);
+    font-size: var(--md-sys-typescale-label-medium-size);
+    line-height: var(--md-sys-typescale-label-medium-line-height);
+    font-weight: var(--md-sys-typescale-emphasized-label-medium-weight, 600);
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.o_md_ms_item {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0 8px;
+    padding: 8px 12px;
+    border-radius: var(--md-sys-shape-corner-medium, 12px);
+    cursor: pointer;
+    font-size: var(--md-sys-typescale-body-large-size);
+    line-height: var(--md-sys-typescale-body-large-line-height);
+    transition: background-color var(--md-sys-motion-spring-fast-effects), border-radius var(--md-sys-motion-spring-fast-spatial);
+
+    &:hover {
+        background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
+    }
+
+    &[aria-selected='true'] {
+        background: var(--md-sys-color-secondary-container);
+        color: var(--md-sys-color-on-secondary-container);
+        border-radius: 22px;
+
+        b {
+            color: inherit;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+    }
+}
+
+.o_md_ms_item_sub {
+    color: var(--md-sys-color-on-surface-variant);
+    font-size: var(--md-sys-typescale-body-small-size);
+
+    .o_md_ms_item[aria-selected='true'] & {
+        color: inherit;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .o_md_ms_top {
+        padding: 8px 8px 4px;
+    }
+
+    // One column, stacked.
+    .o_md_ms_board {
+        columns: 1;
+        padding: 8px 8px 24px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .o_md_ms_card {
+        animation: none !important;
+    }
+}

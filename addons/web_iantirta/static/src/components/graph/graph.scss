@@ -1,0 +1,35 @@
+// Graph and pivot toolbars: M3 segmented buttons (outlined, selected segment tonal).
+
+.o_graph_renderer .o_switcher, .o_pivot_buttons .btn-group + .btn-group {
+    --md-seg-border: var(--md-sys-color-outline);
+    border-radius: var(--md-sys-shape-corner-full);
+
+    > .btn {
+        min-height: 40px;
+        min-width: 48px;
+        background-color: transparent;
+        border: 1px solid var(--md-seg-border);
+        color: var(--md-sys-color-on-surface);
+        font: var(--md-sys-typescale-label-large-weight) var(--md-sys-typescale-label-large-size) / var(--md-sys-typescale-label-large-line-height) var(--md-sys-typescale-label-large-font);
+
+        &:not(:first-child) {
+            margin-left: -1px;
+        }
+        &:first-child {
+            border-start-start-radius: var(--md-sys-shape-corner-full);
+            border-end-start-radius: var(--md-sys-shape-corner-full);
+        }
+        &:last-child {
+            border-start-end-radius: var(--md-sys-shape-corner-full);
+            border-end-end-radius: var(--md-sys-shape-corner-full);
+        }
+        &:hover {
+            background-color: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-hover-state-layer-opacity) * 100%), transparent);
+        }
+        &.active {
+            background-color: var(--md-sys-color-secondary-container);
+            color: var(--md-sys-color-on-secondary-container);
+        }
+    }
+}
+// The measure dropdown toggle (filled brand) is left to the buttons component.

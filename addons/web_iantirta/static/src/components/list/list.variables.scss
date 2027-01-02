@@ -1,0 +1,17 @@
+// = List view: M3 data table (selectors in list.scss)
+// ============================================================================
+
+// Hover: an on-surface state layer (web_enterprise tints it with the action color).
+$table-hover-bg: rgba(md-color('on-surface'), map-get($md-state-opacities, 'hover')) !default;
+// web_enterprise's dark bootstrap uses gray-300.
+$table-border-color: md-color('outline-variant') !default;
+
+$o-list-footer-color: md-color('on-surface') !default;
+$o-list-footer-font-weight: nth(map-get($md-type-scale, 'label-large'), 3) !default;
+
+// Group rows: one step above the view surface (surface-container-low in dark).
+$md-list-group-bg: md-color(if($md-scheme == 'dark', 'surface-container', 'surface-container-low')) !default;
+
+// Selection chip ("3 selected", .list-group-item.active): M3 selected = secondary-container.
+$o-list-group-active-color: md-color('on-secondary-container') !default;
+$o-list-group-active-bg: md-color('secondary-container') !default;

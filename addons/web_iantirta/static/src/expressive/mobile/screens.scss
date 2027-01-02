@@ -1,0 +1,763 @@
+// = Phone whole-screen polish (Odoo isSmall): Discuss, Settings, Calendar, systray menus.
+// ============================================================================
+@mixin md-screens-type($style) {
+    font-size: var(--md-sys-typescale-#{$style}-size);
+    line-height: var(--md-sys-typescale-#{$style}-line-height);
+    font-weight: var(--md-sys-typescale-#{$style}-weight);
+    letter-spacing: var(--md-sys-typescale-#{$style}-tracking);
+}
+
+@include media-breakpoint-down(md) {
+    .o_md_expressive {
+        // = Discuss: Chats / Channels / Meetings as M3 primary tabs above the list
+        .o-mail-MessagingMenu-container {
+            flex-direction: column;
+            gap: 0 !important;
+        }
+
+        .o-mail-MessagingMenu-navbar {
+            flex-direction: row !important;
+            width: 100%;
+            height: auto !important;
+            padding: 0 !important;
+            gap: 0 !important;
+            overflow: visible !important;
+            border-bottom: 1px solid var(--md-sys-color-surface-container-highest);
+            background: transparent;
+        }
+
+        .o-mail-MessagingMenu-tab {
+            flex: 1 1 0;
+            min-height: 64px;
+            justify-content: center;
+            gap: 2px;
+            padding: 6px 0 !important;
+            border-radius: 0;
+            color: var(--md-sys-color-on-surface-variant) !important;
+
+            .o-mail-MessagingMenu-tabIcon {
+                width: auto;
+                padding: 0 !important;
+                outline: 0 !important;
+                background: none !important;
+                font-size: 24px !important;
+            }
+
+            > span:not(.badge) {
+                margin: 0 !important;
+                opacity: 1 !important;
+                @include md-screens-type('title-small');
+            }
+
+            &.active {
+                color: $o-action !important;
+
+                &::after {
+                    content: "";
+                    position: absolute;
+                    inset-inline: 25%;
+                    bottom: 0;
+                    height: 3px;
+                    border-radius: 3px 3px 0 0;
+                    background: $o-action;
+                }
+            }
+
+            .o-mail-MessagingMenu-tabCounter {
+                top: 4px;
+                inset-inline-start: calc(50% + 6px);
+            }
+        }
+
+        // The list is the screen: no card border.
+        .o-mail-MessagingMenu {
+            border: 0 !important;
+            border-radius: 0 !important;
+            background: var(--md-sys-color-surface);
+        }
+
+        .o-mail-MessagingMenu-searchContainer {
+            padding: 12px 16px 8px !important;
+        }
+
+        .o-mail-MessagingMenu-tabContent {
+            padding-inline: 0 !important;
+        }
+
+        // = Conversations as M3 list items (avatar, title, preview, time, badge)
+        .o-mail-NotificationItem {
+            min-height: 72px;
+            margin: 0 !important;
+            padding: 12px 16px 12px 16px !important;
+            border: 0 !important;
+            border-radius: 0 !important;
+            gap: 16px;
+
+            &:not(.bg-info):active {
+                background: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent) !important;
+            }
+
+            &.bg-info {
+                width: auto !important;
+                margin: 4px 12px 8px !important;
+                border-radius: var(--md-sys-shape-corner-large) !important;
+                background: var(--md-sys-color-secondary-container) !important;
+                color: var(--md-sys-color-on-secondary-container);
+            }
+
+            > .d-flex.flex-column {
+                padding: 0 !important;
+            }
+        }
+
+        .o-mail-NotificationItem-name {
+            @include md-screens-type('title-medium');
+            color: var(--md-sys-color-on-surface);
+        }
+
+        .o-mail-NotificationItem-text {
+            @include md-screens-type('body-medium');
+            color: var(--md-sys-color-on-surface-variant);
+        }
+
+        .o-mail-NotificationItem-date {
+            @include md-screens-type('label-small');
+            color: var(--md-sys-color-on-surface-variant);
+        }
+
+        .o-mail-NotificationItem-badge, .o-mail-MessagingMenu-tabCounter {
+            min-width: 20px;
+            height: 20px;
+            box-shadow: none !important;
+            background: $o-brand-primary !important;
+            color: color-contrast($o-brand-primary) !important;
+            @include md-screens-type('label-small');
+        }
+
+        // = Thread: others on surface-container-high, mine on primary-container
+        // (Google Messages); Odoo squashes consecutive messages itself.
+        .o-mail-Message-bubble, .o-mail-Message-bubbleTail {
+            &.o-blue {
+                --o-bubble-bg: var(--md-sys-color-surface-container-high);
+                --o-bubble-border-color: transparent;
+            }
+
+            &.o-green {
+                --o-bubble-bg: var(--md-sys-color-primary-container);
+                --o-bubble-border-color: transparent;
+            }
+        }
+
+        .o-mail-Message-bubble.o-blue ~ * {
+            color: var(--md-sys-color-on-surface);
+        }
+
+        .o-mail-Message-bubble.o-green ~ * {
+            color: var(--md-sys-color-on-primary-container);
+        }
+
+        // My messages don't need my avatar (the bubble side says it).
+        .o-mail-Message.o-selfAuthored {
+            padding-inline-end: 12px !important;
+
+            .o-mail-Message-sidebar {
+                display: none !important; // .d-flex
+            }
+        }
+
+        .o-mail-Message-author {
+            @include md-screens-type('label-large');
+        }
+
+        .o-mail-Message-date {
+            @include md-screens-type('label-small');
+            color: var(--md-sys-color-on-surface-variant);
+        }
+
+        // = Composer: pill field + round send button on a surface bar
+        .o-mail-Composer {
+            background: transparent !important;
+        }
+
+        .o-mail-Composer-inputContainer {
+            border: 0 !important;
+            border-radius: var(--md-sys-shape-corner-extra-large) !important;
+            background: var(--md-sys-color-surface-container-highest) !important;
+            min-height: 48px;
+            align-items: center;
+            padding-inline: 8px 4px;
+        }
+
+        .o-mail-Composer-inputContainer .o-mail-Composer-bg {
+            background: transparent !important;
+        }
+
+        .o-mail-Composer-send {
+            flex: none;
+            width: 40px;
+            height: 40px;
+            padding: 0 !important;
+            border: 0 !important;
+            border-radius: var(--md-sys-shape-corner-full) !important;
+            background: $o-brand-primary !important;
+            color: color-contrast($o-brand-primary) !important;
+
+            &:disabled {
+                background: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent) !important;
+                color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent) !important;
+                opacity: 1;
+            }
+        }
+
+        // = Chat window (full screen on phone): M3 small top app bar
+        .o-mail-ChatWindow {
+            background: var(--md-sys-color-surface);
+        }
+
+        .o-mail-ChatWindow-header {
+            min-height: 64px;
+            padding-inline: 4px 8px;
+            border: 0 !important;
+            background: var(--md-sys-color-surface-container) !important;
+            color: var(--md-sys-color-on-surface);
+
+            .o-mail-ChatWindow-threadName, .text-truncate {
+                @include md-screens-type('title-medium');
+            }
+
+            .o-mail-ChatWindow-command, .btn {
+                min-width: 48px;
+                min-height: 48px;
+                border-radius: var(--md-sys-shape-corner-full);
+                color: var(--md-sys-color-on-surface-variant);
+            }
+        }
+
+        // = Settings, Android style: app chips on top, grouped cards of list items,
+        // switches on the right, save/discard as a bottom bar while dirty.
+        .o_base_settings_view {
+            .o_md_settings_chips {
+                display: flex;
+                flex: none !important;
+                gap: 8px;
+                padding: 4px 16px 12px;
+                overflow-x: auto !important;
+                scrollbar-width: none;
+                scroll-padding-inline: 16px;
+                background: var(--md-sys-color-surface);
+            }
+
+            .o_md_settings_chip {
+                flex: none;
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                height: 32px;
+                padding: 0 16px 0 8px;
+                border: 1px solid var(--md-sys-color-outline-variant);
+                border-radius: var(--md-sys-shape-corner-small);
+                background: transparent;
+                color: var(--md-sys-color-on-surface-variant);
+                white-space: nowrap;
+                @include md-screens-type('label-large');
+
+                &.selected {
+                    border-color: transparent;
+                    background: var(--md-sys-color-secondary-container);
+                    color: var(--md-sys-color-on-secondary-container);
+                }
+
+                &.o_page_invalid {
+                    border-color: transparent;
+                    background: var(--md-sys-color-error-container);
+                    color: var(--md-sys-color-on-error-container);
+                }
+            }
+
+            .o_md_settings_chip_icon {
+                width: 18px;
+                height: 18px;
+                background: no-repeat center / contain;
+            }
+
+            .settings {
+                margin: 0 !important;
+                border: 0 !important;
+                border-radius: 0 !important;
+                background: transparent;
+            }
+
+            .o_content {
+                padding-bottom: 0;
+            }
+
+            .settings {
+                padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+                background: var(--md-sys-color-surface) !important;
+
+                .settingSearchHeader {
+                    display: flex;
+                    align-items: center;
+                    gap: 12px;
+                    margin: 0;
+                    padding: 24px 16px 4px;
+                    background: transparent !important;
+                    color: var(--md-sys-color-on-surface);
+                    @include md-screens-type('title-large');
+
+                    .icon {
+                        width: 24px;
+                        height: 24px;
+                    }
+                }
+
+                .highlighter {
+                    border-radius: 4px;
+                    background: var(--md-sys-color-tertiary-container);
+                    color: var(--md-sys-color-on-tertiary-container);
+                    font-weight: inherit;
+                }
+            }
+
+            .app_settings_block {
+                padding: 0 16px 16px;
+
+                h2 {
+                    margin: 0;
+                    padding: 20px 16px 8px;
+                    border: 0;
+                    background: transparent !important;
+                    color: $o-action;
+                    @include md-screens-type('title-small');
+                }
+
+                h3.o_setting_tip {
+                    padding: 0 16px 8px;
+                }
+            }
+
+            .o_settings_container {
+                gap: 2px;
+                margin: 0 !important;
+
+                > * {
+                    width: 100%;
+                    margin: 0 !important;
+                    padding: 16px !important;
+                    border-radius: var(--md-sys-shape-corner-extra-small);
+                    background: var(--md-sys-color-surface-container-low);
+                }
+
+                > :first-child {
+                    border-start-start-radius: var(--md-sys-shape-corner-large);
+                    border-start-end-radius: var(--md-sys-shape-corner-large);
+                }
+
+                > :last-child {
+                    border-end-start-radius: var(--md-sys-shape-corner-large);
+                    border-end-end-radius: var(--md-sys-shape-corner-large);
+                }
+            }
+
+            .o_setting_box {
+                display: flex;
+                gap: 16px;
+
+                .o_field_boolean {
+                    background-color: transparent;
+                }
+
+                .o_setting_left_pane {
+                    order: 1;
+                    flex: none;
+                    float: none;
+                    width: auto;
+                    margin: 0;
+                    padding: 0;
+
+                    &:empty {
+                        display: none;
+                    }
+                }
+
+                .o_setting_right_pane {
+                    flex: 1 1 auto;
+                    min-width: 0;
+                    margin: 0 !important;
+                    padding: 0 !important;
+                    border: 0 !important;
+
+                    > .o_form_label, > span.o_form_label, > .o_form_label .o_form_label {
+                        color: var(--md-sys-color-on-surface);
+                        @include md-screens-type('title-medium');
+                    }
+
+                    > .text-muted {
+                        margin-top: 2px;
+                        color: var(--md-sys-color-on-surface-variant) !important;
+                        @include md-screens-type('body-medium');
+                    }
+
+                    > .mt16:empty {
+                        display: none;
+                    }
+                }
+
+                // Booleans: M3 switch (52x32) on the right.
+                .o_setting_left_pane .form-check {
+                    margin: 0;
+                    padding: 0;
+                    min-height: 32px;
+                }
+
+                .o_setting_left_pane .form-check-input[type="checkbox"] {
+                    float: none;
+                    width: 52px;
+                    height: 32px;
+                    margin: 0;
+                    border: 2px solid var(--md-sys-color-outline);
+                    border-radius: var(--md-sys-shape-corner-full);
+                    box-shadow: none !important;
+                    background-color: var(--md-sys-color-surface-container-highest);
+                    background-image: md-switch-handle(8, md-color('outline'));
+                    background-position: left center;
+                    background-size: contain;
+                    transition: background-position var(--md-sys-motion-spring-fast-spatial),
+                        background-color var(--md-sys-motion-spring-fast-effects);
+
+                    &:checked {
+                        border-color: $o-brand-primary;
+                        background-color: $o-brand-primary;
+                        background-image: md-switch-handle(12, md-color('on-primary'));
+                        background-position: right center;
+                    }
+                }
+            }
+        }
+
+        // Settings save / discard: an M3 bottom app bar over the nav bar while dirty
+        // (.o_dirty_warning is settings-only; works in the control panel or the app bar).
+        .o_control_panel_breadcrumbs:has(.o_dirty_warning) .o_control_panel_main_buttons {
+            position: fixed;
+            z-index: 12;
+            inset-inline: 0;
+            bottom: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            height: calc(80px + env(safe-area-inset-bottom, 0px));
+            margin: 0;
+            padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)) !important; // .pe-1
+            background: var(--md-sys-color-surface-container);
+            justify-content: flex-end;
+            border-radius: 0 !important;
+            box-shadow: 0 -1px 3px rgba(0, 0, 0, .08);
+        }
+
+        // Must beat the app bar's "main buttons live in the overflow menu" rule (mobile.scss),
+        // whatever its selector: :not(#…) always matches and adds ID specificity.
+        .o_control_panel_breadcrumbs:has(.o_dirty_warning) .o_control_panel_main_buttons:not(#md-settings-bar) {
+            > .btn {
+                display: inline-flex !important;
+                flex: none;
+                margin: 0 !important;
+                align-items: center;
+                height: 40px;
+                @include md-screens-type('label-large');
+                padding-inline: 24px;
+                border-radius: var(--md-sys-shape-corner-full) !important;
+            }
+
+            > .o_form_button_save {
+                background: $o-brand-primary !important;
+                color: color-contrast($o-brand-primary) !important;
+            }
+
+            > .o_form_button_cancel {
+                order: -1;
+                border: 0 !important;
+                background: transparent !important;
+                color: $o-action !important;
+            }
+
+            > .dropdown-toggle-split {
+                display: none !important;
+            }
+        }
+
+        // = Calendar: Google Calendar look. Today chip, brand "today" circle, tonal
+        // 8px event chips, no dead band under the grid (no FAB here).
+        .o_calendar_view .o_content {
+            padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+        }
+
+        .o_calendar_header {
+            gap: 8px !important;
+            padding: 8px 16px !important;
+            border: 0 !important;
+
+            .o_view_scale_selector > .btn, .o_view_scale_selector .dropdown-toggle, .o_calendar_button_today {
+                height: 32px;
+                min-height: 32px;
+                padding: 0 12px;
+                border: 1px solid var(--md-sys-color-outline-variant) !important;
+                border-radius: var(--md-sys-shape-corner-small) !important;
+                background: transparent !important;
+                color: var(--md-sys-color-on-surface) !important;
+                @include md-screens-type('label-large');
+            }
+
+            h5 {
+                color: var(--md-sys-color-on-surface);
+                @include md-screens-type('title-large');
+            }
+        }
+
+        .o_calendar_container .o_other_calendar_panel {
+            min-height: 48px;
+            padding: 0 16px !important;
+            color: var(--md-sys-color-on-surface-variant);
+        }
+
+        .o_calendar_renderer {
+            --o-cw-border-color: var(--md-sys-color-outline-variant);
+            border-top: 0;
+
+            .fc-timeGridDay-view, .fc-timeGridWeek-view, .fc-day-today {
+                --o-cw-bg: #{$o-brand-primary} !important;
+                --o-cw-color: #{color-contrast($o-brand-primary)} !important;
+            }
+
+            .fc-col-header-cell {
+                .o_cw_day_name {
+                    color: var(--md-sys-color-on-surface-variant);
+                    @include md-screens-type('label-medium');
+                }
+
+                .o_cw_day_number {
+                    @include md-screens-type('title-medium');
+                }
+            }
+
+            .fc-timegrid-slot-label-cushion {
+                color: var(--md-sys-color-on-surface-variant);
+                @include md-screens-type('label-small');
+            }
+
+            .fc-event:not(.o_event_dot) {
+                --fc-event-bg-color: color-mix(in srgb, var(--o-event-bg) 26%, var(--md-sys-color-surface));
+                --fc-event-border-color: transparent;
+                --fc-event-text-color: var(--md-sys-color-on-surface);
+                border: 0 !important;
+                border-radius: 8px !important;
+                padding: 2px 4px;
+                @include md-screens-type('label-medium');
+            }
+
+            .fc-daygrid-event.fc-daygrid-block-event {
+                margin-block: 1px;
+            }
+        }
+
+        // Mini calendar (side panel): inline M3 date picker, full width, 40px circular days.
+        .o_calendar_sidepanel .o_datetime_picker {
+            width: 100%;
+            padding: 8px 12px;
+
+            .o_md_picker_headline {
+                display: none; // modal-only headline (content.*)
+            }
+
+            .o_date_picker {
+                background: transparent;
+            }
+
+            .o_day_of_week_cell {
+                background: transparent;
+                color: var(--md-sys-color-on-surface);
+                @include md-screens-type('body-large');
+            }
+
+            .o_date_item_cell {
+                max-height: 48px;
+                aspect-ratio: auto;
+                background: none;
+                @include md-screens-type('body-large');
+
+                > div {
+                    display: grid;
+                    place-items: center;
+                    width: 40px;
+                    height: 40px;
+                    border-radius: var(--md-sys-shape-corner-full);
+                }
+
+                &::before {
+                    display: none;
+                }
+
+                &.o_today > div {
+                    background: transparent;
+                    box-shadow: inset 0 0 0 1px $o-brand-primary;
+                    color: $o-brand-primary;
+                }
+
+                &.o_selected {
+                    background: none;
+
+                    > div {
+                        background: $o-brand-primary;
+                        box-shadow: none;
+                        color: color-contrast($o-brand-primary);
+                    }
+                }
+            }
+        }
+
+        // = Systray menus (activities, messages): Odoo's full-screen menus as M3 list screens.
+        .o-mail-systrayFullscreenDropdownMenu {
+            border-radius: 0 !important;
+            background: var(--md-sys-color-surface) !important;
+            box-shadow: none !important;
+        }
+
+        .o-mail-ActivityMenu {
+            .list-group-item {
+                border: 0 !important;
+                background: transparent;
+                color: var(--md-sys-color-on-surface);
+            }
+
+            .o-mail-ActivityGroup {
+                min-height: 72px;
+                align-items: center;
+                gap: 16px;
+                padding: 12px 16px !important;
+
+                > img {
+                    width: 40px;
+                    height: 40px;
+                    padding: 6px;
+                    border-radius: var(--md-sys-shape-corner-medium);
+                    background: var(--md-sys-color-surface-container-high);
+                }
+
+                [name="activityTitle"] {
+                    padding: 0 !important;
+                    @include md-screens-type('title-medium');
+                }
+
+                .btn-link, .text-muted {
+                    padding: 0 12px 0 0 !important;
+                    @include md-screens-type('label-large');
+                }
+            }
+
+            > .list-group > span.list-group-item {
+                min-height: 56px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: $o-action !important;
+                @include md-screens-type('label-large');
+            }
+        }
+
+        // = User menu + company switcher (Odoo's burger, from the avatar): M3 modal
+        // navigation drawer on the end side with 56px list items.
+        .o_burger_menu {
+            width: unquote("min(360px, calc(100vw - 56px))") !important;
+            border-radius: var(--md-sys-shape-corner-large) 0 0 var(--md-sys-shape-corner-large);
+            overflow: hidden;
+
+            &, .o_sidebar_topbar, .o_burger_menu_content {
+                background: var(--md-sys-color-surface-container-low) !important;
+                color: var(--md-sys-color-on-surface);
+            }
+
+            .o_sidebar_topbar {
+                min-height: 72px;
+                padding: 0 8px 0 12px !important;
+                border: 0 !important;
+
+                .o_burger_menu_avatar {
+                    width: 40px !important;
+                    height: 40px !important;
+                    border-radius: var(--md-sys-shape-corner-full) !important;
+                }
+
+                .o_burger_menu_username {
+                    padding-inline: 16px 0 !important;
+                    @include md-screens-type('title-medium');
+                }
+
+                .o_sidebar_close {
+                    width: 48px;
+                    height: 48px;
+                    border-radius: var(--md-sys-shape-corner-full);
+                }
+            }
+
+            .o_burger_menu_companies {
+                padding: 8px 12px 0 !important;
+
+                .fw-bolder {
+                    display: block;
+                    padding: 8px 16px;
+                    color: var(--md-sys-color-on-surface-variant);
+                    @include md-screens-type('title-small');
+                }
+
+                .form-control[role="search"] {
+                    min-height: 48px;
+                    border: 0;
+                    border-radius: var(--md-sys-shape-corner-full);
+                    background: var(--md-sys-color-surface-container-high);
+                }
+            }
+
+            .o_switch_company_item {
+                min-height: 56px;
+                padding-inline: 8px !important;
+                border-radius: var(--md-sys-shape-corner-full);
+                background: transparent !important;
+
+                &.bg-primary-subtle {
+                    background: var(--md-sys-color-secondary-container) !important;
+
+                    .company_label {
+                        color: var(--md-sys-color-on-secondary-container) !important;
+                    }
+                }
+
+                .company_label {
+                    @include md-screens-type('label-large');
+                }
+            }
+
+            .o_user_menu_mobile {
+                padding: 0 12px 16px !important;
+
+                > a {
+                    display: flex !important;
+                    align-items: center;
+                    min-height: 56px;
+                    padding: 0 16px !important;
+                    border-radius: var(--md-sys-shape-corner-full);
+                    color: var(--md-sys-color-on-surface-variant) !important;
+                    @include md-screens-type('label-large');
+
+                    &:active {
+                        background: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent);
+                    }
+                }
+
+                > hr {
+                    margin: 8px 16px;
+                    border-color: var(--md-sys-color-outline-variant);
+                    opacity: 1;
+                }
+            }
+        }
+    }
+}

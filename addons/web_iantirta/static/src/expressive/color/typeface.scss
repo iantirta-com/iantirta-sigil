@@ -1,0 +1,71 @@
+// = Roboto Flex (OFL, static/fonts/roboto_flex/): variable opsz/wght/GRAD/wdth, Latin subset.
+// Expressive layout only; icon fonts keep their own families (Material Symbols / odoo_ui_icons use
+// !important, FontAwesome is excluded from the heading override below).
+@font-face {
+    font-family: 'Roboto Flex';
+    src: url('/web_iantirta/static/fonts/roboto_flex/RobotoFlex-Latin.woff2') format('woff2-variations'),
+         url('/web_iantirta/static/fonts/roboto_flex/RobotoFlex-Latin.woff2') format('woff2');
+    font-weight: 100 1000;
+    font-stretch: 25% 151%;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+$-md-flex-stack: unquote("'Roboto Flex', #{inspect($o-font-family-sans-serif)}");
+
+body.o_md_expressive {
+    --md-ref-typeface-plain: #{$-md-flex-stack};
+    --bs-body-font-family: #{$-md-flex-stack};
+    --bs-font-sans-serif: #{$-md-flex-stack};
+    // tokens.scss resolves these on :root, so re-point them here.
+    @each $-style, $-values in $md-type-scale {
+        --md-sys-typescale-#{$-style}-font: var(--md-ref-typeface-plain);
+    }
+    // Interactive axis emphasis: grade (no reflow) on hover, more on press.
+    --md-flex-grad-hover: 60;
+    --md-flex-grad-press: 150;
+    font-family: var(--bs-body-font-family);
+    font-optical-sizing: auto;
+
+    // Bootstrap compiles the heading stack as a literal.
+    // Plain list, not a rightmost :is(): Blink can't bucket that, so every element would try it.
+    h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
+        &:not(.fa, .oi) {
+            font-family: var(--bs-body-font-family);
+        }
+    }
+
+    // Emphasized type: Flex renders the token weights on its wght axis; emphasized also gets a
+    // slightly higher grade and narrower width so it reads bolder without growing.
+    .o_md_rail_item[aria-current] .o_md_rail_label, .o_breadcrumb .active > span, .o_menu_brand {
+        font-variation-settings: 'GRAD' 40, 'wdth' 96;
+    }
+
+    // Buttons and nav labels: grade steps up on hover/press. Grade changes no glyph width, so nothing
+    // reflows; it snaps (a font-variation-settings transition re-shapes text on the main thread every frame).
+    .btn, .nav-link, .o_main_navbar .o_nav_entry, .o_main_navbar .dropdown-toggle, .o_md_rail_item {
+        font-variation-settings: 'GRAD' 0;
+
+        &:hover,
+        &:focus-visible {
+            font-variation-settings: 'GRAD' var(--md-flex-grad-hover);
+        }
+        &:active,
+        &.active {
+            font-variation-settings: 'GRAD' var(--md-flex-grad-press);
+        }
+    }
+
+    // Hero / display titles: wide and heavy. No entrance of their own: the page transition already
+    // fades them in, and a separate rise kept the transition's live snapshot repainting (and, on big
+    // pages that skip the transition, outlasted the settle budget).
+    .o_form_view .oe_title h1, .o_breadcrumb .active > span, .o_md_display {
+        font-stretch: 112%;
+        font-weight: 700;
+    }
+    .o_form_view .oe_title h1 input, .o_form_view .oe_title h1 textarea {
+        font-weight: inherit;
+        font-stretch: inherit;
+    }
+}

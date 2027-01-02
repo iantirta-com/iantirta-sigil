@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- Toggle off: this.mdRail is undefined and nothing is rendered (stock DOM). -->
+    <t t-inherit="web.WebClient" t-inherit-mode="extension">
+        <xpath expr="//NavBar" position="before">
+            <t t-if="this.mdRail" t-component="this.mdRail"/>
+        </xpath>
+    </t>
+
+    <t t-name="web_iantirta.RailIcon">
+        <img t-if="app.webIconData" class="o_app_icon" t-att-src="app.webIconData" alt=""/>
+        <span t-else="" class="o_app_icon" t-att-style="this.iconParts(app).style">
+            <i class="oi" t-att-data-icon="this.iconParts(app).icon"/>
+        </span>
+    </t>
+
+    <t t-name="web_iantirta.Rail">
+        <nav t-ref="this.root" class="o_md_rail d-print-none" t-att-class="{ o_md_rail_expanded: this.expanded }"
+            aria-label="Apps" data-command-category="disabled">
+            <div class="o_md_rail_header">
+                <button type="button" class="o_md_rail_menu" t-on-click="() => this.toggleExpanded()"
+                    t-att-aria-expanded="this.expanded ? 'true' : 'false'"
+                    t-att-aria-label="this.toggleLabel" t-att-title="this.toggleLabel" data-hotkey="shift+r">
+                    <span class="o_md_rail_menu_icon o_app">
+                        <t t-if="this.currentApp" t-call="web_iantirta.RailIcon" app="this.currentApp"/>
+                    </span>
+                    <i class="oi o_md_rail_menu_glyph" t-att-data-icon="this.expanded ? 'left_panel_close' : 'left_panel_open'" aria-hidden="true"/>
+                    <span class="o_md_rail_menu_title" t-out="this.currentApp ? this.currentApp.name : ''"/>
+                </button>
+                <a href="/sigil" class="o_md_rail_home" t-att-aria-current="this.isHome ? 'page' : false"
+                    title="Home" data-hotkey="h" t-on-click.prevent="() => this.onHomeClick()">
+                    <i class="oi" data-icon="apps" aria-hidden="true"/>
+                    <span class="o_md_rail_home_label">Home</span>
+                </a>
+            </div>
+            <ul class="o_md_rail_apps list-unstyled" t-ref="this.list">
+                <li class="o_md_rail_indicator" aria-hidden="true"/>
+                <li t-foreach="this.apps" t-as="app" t-key="app.id" class="o_app">
+                    <a class="o_md_rail_item" t-att-href="this.href(app)" t-att-title="app.name"
+                        t-att-data-menu-xmlid="app.xmlid" t-att-aria-current="app.id === this.currentApp?.id ? 'page' : false"
+                        t-on-click.prevent="() => this.onAppClick(app)">
+                        <span class="o_md_rail_target">
+                            <t t-call="web_iantirta.RailIcon" app="app"/>
+                        </span>
+                        <span class="o_md_rail_label" t-out="app.name"/>
+                    </a>
+                </li>
+            </ul>
+            <!-- Outside ul.o_md_rail_apps: the indicator logic only knows the apps. -->
+            <ul t-if="this.records.pinned.length" class="o_md_rail_pins list-unstyled" aria-label="Pinned">
+                <li t-foreach="this.records.pinned" t-as="pin" t-key="pin.model + ':' + pin.id">
+                    <a class="o_md_rail_pin" t-att-href="pin.path" t-att-title="pin.name" t-on-click="(ev) => this.records.open(ev, pin)">
+                        <span class="o_md_rail_pin_icon">
+                            <RecordIcon item="pin"/>
+                            <i class="oi o_md_rail_pin_badge" data-icon="push_pin_f" aria-hidden="true"/>
+                        </span>
+                        <span class="o_md_rail_pin_label" t-out="pin.name"/>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </t>
+
+</templates>

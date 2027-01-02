@@ -1,0 +1,81 @@
+// = Material cursor (body.o_md_cursor, per user: Cursor > Material)
+// ============================================================================
+// The browser's own cursor, drawn as a rounded shape in the theme's primary colour with an outline in its
+// "on" colour so it reads on light and dark surfaces. Native `cursor: url()`: nothing follows the mouse, so no
+// lag and nothing in the DOM. Every one ends in the standard keyword, which shows while the image loads or
+// where images are refused. The colours are compiled in (data images can't read CSS variables): the dark bundle
+// has its own. Standard cursors that mean something (not-allowed, wait, resizing, move, help, zoom) are untouched.
+
+// A filled rounded shape (28px): outline, then fill with its corners rounded by a stroke.
+@function -md-cursor($shapes, $line: false) {
+    $-fill: md-color('primary');
+    $-edge: md-color('on-primary');
+    $-svg: '';
+    @if $line {
+        $-svg: "<path d='#{$shapes}' fill='none' stroke='#{$-edge}' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/><path d='#{$shapes}' fill='none' stroke='#{$-fill}' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/>";
+    } @else {
+        $-svg: "<path d='#{$shapes}' fill='#{$-edge}' stroke='#{$-edge}' stroke-width='4' stroke-linejoin='round'/><path d='#{$shapes}' fill='#{$-fill}' stroke='#{$-fill}' stroke-width='1.2' stroke-linejoin='round'/>";
+    }
+    @return escape-svg(url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'>#{$-svg}</svg>"));
+}
+
+$-md-cursor-arrow: -md-cursor("M5.5 3.6 L5.5 21.2 L9.7 17.4 L12.6 23.6 L15.6 22.2 L12.7 16.1 L18.6 16 Z");
+$-md-cursor-hand: -md-cursor("M9.6 6.2 Q9.6 3.6 12 3.6 Q14.4 3.6 14.4 6.2 L14.4 11.2 Q15 10 16.4 10.3 Q17.7 10.6 18 11.8 Q19 11 20.2 11.6 Q21.4 12.2 21.5 13.4 Q22.6 13 23.6 13.9 Q24.4 14.7 24.4 15.8 L24.4 19.6 Q24.4 24.8 19 24.8 L14.6 24.8 Q12 24.8 10.4 22.6 L5.4 16.2 Q4.6 15 5.7 14 Q6.9 13 8.2 14 L9.6 15.6 Z");
+$-md-cursor-text: -md-cursor("M10 4.5 L18 4.5 M14 4.5 L14 23.5 M10 23.5 L18 23.5", true);
+$-md-cursor-grab: -md-cursor("M7.5 13.3 Q7.5 11.8 9 11.8 Q9.5 11.8 9.9 12 Q9.9 10.2 11.5 10.2 Q12.3 10.2 12.8 10.7 Q13.2 9.4 14.7 9.4 Q15.7 9.4 16.3 10.2 Q17.6 9.7 18.7 10.5 Q19.4 11 19.4 12.2 Q20.8 11.8 21.7 12.7 Q22.4 13.4 22.4 14.5 L22.4 17.8 Q22.4 23.6 17 23.6 L13 23.6 Q10.4 23.6 8.8 21.2 L6.4 17.4 Q5.9 16.3 6.8 15.6 Q7.6 15 8.4 15.8 L9 16.6 Z");
+$-md-cursor-grabbing: -md-cursor("M6.6 14.6 Q6.6 12.6 8.4 12.6 Q9.2 12.6 9.6 13 Q10 11.8 11.4 11.8 Q12.4 11.8 12.9 12.5 Q13.5 11.6 14.8 11.8 Q15.8 12 16.2 12.8 Q16.8 12.2 17.9 12.4 Q19 12.6 19.2 13.8 Q20.4 13.4 21.4 14.2 Q22.2 14.9 22.2 16 L22.2 18.4 Q22.2 23.2 17.2 23.2 L12.6 23.2 Q9.4 23.2 8 21 L6.8 18.8 Q6.4 17.8 6.6 16.8 Z");
+
+// Inherited by everything: the arrow. The rest are short lists of what Odoo and Bootstrap give another
+// cursor (they set `cursor: pointer` on their own selectors, so these must name the same things).
+.o_md_cursor {
+    cursor: $-md-cursor-arrow 4 2, default;
+
+    :is(
+        a, button, summary, .btn, .dropdown-item, .nav-link, .page-link, .o_column_sortable,
+        [role="button"], [role="tab"], [role="menuitem"], [role="option"], [role="switch"], [role="checkbox"], [role="radio"],
+        input:is([type="checkbox"], [type="radio"]), .form-check-label,
+        .o_data_row, .o_kanban_record, .o_app, .o_md_launcher_app > a, .o_md_rail_item, .o_md_rec_card, .o_md_num_card
+    ):not(:disabled, .disabled, [aria-disabled="true"]) {
+        cursor: $-md-cursor-hand 12 2, pointer;
+    }
+
+    // Odoo's utility classes are !important.
+    .cursor-pointer:not(:disabled, .disabled, [aria-disabled="true"]) {
+        cursor: $-md-cursor-hand 12 2, pointer !important;
+    }
+
+    .cursor-default {
+        cursor: $-md-cursor-arrow 4 2, default !important;
+    }
+
+    // The browser gives these `default` itself, which would show its own arrow.
+    :is(label, select, button:disabled) {
+        cursor: $-md-cursor-arrow 4 2, default;
+    }
+
+    :is(
+        input:not([type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="reset"], [type="file"], [type="range"], [type="color"], [type="image"]),
+        textarea, [contenteditable="true"]
+    ):not(:disabled) {
+        cursor: $-md-cursor-text 14 14, text;
+    }
+
+    :is(.o_row_handle, .o_handle_cell, .o_group_draggable .o_column_title, .o_event_to_schedule_handle) {
+        cursor: $-md-cursor-grab 14 16, grab;
+    }
+
+    @include media-breakpoint-up(sm) {
+        .modal-header {
+            cursor: $-md-cursor-grab 14 16, grab;
+        }
+    }
+
+    :is(.o_group_draggable .o_column_title):active {
+        cursor: $-md-cursor-grabbing 14 16, grabbing;
+    }
+}
+
+// While something is dragged, Odoo puts `cursor: grabbing` on body (or the root) itself.
+:is(.o_md_cursor, :root:has(> .o_md_cursor))[style*="cursor: grabbing"] {
+    cursor: $-md-cursor-grabbing 14 16, grabbing !important;
+}

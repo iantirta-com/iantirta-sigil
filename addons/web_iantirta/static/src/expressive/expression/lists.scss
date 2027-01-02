@@ -1,0 +1,255 @@
+// = PX expression: M3E segmented lists (settings, list group rows, search menu sections)
+// ============================================================================
+// A group of items is one card cut into segments: 2px gaps, large outer
+// corners, small inner ones, surface-container-low fills.
+$-expr-seg-out: var(--md-sys-shape-corner-large-increased);
+$-expr-seg-in: var(--md-sys-shape-corner-extra-small);
+
+@mixin md-expr-typescale($style) {
+    font-size: var(--md-sys-typescale-#{$style}-size);
+    line-height: var(--md-sys-typescale-#{$style}-line-height);
+    font-weight: var(--md-sys-typescale-#{$style}-weight);
+    letter-spacing: var(--md-sys-typescale-#{$style}-tracking);
+}
+
+@keyframes md-expr-pill-in {
+    from {
+        scale: .4 .7;
+        opacity: 0;
+    }
+}
+
+// = Settings
+@include media-breakpoint-up(md) {
+    .o_md_expressive .o_base_settings_view .o_form_renderer .o_setting_container {
+        // Left app nav: an M3E list whose selection pill springs in.
+        .settings_tab {
+            gap: 2px;
+            padding: 8px 12px;
+            background: transparent;
+
+            .tab {
+                position: relative;
+                isolation: isolate;
+                align-items: center;
+                height: 48px;
+                padding: 0 16px;
+                border-radius: 24px !important; // .rounded-end-3
+                color: var(--md-sys-color-on-surface-variant);
+                @include md-expr-typescale('label-large');
+                line-height: 48px;
+                transition: background-color var(--md-sys-motion-spring-fast-effects), color var(--md-sys-motion-spring-fast-effects);
+
+                .icon {
+                    width: 24px;
+                    min-width: 24px;
+                    height: 24px;
+                    margin-right: 12px;
+                }
+
+                &:hover {
+                    color: var(--md-sys-color-on-surface);
+                    background-color: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-hover-state-layer-opacity) * 100%), transparent);
+                }
+
+                &.selected {
+                    box-shadow: none;
+                    background-color: transparent;
+                    color: var(--md-sys-color-on-secondary-container);
+                    font-weight: var(--md-sys-typescale-emphasized-label-large-weight);
+
+                    &::before {
+                        content: "";
+                        position: absolute;
+                        inset: 0;
+                        z-index: -1;
+                        border-radius: inherit;
+                        background-color: var(--md-sys-color-secondary-container);
+                        animation: md-expr-pill-in var(--md-sys-motion-spring-default-spatial) both;
+                    }
+                }
+
+                &.o_page_invalid {
+                    background-color: var(--md-sys-color-error-container) !important;
+                }
+            }
+        }
+
+        .settings {
+            border: 0 !important;
+            background-color: transparent;
+
+            > .app_settings_block {
+                padding: 0 24px 24px;
+
+                h2 {
+                    padding: 24px 16px 8px;
+                    background-color: transparent;
+                    color: var(--md-sys-color-on-surface);
+                    @include md-expr-typescale('title-medium');
+                }
+
+                h3.o_setting_tip {
+                    padding: 0 16px 8px;
+                    color: var(--md-sys-color-on-surface-variant);
+                }
+
+                // Children as `div`, not `*`: a universal rightmost compound is tried on every element.
+                // Odoo caps this at 992px; on a wide screen that leaves half the page empty.
+                .o_settings_container {
+                    display: grid;
+                    max-width: 1600px;
+                    grid-template-columns: minmax(0, 1fr);
+                    gap: 2px;
+                    margin: 0 0 8px;
+                    padding: 0;
+
+                    > div {
+                        width: auto;
+                        margin: 0;
+                        padding: 16px 20px;
+                        border-radius: $-expr-seg-in;
+                        background-color: var(--md-sys-color-surface-container-low);
+                    }
+
+                    > div:first-child {
+                        border-start-start-radius: $-expr-seg-out;
+                        border-start-end-radius: $-expr-seg-out;
+                    }
+
+                    > div:last-child {
+                        border-end-start-radius: $-expr-seg-out;
+                        border-end-end-radius: $-expr-seg-out;
+                    }
+
+                    @include media-breakpoint-up(lg) {
+                        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+                        > div:first-child:not(:last-child) {
+                            border-start-end-radius: $-expr-seg-in;
+                        }
+
+                        > div:nth-child(2) {
+                            border-start-end-radius: $-expr-seg-out;
+                        }
+
+                        > div:last-child:nth-child(even) {
+                            border-end-start-radius: $-expr-seg-in;
+                        }
+
+                        > div:nth-last-child(2):nth-child(odd) {
+                            border-end-start-radius: $-expr-seg-out;
+                        }
+
+                        > div:last-child:nth-child(odd) {
+                            grid-column: 1 / -1;
+                        }
+                    }
+                }
+            }
+        }
+
+        // Inside a segment: the title is title-medium and the switch / checkbox
+        // lines up with it; no divider (the segment is the container).
+        .o_setting_box {
+            display: flex;
+            gap: 16px;
+
+            .o_setting_left_pane {
+                float: none;
+                order: 1;
+                margin-inline-start: auto;
+
+                // Centre the 18px box on the 24px title-medium line (Bootstrap's
+                // 1.5px suits a 21px line).
+                .form-check-input {
+                    margin-top: 3px;
+                }
+            }
+
+            .o_setting_left_pane:empty {
+                display: none;
+            }
+
+            .o_setting_right_pane {
+                flex: 1 1 auto;
+                min-width: 0;
+                margin: 0;
+                padding: 0;
+                border: 0;
+
+                > .o_form_label, > .o_form_label .o_form_label, > span.o_form_label {
+                    color: var(--md-sys-color-on-surface);
+                    @include md-expr-typescale('title-medium');
+                }
+            }
+
+            .o_field_boolean {
+                background-color: transparent;
+            }
+        }
+    }
+}
+
+// = List group rows: each group header is a segment; an open group's
+// header keeps its top corners, its last row the bottom ones.
+.o_md_expressive .o_list_renderer .o_list_table_grouped > tbody > tr.o_group_header {
+    --#{$prefix}table-bg: var(--md-sys-color-surface-container-low);
+
+    > th, > td {
+        border-bottom: 2px solid var(--md-sys-color-surface) !important;
+        transition: border-radius var(--md-sys-motion-spring-default-spatial), background-color var(--md-sys-motion-spring-fast-effects);
+    }
+
+    > th:first-child, > td:first-child {
+        border-start-start-radius: $-expr-seg-out;
+        border-end-start-radius: $-expr-seg-out;
+    }
+
+    > th:last-child, > td:last-child {
+        border-start-end-radius: $-expr-seg-out;
+        border-end-end-radius: $-expr-seg-out;
+    }
+
+    &.o_group_open {
+        --#{$prefix}table-bg: var(--md-sys-color-secondary-container);
+
+        > th:first-child, > td:first-child {
+            border-end-start-radius: $-expr-seg-in;
+        }
+
+        > th:last-child, > td:last-child {
+            border-end-end-radius: $-expr-seg-in;
+        }
+    }
+}
+
+// = Search options menu: Filters / Group By / Favorites are segments of one card.
+@include media-breakpoint-up(lg) {
+    .o_md_expressive .o_search_bar_menu {
+        gap: 2px;
+        padding: 8px !important; // .p-0
+
+        > .o_dropdown_container {
+            border: 0 !important;
+            border-radius: $-expr-seg-in;
+            background-color: var(--md-sys-color-surface-container-low);
+
+            &:first-child {
+                border-start-start-radius: $-expr-seg-out;
+                border-end-start-radius: $-expr-seg-out;
+            }
+
+            &:last-child {
+                border-start-end-radius: $-expr-seg-out;
+                border-end-end-radius: $-expr-seg-out;
+            }
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .o_md_expressive .settings_tab .tab.selected::before {
+        animation: none;
+    }
+}

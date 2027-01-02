@@ -1,0 +1,86 @@
+// = M3 buttons (colors and shape: buttons.variables.scss)
+
+.btn {
+    letter-spacing: var(--md-sys-typescale-label-large-tracking);
+
+    &:focus-visible {
+        outline: 3px solid var(--md-sys-color-secondary);
+        outline-offset: 2px;
+        box-shadow: none;
+    }
+}
+
+// "Full" is half the (single-line) height rather than 9999px: a radius
+// transition from 9999px only becomes visible in its last 0.2%. The rules
+// below that set another --btn-border-radius opt out of the shape morph.
+.btn, .btn-sm, .btn-lg {
+    --md-btn-corner-round: calc(.5lh + var(--#{$prefix}btn-padding-y) + var(--#{$prefix}btn-border-width));
+    --md-btn-corner-square: #{unquote("min(var(--md-sys-shape-corner-medium), .6 * var(--md-btn-corner-round))")};
+    --#{$prefix}btn-border-radius: var(--md-btn-corner, var(--md-btn-corner-round));
+}
+
+// Text button: state layer over its own (contextual) color.
+.btn-link {
+    --#{$prefix}btn-hover-bg: color-mix(in srgb, currentColor calc(var(--md-sys-state-hover-state-layer-opacity) * 100%), transparent);
+    --#{$prefix}btn-active-bg: color-mix(in srgb, currentColor calc(var(--md-sys-state-pressed-state-layer-opacity) * 100%), transparent);
+}
+
+// Selected tonal toggle (e.g. selection badges): Bootstrap shares the "active"
+// colors with the pressed state, which is only a 10% layer on tonal buttons.
+.btn-secondary.active,
+.btn-check:checked + .btn-secondary {
+    --#{$prefix}btn-active-bg: var(--md-sys-color-secondary);
+    --#{$prefix}btn-active-border-color: var(--md-sys-color-secondary);
+    --#{$prefix}btn-active-color: var(--md-sys-color-on-secondary);
+}
+
+// Match the field's corner when attached to an input.
+.input-group > .btn {
+    --#{$prefix}btn-border-radius: #{$input-border-radius};
+}
+
+// Standalone buttons get the M3 comfortable sizes (40 / 32 / 48px); buttons
+// inside fields, lists and cards keep the dense Bootstrap size.
+.o_control_panel_main_buttons,
+.o_statusbar_buttons,
+.modal-footer {
+    .btn {
+        --#{$prefix}btn-padding-y: #{(40px - 20px - 2px) * .5};
+        --#{$prefix}btn-padding-x: 16px;
+    }
+    .btn-sm {
+        --#{$prefix}btn-padding-y: #{(32px - 20px - 2px) * .5};
+        --#{$prefix}btn-padding-x: 12px;
+        --#{$prefix}btn-font-size: var(--md-sys-typescale-label-large-size);
+        --#{$prefix}btn-line-height: var(--md-sys-typescale-label-large-line-height);
+    }
+}
+
+// Smart buttons are cards, not pills.
+.oe_stat_button {
+    --#{$prefix}btn-border-radius: var(--md-sys-shape-corner-small);
+}
+
+// = Motion: M3 Expressive shape morph (timings in $btn-transition)
+// ============================================================================
+// Pressed: the pill morphs to a rounded square and springs back on release.
+// Selected toggles keep the square shape, and press to a smaller corner.
+.btn:active:not(:disabled, .disabled) {
+    --md-btn-corner: var(--md-btn-corner-square);
+}
+
+// Plain list, not a rightmost :is() (Blink can't bucket that, so every element would try it).
+.btn-check:checked + .btn:not(.btn-group > *),
+.btn-secondary.active:not(.btn-group > *),
+.btn-light.active:not(.btn-group > *) {
+    --md-btn-corner: var(--md-btn-corner-square);
+
+    &:active {
+        --md-btn-corner: var(--md-sys-shape-corner-extra-small);
+    }
+}
+
+// Connected button groups: the selected item turns fully round.
+.btn-group > .btn.active:not(:only-child) {
+    border-radius: var(--#{$prefix}btn-border-radius);
+}

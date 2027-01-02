@@ -1,0 +1,253 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="web_iantirta.HomeDesigner">
+        <Record resModel="'res.company'" resId="this.companyId" fieldNames="this.fieldNames" mode="'edit'" t-slot-scope="data">
+            <Record resModel="'res.users'" resId="this.userId" fieldNames="this.userFieldNames" mode="'edit'" t-slot-scope="mine">
+                <DesignerPanel record="data.record" me="mine.record" close="this.props.close" ui="this.ui" typing="this.typing" icons="this.props.icons" colour="this.colour"/>
+                <DesignerStage ui="this.ui" record="data.record" me="mine.record" typing="this.typing"/>
+            </Record>
+        </Record>
+    </t>
+
+    <t t-name="web_iantirta.DesignerStage">
+        <div class="o_md_designer_stage" t-att-aria-label="this.showLogin ? 'Sign-in page' : this.showPhone ? 'Phone preview' : 'App icons'" t-att-inert="!this.shown">
+            <div t-if="this.seen.icons" t-att-class="{ 'd-none': !this.showIcons }">
+                <AppIconsGrid/>
+            </div>
+            <div t-if="this.seen.login" class="o_md_designer_login" t-att-class="{ 'd-none': !this.showLogin }">
+                <LoginPreviewFrame getValues="this.getLoginValues" device="this.props.ui.device === 'phone' ? 'phone' : undefined"/>
+            </div>
+            <div t-if="this.seen.phone" class="o_md_designer_login o_md_designer_phone" t-att-class="{ 'd-none': !this.showPhone }">
+                <HomeFrame getValues="this.getHomeValues"/>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="web_iantirta.DesignerPanel">
+        <section class="o_md_designer o_md_settings" t-att-class="{ o_open: this.state.open }" t-ref="this.rootRef" tabindex="-1"
+            role="dialog" aria-labelledby="o_md_designer_title"
+            t-on-keydown.stop="() => {}" t-on-input="this.onInput" t-on-change="this.onChange">
+            <header class="o_md_designer_header">
+                <h2 id="o_md_designer_title" class="o_md_designer_title" t-out="this.title"/>
+                <div class="o_md_designer_actions">
+                    <button type="button" class="btn btn-link o_md_designer_cancel" t-on-click="() => this.props.close(false)">Cancel</button>
+                    <button type="button" class="btn btn-primary o_md_designer_save" t-att-disabled="!this.canSave" t-on-click="this.save">Save</button>
+                </div>
+                <div t-if="this.isAdmin" class="o_md_tiles o_md_designer_scope" data-kind="segmented" role="group" aria-label="Design for">
+                    <button t-foreach="this.scopes" t-as="scope" t-key="scope[0]" type="button" class="o_md_tile"
+                        t-att-aria-pressed="this.scope === scope[0] ? 'true' : 'false'" t-att-aria-checked="this.scope === scope[0] ? 'true' : 'false'"
+                        t-on-click="() => this.setScope(scope[0])">
+                        <i class="oi" t-att-data-icon="scope[2]" aria-hidden="true"/>
+                        <span class="o_md_tile_label" t-out="scope[1]"/>
+                    </button>
+                </div>
+                <p t-if="this.scope === 'you'" class="o_md_designer_help text-muted">Only for you.</p>
+                <p t-else="" class="o_md_designer_help text-muted">For everyone in <t t-out="this.companyName"/>.</p>
+            </header>
+            <div t-if="this.scope === 'company'" class="o_md_designer_tabs" role="tablist" aria-label="Design sections" t-on-keydown="this.onTabKey">
+                <button t-foreach="this.tabs" t-as="tab" t-key="tab.id" type="button" role="tab" class="o_md_designer_tab"
+                    t-att-id="'o_md_design_tab_' + tab.id" aria-controls="o_md_design_tabpanel"
+                    t-att-aria-selected="this.ui.tab === tab.id ? 'true' : 'false'"
+                    t-att-tabindex="this.ui.tab === tab.id ? 0 : -1" t-on-click="() => this.ui.tab = tab.id">
+                    <i class="oi" t-att-data-icon="tab.icon" aria-hidden="true"/>
+                    <span t-out="tab.label"/>
+                </button>
+            </div>
+            <div class="o_md_designer_body" id="o_md_design_tabpanel" t-att-role="this.scope === 'company' ? 'tabpanel' : 'region'"
+                t-att-aria-labelledby="this.scope === 'company' ? 'o_md_design_tab_' + this.ui.tab : 'o_md_designer_title'">
+                <LooksPanel t-if="this.ui.tab === 'background'" record="this.props.record" colour="this.props.colour"/>
+                <section t-if="this.ui.tab === 'background'" class="o_md_designer_section">
+                    <h3 class="o_md_designer_section_title">Background</h3>
+                    <Field name="'md_home_bg'" record="this.props.record" type="'md_choice_tiles'" kind="'background'"/>
+                    <div t-if="['solid', 'gradient'].includes(this.data.md_home_bg)" class="o_md_settings_group">
+                        <span class="o_form_label">Colours</span>
+                        <div class="text-muted small">Leave empty for tonal colours from the theme palette.</div>
+                        <div class="d-flex align-items-center gap-3 mt-2">
+                            <Field name="'md_home_bg_color_1'" record="this.props.record" type="'color'"/>
+                            <Field t-if="this.data.md_home_bg === 'gradient'" name="'md_home_bg_color_2'" record="this.props.record" type="'color'"/>
+                        </div>
+                    </div>
+                    <div t-if="this.data.md_home_bg === 'image'" class="o_md_settings_group">
+                        <span class="o_form_label">Image</span>
+                        <Field name="'md_home_bg_image'" record="this.props.record" type="'image'" class="'d-block mt-2'" width="192" height="120"/>
+                        <label for="o_md_design_dim" class="o_form_label d-block mt-3">Dim</label>
+                        <Field id="'o_md_design_dim'" name="'md_home_bg_dim'" record="this.props.record" type="'md_slider'"
+                            min="0" max="90" step="5" unit="'%'"/>
+                    </div>
+                </section>
+                <t t-elif="this.ui.tab === 'icons'">
+                <section class="o_md_designer_section">
+                    <div class="o_md_designer_section_head">
+                        <h3 class="o_md_designer_section_title">App icons</h3>
+                        <button type="button" class="o_md_designer_eye" t-att-aria-pressed="this.ui.preview ? 'true' : 'false'"
+                            t-att-title="this.ui.preview ? 'Replace icons' : 'Preview home'" t-att-aria-label="this.ui.preview ? 'Replace icons' : 'Preview home'"
+                            t-on-click="() => this.ui.preview = !this.ui.preview">
+                            <i class="oi" t-att-data-icon="this.ui.preview ? 'edit' : 'visibility'" aria-hidden="true"/>
+                        </button>
+                    </div>
+                    <span class="o_form_label d-block">Shape</span>
+                    <Field name="'md_home_icon_shape'" record="this.props.record" type="'md_choice_tiles'" kind="'shape'"/>
+                    <span class="o_form_label d-block mt-3">Size</span>
+                    <Field name="'md_home_icon_size'" record="this.props.record" type="'md_choice_tiles'" kind="'segmented'"/>
+                    <div class="o_md_settings_switch mt-3">
+                        <Field id="'o_md_design_names'" name="'md_home_show_names'" record="this.props.record" type="'boolean_toggle'"/>
+                        <label for="o_md_design_names">App names</label>
+                    </div>
+                </section>
+                </t>
+                <section t-elif="this.ui.tab === 'login'" class="o_md_designer_section">
+                    <h3 class="o_md_designer_section_title">Sign-in page</h3>
+                    <p class="o_md_designer_help text-muted small">The background behind the sign-in card. Pick “Same as home screen” to share the home's.</p>
+                    <Field name="'md_login_bg'" record="this.props.record" type="'md_choice_tiles'" kind="'background'"/>
+                    <div t-if="this.data.md_login_bg === 'image'" class="o_md_settings_group">
+                        <span class="o_form_label">Image</span>
+                        <Field name="'md_login_bg_image'" record="this.props.record" type="'image'" class="'d-block mt-2'" width="192" height="120"/>
+                        <label for="o_md_design_login_dim" class="o_form_label d-block mt-3">Dim</label>
+                        <Field id="'o_md_design_login_dim'" name="'md_login_bg_dim'" record="this.props.record" type="'md_slider'"
+                            min="0" max="90" step="5" unit="'%'"/>
+                    </div>
+                </section>
+                <ColourPanel t-elif="this.ui.tab === 'colours'" colour="this.props.colour"/>
+                <t t-elif="this.ui.tab === 'you'">
+                <section class="o_md_designer_section">
+                    <h3 class="o_md_designer_section_title">Appearance</h3>
+                    <span class="o_form_label d-block">Theme</span>
+                    <Field name="this.schemeField" record="this.props.me" type="'md_choice_tiles'" kind="'segmented'"/>
+                    <span class="o_form_label d-block mt-3">Contrast</span>
+                    <Field name="'md_contrast'" record="this.props.me" type="'md_choice_tiles'" kind="'segmented'"/>
+                    <span class="o_form_label d-block mt-3">Text size</span>
+                    <Field name="'md_text_size'" record="this.props.me" type="'md_choice_tiles'" kind="'segmented'"/>
+                    <span class="o_form_label d-block mt-3">Density</span>
+                    <Field name="'md_density'" record="this.props.me" type="'md_choice_tiles'" kind="'segmented'"/>
+                    <div class="text-muted small mt-1">Lists, forms and kanban cards.</div>
+                    <span class="o_form_label d-block mt-3">Motion</span>
+                    <Field name="'md_motion'" record="this.props.me" type="'md_choice_tiles'" kind="'segmented'"/>
+                    <div class="text-muted small mt-1">Page transitions and animations.</div>
+                    <t t-if="this.props.me.data.md_motion === 'expressive'">
+                        <span class="o_form_label d-block mt-3">Animation speed</span>
+                        <Field name="'md_motion_speed'" record="this.props.me" type="'md_choice_tiles'" kind="'segmented'"/>
+                        <div class="text-muted small mt-1">Pick one to see it play. Pages open just as fast at any speed.</div>
+                    </t>
+                    <t t-if="this.finePointer">
+                        <span class="o_form_label d-block mt-3">Cursor</span>
+                        <Field name="'md_cursor'" record="this.props.me" type="'md_choice_tiles'" kind="'segmented'"/>
+                        <div class="text-muted small mt-1">Material draws the mouse pointer in the theme&#8217;s colour.</div>
+                        <div class="o_md_settings_switch mt-3">
+                            <Field id="'o_md_design_nearby'" name="'md_nearby'" record="this.props.me" type="'md_choice_tiles'" kind="'switch'"/>
+                            <label for="o_md_design_nearby">Nearby items react to the cursor</label>
+                        </div>
+                        <div class="text-muted small">Apps, cards and buttons lean towards the pointer as it passes.</div>
+                    </t>
+                    <div class="o_md_settings_switch mt-3">
+                        <Field id="'o_md_design_layout'" name="'md_expressive_layout'" record="this.props.me" type="'boolean_toggle'"/>
+                        <label for="o_md_design_layout">Expressive layout</label>
+                    </div>
+                    <div class="text-muted small">Navigation rail and floating buttons; applies when you save.</div>
+                </section>
+                <section class="o_md_designer_section">
+                    <h3 class="o_md_designer_section_title">Home sections</h3>
+                    <p class="o_md_designer_help text-muted small">Above or below the apps, or in a side panel on wide screens; drag to reorder. Until you pick, you get the company&#8217;s layout.</p>
+                    <div class="o_md_section_order" t-ref="this.orderRef">
+                        <div t-foreach="this.sections('you')" t-as="sec" t-key="sec" class="o_md_section_pick" t-att-data-key="sec">
+                            <t t-call="web_iantirta.SectionPickLabel"/>
+                            <Field name="'md_' + sec + '_pos'" record="this.props.me" type="'md_choice_tiles'" kind="'segmented'"
+                                fallback="this.companyValue('md_home_' + sec + '_pos')"/>
+                            <t t-if="sec === 'numbers'">
+                                <div class="o_md_num_picks" role="group" aria-label="Numbers to show">
+                                    <button t-foreach="this.numbers" t-as="number" t-key="number.key" type="button" class="o_md_num_pick"
+                                        t-att-aria-pressed="this.pickedNumbers.includes(number.key) ? 'true' : 'false'"
+                                        t-att-disabled="!this.canToggleNumber(number.key)" t-on-click="() => this.toggleNumber(number.key)">
+                                        <i t-if="this.pickedNumbers.includes(number.key)" class="oi" data-icon="check" aria-hidden="true"/>
+                                        <span t-out="number.label"/>
+                                    </button>
+                                </div>
+                                <div class="text-muted small mt-1">Up to <t t-out="this.numbersMax"/>. You only see figures your access rights allow.</div>
+                            </t>
+                            <div t-if="sec === 'recent'" class="text-muted small mt-1">Hidden also stops remembering recent records.</div>
+                            <t t-if="sec === 'today'">
+                                <span class="o_form_label d-block mt-2 small">Shows</span>
+                                <Field name="'md_today_show'" record="this.props.me" type="'md_choice_tiles'" kind="'segmented'"/>
+                                <div class="text-muted small mt-1">Applies when you save.</div>
+                            </t>
+                        </div>
+                    </div>
+                    <span class="o_form_label d-block mt-3">Side panel</span>
+                    <Field name="'md_panel_side'" record="this.props.me" type="'md_choice_tiles'" kind="'segmented'"
+                        fallback="this.companyValue('md_home_panel_side')"/>
+                    <div class="o_md_settings_switch mt-3">
+                        <Field id="'o_md_design_arrange'" name="'md_arrange'" record="this.props.me" type="'md_choice_tiles'" kind="'switch'"
+                            fallback="this.companyValue('md_home_arrange')"/>
+                        <label for="o_md_design_arrange">Side by side</label>
+                    </div>
+                    <div class="text-muted small">Sections sharing Above or Below go in one row, a column each.</div>
+                    <button t-if="this.ownLayout" type="button" class="btn btn-link px-0 mt-2 o_md_designer_reset" t-on-click="() => this.useCompanyLayout()">Use company layout</button>
+                </section>
+                </t>
+                <t t-elif="this.ui.tab === 'text'">
+                <section class="o_md_designer_section">
+                    <h3 class="o_md_designer_section_title">Home text</h3>
+                    <div class="o_md_settings_switch">
+                        <Field id="'o_md_design_greeting'" name="'md_home_greeting'" record="this.props.record" type="'boolean_toggle'"/>
+                        <label for="o_md_design_greeting">Greeting (Good morning, name)</label>
+                    </div>
+                    <label for="o_md_design_headline" class="o_form_label d-block mt-3">Headline</label>
+                    <Field id="'o_md_design_headline'" name="'md_home_headline'" record="this.props.record" placeholder="'e.g. Welcome to Acme'"/>
+                    <label for="o_md_design_subtitle" class="o_form_label d-block mt-3">Subtitle</label>
+                    <Field id="'o_md_design_subtitle'" name="'md_home_subtitle'" record="this.props.record" placeholder="'e.g. Make today count'"/>
+                    <div class="o_md_settings_switch mt-3">
+                        <Field id="'o_md_design_date'" name="'md_home_show_date'" record="this.props.record" type="'boolean_toggle'"/>
+                        <label for="o_md_design_date">Date</label>
+                    </div>
+                    <div class="o_md_settings_switch">
+                        <Field id="'o_md_design_clock'" name="'md_home_show_clock'" record="this.props.record" type="'boolean_toggle'"/>
+                        <label for="o_md_design_clock">Clock</label>
+                    </div>
+                    <div class="o_md_settings_switch">
+                        <Field id="'o_md_design_search'" name="'md_home_show_search'" record="this.props.record" type="'boolean_toggle'"/>
+                        <label for="o_md_design_search">Search field</label>
+                    </div>
+                </section>
+                <section class="o_md_designer_section">
+                    <h3 class="o_md_designer_section_title">Home sections</h3>
+                    <p class="o_md_designer_help text-muted small">Above or below the apps, or in a side panel on wide screens; drag to reorder. Each user can change this in Personal.</p>
+                    <div class="o_md_section_order" t-ref="this.orderRef">
+                        <div t-foreach="this.sections('company')" t-as="sec" t-key="sec" class="o_md_section_pick" t-att-data-key="sec">
+                            <t t-call="web_iantirta.SectionPickLabel"/>
+                            <Field name="'md_home_' + sec + '_pos'" record="this.props.record" type="'md_choice_tiles'" kind="'segmented'"/>
+                        </div>
+                    </div>
+                    <span class="o_form_label d-block mt-3">Side panel</span>
+                    <Field name="'md_home_panel_side'" record="this.props.record" type="'md_choice_tiles'" kind="'segmented'"/>
+                    <div class="o_md_settings_switch mt-3">
+                        <Field id="'o_md_design_home_arrange'" name="'md_home_arrange'" record="this.props.record" type="'md_choice_tiles'" kind="'switch'"/>
+                        <label for="o_md_design_home_arrange">Side by side</label>
+                    </div>
+                    <div class="text-muted small">Sections sharing Above or Below go in one row, a column each.</div>
+                </section>
+                </t>
+            </div>
+        </section>
+        <!-- Over the preview, outside the panel (its slide-in transform would carry a fixed child along). -->
+        <div t-if="this.showDevices" class="o_md_tiles o_md_designer_devices" t-att-class="{ o_open: this.state.open }"
+            data-kind="segmented" role="radiogroup" aria-label="Preview on">
+            <button t-foreach="this.devices" t-as="device" t-key="device[0]" type="button" role="radio" class="o_md_tile"
+                t-att-aria-checked="device[0] === this.ui.device ? 'true' : 'false'" t-on-click="() => this.ui.device = device[0]">
+                <i class="oi" t-att-data-icon="device[2]" aria-hidden="true"/>
+                <span class="o_md_tile_label" t-out="device[1]"/>
+            </button>
+        </div>
+    </t>
+
+    <!-- A section's name with its drag handle (also a button: Up / Down move it). -->
+    <t t-name="web_iantirta.SectionPickLabel">
+        <div class="o_md_section_pick_head">
+            <button type="button" class="o_md_section_handle" t-att-aria-label="this.handleLabel(sec)"
+                title="Drag to reorder (or Up / Down keys)" t-on-keydown="(ev) => this.onHandleKey(ev, sec)">
+                <i class="oi" data-icon="drag_indicator" aria-hidden="true"/>
+            </button>
+            <span class="o_form_label" t-out="this.sectionTitles[sec]"/>
+        </div>
+    </t>
+
+</templates>

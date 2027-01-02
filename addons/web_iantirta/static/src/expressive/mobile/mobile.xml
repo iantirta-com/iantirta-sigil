@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- Toggle off: this.mdBottomNav is undefined, stock DOM. -->
+    <t t-inherit="web.WebClient" t-inherit-mode="extension">
+        <xpath expr="//NavBar" position="after">
+            <t t-if="this.mdBottomNav" t-component="this.mdBottomNav"/>
+        </xpath>
+    </t>
+
+    <!-- web.ControlPanel app bar merge: registered from mobile.js (CP_APPBAR), also on
+         primary children that load before this module. -->
+
+    <t t-inherit="web.SearchBar" t-inherit-mode="extension">
+        <!-- No toggler (always-open search, e.g. the activity view): an inline bar, not the overlay. -->
+        <xpath expr="//div[hasclass('o_cp_searchview')]" position="attributes">
+            <attribute name="t-att-class">{ o_md_search_inline: !this.props.toggler }</attribute>
+        </xpath>
+        <xpath expr="//SearchBarDropdown" position="before">
+            <button t-if="this.mdSearchView" type="button" class="o_md_search_back btn" aria-label="Close search"
+                title="Close search" t-on-click="() => this.mdCloseSearch()">
+                <i class="oi" data-icon="arrow_back" aria-hidden="true"/>
+            </button>
+        </xpath>
+    </t>
+
+    <t t-inherit="web.SearchBarMenu" t-inherit-mode="extension">
+        <xpath expr="//SearchBarDropdown" position="attributes">
+            <attribute name="bottomSheet">this.mdSheet</attribute>
+        </xpath>
+    </t>
+
+    <t t-inherit="web.SearchBar.Toggler" t-inherit-mode="extension">
+        <xpath expr="//i" position="after">
+            <span t-if="this.mdFacetCount" class="o_md_search_badge" aria-hidden="true"/>
+        </xpath>
+    </t>
+
+    <!-- "3 / 21" next to the chevrons (Odoo hides the counter on phones); CSS shows it in the app bar only. -->
+    <t t-inherit="web.Pager" t-inherit-mode="extension">
+        <xpath expr="//span[hasclass('btn-group')]" position="before">
+            <span t-if="this.mdCounter" class="o_md_pager_counter" t-out="this.value + ' / ' + this.props.total + (this.props.updateTotal ? '+' : '')"/>
+        </xpath>
+    </t>
+
+    <t t-name="web_iantirta.BottomNav">
+        <nav class="o_md_bottom_nav d-print-none" role="navigation" aria-label="Navigation" data-command-category="disabled">
+            <t t-set="current" t-value="this.current"/>
+            <button t-foreach="this.items" t-as="item" t-key="item.id" type="button" class="o_md_bottom_nav_item"
+                t-att-data-md-nav="item.id" t-att-aria-current="item.id === current ? 'page' : false"
+                t-on-click="() => this.onItemClick(item)">
+                <span class="o_md_bottom_nav_pill">
+                    <span class="o_md_bottom_nav_indicator"/>
+                    <svg class="o_md_bottom_nav_icon" viewBox="0 -960 960 960" aria-hidden="true">
+                        <path class="o_md_bottom_nav_outline" t-att-d="this.icons[item.icon][0]"/>
+                        <path class="o_md_bottom_nav_fill" t-att-d="this.icons[item.icon][1]"/>
+                    </svg>
+                    <span t-if="item.badge" class="o_md_bottom_nav_badge" t-out="this.badgeText(item.badge)"/>
+                </span>
+                <span class="o_md_bottom_nav_label" t-out="item.label"/>
+                <span t-if="item.badge" class="visually-hidden" t-out="'(' + item.badge + ')'"/>
+            </button>
+        </nav>
+        <t t-if="this.state.drawer">
+            <div class="o_md_drawer_scrim d-print-none" t-on-click="() => this.closeDrawer()"/>
+            <t t-set="drawer" t-value="this.drawer"/>
+            <nav class="o_md_drawer d-print-none" t-ref="this.drawerRef" role="dialog" aria-modal="true"
+                t-att-aria-label="drawer.title" data-command-category="disabled" t-on-keydown="this.onDrawerKeydown"
+                t-on-pointerdown="this.onDrawerPointerDown" t-on-pointermove="this.onDrawerPointerMove"
+                t-on-pointerup="this.onDrawerPointerUp" t-on-pointercancel="this.onDrawerPointerUp">
+                <div class="o_md_drawer_headline">
+                    <span t-if="drawer.app" class="o_md_drawer_app_icon">
+                        <t t-call="web_iantirta.DrawerIcon" app="drawer.app"/>
+                    </span>
+                    <span class="text-truncate" t-out="drawer.title"/>
+                </div>
+                <div class="o_md_drawer_pins" t-on-click="this.onPinsClick"><RecordRows compact="true"/></div>
+                <ul class="list-unstyled">
+                    <li t-foreach="drawer.apps" t-as="app" t-key="app.id">
+                        <a class="o_md_drawer_item" t-att-href="this.href(app)" t-att-data-menu-xmlid="app.xmlid"
+                            t-att-aria-current="this.isActive(app) ? 'page' : false" t-on-click.prevent="() => this.onSelect(app)">
+                            <span class="o_md_drawer_app_icon"><t t-call="web_iantirta.DrawerIcon"/></span>
+                            <span class="text-truncate" t-out="app.name"/>
+                        </a>
+                    </li>
+                    <t t-foreach="drawer.items" t-as="menu" t-key="menu.id">
+                        <t t-call="web_iantirta.DrawerMenu" depth="0"/>
+                    </t>
+                </ul>
+            </nav>
+        </t>
+    </t>
+
+    <t t-name="web_iantirta.DrawerIcon">
+        <img t-if="app.webIconData" class="o_app_icon" t-att-src="app.webIconData" alt=""/>
+        <span t-else="" class="o_app_icon" t-att-style="this.iconParts(app).style">
+            <i class="oi" t-att-data-icon="this.iconParts(app).icon"/>
+        </span>
+    </t>
+
+    <!-- A menu with children becomes a section header (divider + title-small), leaves are items. -->
+    <t t-name="web_iantirta.DrawerMenu">
+        <t t-if="menu.childrenTree.length">
+            <li class="o_md_drawer_section" t-att-class="{ o_md_drawer_subsection: depth }" t-att-data-menu-xmlid="menu.xmlid" t-out="menu.name"/>
+            <t t-foreach="menu.childrenTree" t-as="child" t-key="child.id">
+                <t t-call="web_iantirta.DrawerMenu" menu="child" depth="depth + 1"/>
+            </t>
+        </t>
+        <li t-else="">
+            <a class="o_md_drawer_item" t-att-href="this.href(menu)" t-att-data-menu-xmlid="menu.xmlid"
+                t-att-aria-current="this.isActive(menu) ? 'page' : false" t-on-click.prevent="() => this.onSelect(menu)">
+                <span class="text-truncate" t-out="menu.name"/>
+            </a>
+        </li>
+    </t>
+
+</templates>

@@ -1,0 +1,391 @@
+// = Point of Sale: Material 3 skin (light only; POS has no dark mode)
+// POS runs all day on weak hardware: no infinite animations, no heavy shadows,
+// transitions <= 200ms on transform/opacity, press feedback only (no hover transitions).
+$pos-md-press: transform 150ms var(--md-sys-motion-spring-fast-spatial-easing);
+
+.pos {
+    font-family: var(--md-ref-typeface-plain);
+    --btn-border-radius: var(--md-sys-shape-corner-full);
+    background-color: var(--md-sys-color-surface);
+}
+
+// Shared press feedback: a short spring squeeze on tap.
+.pos .product, .pos .category-button, .pos .numpad-button, .pos .pay-button, .pos .pay-order-button, .pos .button.validation {
+    transition: $pos-md-press;
+
+    &:active {
+        transform: scale(.96);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pos .product, .pos .category-button, .pos .numpad-button, .pos .pay-button, .pos .pay-order-button, .pos .button.validation {
+        transition: none;
+
+        &:active {
+            transform: none;
+        }
+    }
+}
+
+// == Top app bar
+.pos .pos-topheader {
+    background-color: var(--md-sys-color-surface-container) !important;
+    border-bottom: 0 !important;
+
+    .navbar-menu .btn {
+        border-color: var(--md-sys-color-outline-variant);
+        color: var(--md-sys-color-on-surface-variant);
+
+        &.active {
+            background-color: var(--md-sys-color-secondary-container);
+            color: var(--md-sys-color-on-secondary-container);
+            border-color: var(--md-sys-color-outline-variant);
+        }
+    }
+
+    .btn-light {
+        background-color: transparent;
+        border-color: transparent;
+        border-radius: var(--md-sys-shape-corner-full);
+    }
+
+    // Pill search field
+    .input-group, input.form-control, .o_searchview, .search-bar-container {
+        border-radius: var(--md-sys-shape-corner-full);
+    }
+
+    input.form-control {
+        background-color: var(--md-sys-color-surface-container-highest);
+        border-color: transparent;
+        padding-inline: 1rem;
+    }
+
+    // Phones: the M3 large-button inset (24px) made every icon button ~72px wide, so the
+    // register/orders segments pushed the new-order button and order tabs out of the bar.
+    @include media-breakpoint-down(sm) {
+        .btn-lg {
+            padding-inline: 12px;
+        }
+    }
+}
+
+// == Category filter chips
+.pos .category-button {
+    min-height: 3rem;
+    border-width: 1px !important;
+    border-color: var(--md-sys-color-outline-variant) !important;
+    border-radius: var(--md-sys-shape-corner-small) !important;
+    background-color: var(--md-sys-color-surface-container-low);
+    color: var(--md-sys-color-on-surface-variant);
+    font-weight: 500;
+
+    .category-img-thumb {
+        border-radius: var(--md-sys-shape-corner-extra-small) !important;
+    }
+
+    &.active {
+        background-color: var(--md-sys-color-secondary-container);
+        border-color: transparent !important;
+        color: var(--md-sys-color-on-secondary-container);
+    }
+}
+
+// == Product cards: filled tonal card, 16px corners, state layer on press
+.pos .rightpane {
+    background-color: var(--md-sys-color-surface-container-low) !important;
+}
+
+.pos .product-list .product,
+.pos .product {
+    --btn-border-color: transparent;
+    border: 0 !important;
+    border-radius: var(--md-sys-shape-corner-large) !important;
+    background-color: var(--md-sys-color-surface-container-lowest);
+    color: var(--md-sys-color-on-surface);
+    overflow: hidden;
+
+    &:hover {
+        border: 0;
+        --btn-hover-bg: var(--md-sys-color-surface-container-lowest);
+        background-color: var(--md-sys-color-surface-container-lowest);
+    }
+
+    // State layer (pressed), opacity only
+    &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-color: var(--md-sys-color-on-surface);
+        opacity: 0;
+        transition: opacity 120ms linear;
+        pointer-events: none;
+    }
+
+    &:active::after {
+        opacity: var(--md-sys-state-pressed-state-layer-opacity);
+    }
+
+    .product-img, .product-img img {
+        border-radius: 0 !important;
+    }
+
+    .product-name {
+        font-weight: 500;
+    }
+
+    .product-cart-qty {
+        border-radius: var(--md-sys-shape-corner-full) !important;
+        background-color: var(--md-sys-color-primary-container) !important;
+        color: var(--md-sys-color-on-primary-container) !important;
+    }
+}
+
+// Card colour strip from the category: thinner, tonal
+.pos .rightpane .product {
+    border-bottom: 4px solid var(--border-color, transparent) !important;
+}
+
+// == Order panel as an M3 list
+.pos .leftpane {
+    background-color: var(--md-sys-color-surface) !important;
+    border-color: var(--md-sys-color-outline-variant) !important;
+}
+
+.pos .orderline {
+    border-radius: var(--md-sys-shape-corner-medium);
+    transition: none;
+
+    &:hover {
+        background-color: transparent;
+    }
+
+    &.selected {
+        --orderline-selected: var(--md-sys-color-secondary-container);
+        color: var(--md-sys-color-on-secondary-container);
+    }
+}
+
+// == Numpad: tonal keys with large shape, gaps instead of borders
+.pos .numpad {
+    gap: .375rem;
+    overflow: visible !important;
+}
+
+.pos .numpad-button {
+    border: 0 !important;
+    border-radius: var(--md-sys-shape-corner-large) !important;
+    background-color: var(--md-sys-color-surface-container-high);
+    color: var(--md-sys-color-on-surface);
+
+    &::after {
+        content: none;
+    }
+
+    &:hover:where(:not(.active)) {
+        background-color: var(--md-sys-color-surface-container-highest);
+    }
+
+    &.active {
+        background-color: var(--md-sys-color-secondary-container);
+        color: var(--md-sys-color-on-secondary-container);
+    }
+}
+
+// == Control buttons: tonal pills
+.pos .control-buttons .btn-secondary,
+.pos .actionpad .btn-secondary {
+    background-color: var(--md-sys-color-secondary-container);
+    border-color: transparent;
+    color: var(--md-sys-color-on-secondary-container);
+    border-radius: var(--md-sys-shape-corner-full);
+}
+
+// == Payment CTA: large filled pill that squares off a bit on press (radius
+// from a finite value, never from 9999px).
+.pos .pay-button, .pos .pay-order-button, .pos .button.validation, .pos .next.highlight {
+    border-radius: var(--md-sys-shape-corner-extra-large) !important;
+    min-height: 3.5rem;
+    font-weight: 500;
+    transition: $pos-md-press, border-radius 150ms var(--md-sys-motion-spring-fast-spatial-easing);
+
+    &:active {
+        border-radius: var(--md-sys-shape-corner-medium) !important;
+    }
+}
+
+// == Dialogs: M3 dialog surface, 28px corners
+.pos .modal-content {
+    border: 0;
+    border-radius: var(--md-sys-shape-corner-extra-large);
+    background-color: var(--md-sys-color-surface-container-high);
+    overflow: hidden;
+
+    .modal-header, .modal-footer {
+        border: 0;
+        background-color: transparent;
+    }
+
+    .modal-title {
+        font-size: var(--md-sys-typescale-headline-small-size);
+        line-height: var(--md-sys-typescale-headline-small-line-height);
+        font-weight: 400;
+    }
+
+    .modal-body {
+        background-color: transparent;
+    }
+}
+
+.pos .btn {
+    border-radius: var(--md-sys-shape-corner-full);
+}
+
+// Tall grid buttons inside dialogs (Actions, selection popups) would turn into ovals as pills.
+.pos .modal-body .btn {
+    border-radius: var(--md-sys-shape-corner-large);
+}
+
+// == Payment screen
+.pos .payment-screen {
+    .paymentmethod, .button.paymentmethod, .payment-method-display {
+        border-radius: var(--md-sys-shape-corner-large) !important;
+    }
+
+    .paymentline {
+        border-radius: var(--md-sys-shape-corner-medium);
+
+        &.selected {
+            background-color: var(--md-sys-color-secondary-container) !important;
+            color: var(--md-sys-color-on-secondary-container);
+        }
+    }
+}
+
+// == Receipt / feedback screen: receipt as a card on the surface
+.pos .pos-receipt-container, .pos .receipt-screen .pos-receipt {
+    border-radius: var(--md-sys-shape-corner-large);
+}
+
+// == Partner list as an M3 list
+.pos .partner-list {
+    tr.partner-line {
+        transition: none;
+    }
+
+    tr.partner-line.selected, tr.partner-line.highlight {
+        background-color: var(--md-sys-color-secondary-container) !important;
+        color: var(--md-sys-color-on-secondary-container);
+    }
+}
+
+// == Restaurant floor plan: tables as M3E tonal shapes.
+// Odoo writes the table colour inline: a solid background when occupied, alpha 0.3
+// when free (the browser serializes it as "rgba(r, g, b, 0.3)"). Free tables become a
+// tonal surface ringed with their colour; occupied ones keep the full colour fill.
+.pos .floor-screen .o_fp_table {
+    border-width: 2px;
+    box-shadow: none;
+    // Inline transform positions the table, so press feedback uses the independent scale.
+    transition: scale 150ms var(--md-sys-motion-spring-fast-spatial-easing);
+
+    &:active {
+        scale: .96;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+
+        &:active {
+            scale: none;
+        }
+    }
+
+    &.rect {
+        border-radius: var(--md-sys-shape-corner-large) !important;
+    }
+
+    // M3E "square" shape: a soft squircle rather than a 6px box
+    &.square {
+        border-radius: 32% !important;
+    }
+
+    &[style*=", 0.3)"] {
+        background-color: var(--md-sys-color-surface-container-highest) !important;
+        color: var(--md-sys-color-on-surface) !important;
+    }
+
+    .o_fp_table_number {
+        font-weight: 500 !important;
+    }
+
+    .order-count {
+        border-radius: var(--md-sys-shape-corner-full) !important;
+        min-width: 1.5rem;
+        translate: 30% -30%;
+    }
+
+    .table-timer-badge {
+        border-radius: var(--md-sys-shape-corner-full) !important;
+        background-color: var(--md-sys-color-surface-container-lowest) !important;
+        color: var(--md-sys-color-on-surface) !important;
+    }
+}
+
+.pos .floor-kanban .o_fp_table {
+    border-radius: var(--md-sys-shape-corner-large) !important;
+}
+
+// == Search field: the fill sits on the .input-container wrapper (bg-view is !important)
+.pos .pos-topheader .input-container {
+    background-color: var(--md-sys-color-surface-container-highest) !important;
+    border-color: transparent !important;
+    border-radius: var(--md-sys-shape-corner-full) !important;
+    box-shadow: none !important;
+
+    &:focus-within {
+        outline: 2px solid var(--md-sys-color-outline);
+        outline-offset: -2px;
+    }
+
+    .o_input {
+        background-color: transparent;
+    }
+}
+
+// == Order complete (feedback) screen: summary as a card, M3 button row
+.pos .feedback-screen {
+    background-color: var(--md-sys-color-surface) !important;
+
+    .feedback-summary {
+        width: #{"min(36rem, 90%)"} !important;
+        // Shrinks with the screen (Odoo fits the amount to it) so the buttons stay visible at 768px.
+        min-height: 0;
+        flex: 1 1 auto;
+        margin-block: 1rem;
+        padding: 1rem 1.5rem;
+        border-radius: var(--md-sys-shape-corner-extra-large);
+        background-color: var(--md-sys-color-surface-container-low) !important;
+    }
+
+    .amount-paid {
+        font-weight: 500 !important;
+        color: var(--md-sys-color-on-surface-variant);
+    }
+
+    .btn {
+        border-radius: var(--md-sys-shape-corner-full) !important;
+    }
+
+    .btn-secondary {
+        border-color: transparent;
+        background-color: var(--md-sys-color-secondary-container);
+        color: var(--md-sys-color-on-secondary-container);
+    }
+
+    // The big continue / new-order CTA: extra-large rounded rect, not a pill
+    .validation {
+        border-radius: var(--md-sys-shape-corner-extra-large) !important;
+        font-size: var(--md-sys-typescale-title-large-size);
+    }
+}

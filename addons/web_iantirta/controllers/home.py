@@ -27,7 +27,13 @@ class Home(HomeController):
         '/scoped_app/<path:subpath>'
     ])
     def web_client(self, s_action=None, **kw):
-        return super().web_client(s_action=s_action, **kw)
+        response = super().web_client(s_action=s_action, **kw)
+        # Settings' live home preview frames the web client from the same origin. Odoo sends DENY;
+        # SAMEORIGIN (as Odoo does for its own framed pages) still blocks every other site.
+        if kw.get('md_home_preview') and response.headers.get('X-Frame-Options') == 'DENY':
+            response.headers['X-Frame-Options'] = 'SAMEORIGIN'
+            response.headers['Content-Security-Policy'] = "frame-ancestors 'self'"
+        return response
 
     def _login_redirect(self, uid, redirect=None):
         return _get_login_redirect_url(uid, redirect)

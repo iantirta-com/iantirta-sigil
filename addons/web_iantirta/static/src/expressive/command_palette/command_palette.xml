@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-inherit="web.CommandPalette" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('o_command_palette_search')]" position="after">
+            <div class="o_md_cmdk_chips d-flex gap-2 px-3 pb-2 overflow-auto flex-shrink-0" role="tablist" aria-label="Search in">
+                <t t-foreach="this.mdNamespaces" t-as="ns" t-key="ns.ns">
+                    <button type="button" role="tab" class="o_md_cmdk_chip"
+                        t-att-class="{ active: this.state.namespace === ns.ns }"
+                        t-att-aria-selected="this.state.namespace === ns.ns ? 'true' : 'false'"
+                        t-on-click="() => this.mdSwitchNamespace(ns.ns)">
+                        <i t-if="this.state.namespace === ns.ns" class="oi" data-icon="check" aria-hidden="true"/>
+                        <kbd t-if="ns.prefix" t-out="ns.prefix"/>
+                        <t t-out="ns.label"/>
+                    </button>
+                </t>
+            </div>
+        </xpath>
+        <xpath expr="//span[hasclass('o_command_name')]" position="replace">
+            <t t-set="mdItem" t-value="this.mdItem(command)"/>
+            <span class="o_md_cmdk_label d-flex align-items-center min-w-0">
+                <img t-if="mdItem.icon" class="o_md_cmdk_lead o_md_cmdk_lead_img" t-att-src="mdItem.icon" alt=""/>
+                <span t-elif="mdItem.symbol" class="o_md_cmdk_lead" aria-hidden="true">
+                    <i class="oi" t-att-data-icon="mdItem.symbol"/>
+                </span>
+                <span t-if="mdItem.headline" class="o_command_name d-flex flex-column min-w-0" t-att-title="command.name">
+                    <span class="o_md_cmdk_headline text-ellipsis" t-out="mdItem.headline"/>
+                    <span class="o_md_cmdk_support text-ellipsis" t-out="mdItem.support"/>
+                </span>
+                <span t-else="" class="o_command_name text-ellipsis" t-att-title="command.name" t-out="command.text"/>
+            </span>
+        </xpath>
+    </t>
+
+</templates>

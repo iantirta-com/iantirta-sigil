@@ -1,0 +1,247 @@
+// = PX expression: micro-interactions (checkbox, switch, radio, chips, stars, loading buttons, selection)
+// ============================================================================
+// Transitions (not animations) wherever possible: they only run on a state
+// change, so a page full of checked boxes doesn't replay on load.
+// Checkbox / switch / radio marks are ::after on the <input>: Chromium and
+// WebKit render them on appearance:none inputs, Firefox doesn't, so Firefox
+// keeps Bootstrap's background images (the @supports below).
+// ponytail: drop the @supports once Firefox renders pseudo-elements on inputs.
+$-expr-icon-font: 'Material Symbols Outlined';
+
+@supports not (-moz-appearance: none) {
+    .o_md_expressive {
+        // = Checkbox: the check / dash wipes in left to right (the short arm first)
+        // Bootstrap's own centred mark on an untransformed ::after that covers the
+        // box, so it snaps to pixels with the box. (A rotated, drawn L snapped on
+        // its own and sat up to 2px off-centre.)
+        .form-check-input[type="checkbox"]:not(.form-switch *) {
+            position: relative;
+            // The box itself springs a little on press.
+            transition: scale var(--md-sys-motion-spring-fast-spatial), background-color var(--md-sys-motion-spring-fast-effects),
+                border-color var(--md-sys-motion-spring-fast-effects), box-shadow var(--md-sys-motion-spring-fast-effects);
+
+            &:checked,
+            &:indeterminate {
+                background-image: none;
+            }
+
+            &::after {
+                content: "";
+                position: absolute;
+                inset: 0;
+                background: escape-svg($form-check-input-checked-bg-image) center / contain no-repeat;
+                clip-path: inset(0 100% 0 0);
+                // Unchecking: wipes out quickly.
+                transition: clip-path var(--md-sys-motion-spring-fast-effects-duration) ease-in;
+            }
+
+            &:checked::after,
+            &:indeterminate::after {
+                clip-path: inset(0);
+                transition: clip-path 200ms cubic-bezier(.05, .7, .1, 1);
+            }
+
+            &:indeterminate::after {
+                background-image: escape-svg($form-check-input-indeterminate-bg-image);
+            }
+
+            &:active:not(:disabled) {
+                scale: .85;
+            }
+        }
+
+        // = Radio: M3 ring + inner dot that springs in
+        .form-check-input[type="radio"] {
+            position: relative;
+            transition: border-color var(--md-sys-motion-spring-fast-effects);
+
+            &:checked {
+                border-color: $o-brand-primary;
+                background-color: transparent;
+                background-image: none;
+            }
+
+            &::after {
+                content: "";
+                position: absolute;
+                inset: 0;
+                margin: auto;
+                width: 50%;
+                height: 50%;
+                border-radius: 50%;
+                background-color: $o-brand-primary;
+                scale: 0;
+                transition: scale var(--md-sys-motion-spring-fast-spatial);
+            }
+
+            &:checked::after {
+                scale: 1;
+            }
+
+            &:active:not(:disabled)::after {
+                scale: .6;
+            }
+        }
+
+        // = Switch (form boolean_toggle, sized by fields.scss): ✓ / ✕ in the handle
+        // The handle is fields.scss' background image; the icon rides on top of
+        // it with the same spring and rotates in. M3: with icons, the off handle is 24px.
+        .o_form_view .o_boolean_toggle.form-switch:not(.o_list_renderer *) .form-check-input {
+            position: relative;
+
+            &:not(:checked):not(:active) {
+                background-image: escape-svg(url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-14 -14 28 28'><circle r='12' fill='#{md-color('outline')}'/></svg>"));
+            }
+
+            &::after {
+                content: "close";
+                position: absolute;
+                top: 50%;
+                left: 14px;
+                width: 16px;
+                height: 16px;
+                margin: -8px 0 0 -8px;
+                font: 16px / 1 $-expr-icon-font;
+                font-variation-settings: 'wght' 600;
+                text-align: center;
+                color: var(--md-sys-color-surface-container-highest);
+                rotate: 0deg;
+                transition: translate var(--md-sys-motion-spring-fast-spatial), rotate var(--md-sys-motion-spring-default-spatial),
+                    color var(--md-sys-motion-spring-fast-effects);
+            }
+
+            &:checked::after {
+                content: "check";
+                translate: 20px 0;
+                rotate: 360deg;
+                color: $o-brand-primary;
+            }
+        }
+
+        // = Chips: selection badges and search facets are M3E selected filter
+        // chips: square-ish when selected, round otherwise; a check slides in.
+        .o_selection_badge.btn {
+            --#{$prefix}btn-border-radius: 16px;
+            display: inline-flex;
+            align-items: center;
+            border-radius: 16px;
+            transition: border-radius var(--md-sys-motion-spring-fast-spatial), background-color var(--md-sys-motion-spring-fast-effects),
+                color var(--md-sys-motion-spring-fast-effects), padding var(--md-sys-motion-spring-fast-spatial);
+
+            &::before {
+                content: "check";
+                flex: none;
+                overflow: hidden;
+                width: 0;
+                font: 18px / 1 $-expr-icon-font;
+                opacity: 0;
+                translate: -8px 0;
+                transition: width var(--md-sys-motion-spring-fast-spatial), translate var(--md-sys-motion-spring-fast-spatial),
+                    opacity var(--md-sys-motion-spring-fast-effects);
+            }
+
+            &.active {
+                border-radius: var(--md-sys-shape-corner-small);
+
+                &::before {
+                    width: 22px;
+                    opacity: 1;
+                    translate: 0;
+                }
+            }
+        }
+
+    }
+}
+
+@keyframes md-expr-pop {
+    40% { scale: 1.35; }
+}
+
+.o_md_expressive {
+    // = Stars (priority, favorites): the fill pops with a spring. Only while
+    // hovered / focused, i.e. when it's the user toggling it, not on load.
+    :is(.o_priority, .o_favorite):is(:hover, :focus-within) .oi-filled,
+    .o_priority_star.oi-filled:is(:hover, :focus) {
+        animation: md-expr-pop var(--md-sys-motion-spring-default-spatial);
+    }
+
+    .o_priority_star, .o_favorite .oi {
+        transition: font-variation-settings var(--md-sys-motion-spring-fast-effects), color var(--md-sys-motion-spring-fast-effects);
+    }
+
+    // = Loading buttons: the clicked button (o_md_clicked, expression.js) shows
+    // an M3E loading indicator while Odoo keeps it disabled for the RPC.
+    .btn.o_md_clicked:disabled,
+    .btn.o_btn_loading {
+        position: relative;
+        -webkit-text-fill-color: transparent;
+
+        &::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            width: 1.5em;
+            height: 1.5em;
+            margin: auto;
+            background-color: currentColor;
+            clip-path: polygon(#{md-shape('soft-burst')});
+            animation: md-loading-morph 4550ms infinite;
+        }
+
+        .o_btn_loading_spinner {
+            display: none;
+        }
+    }
+
+    // = Selection morph: selected cards and rows round their corners with a spring.
+    .o_kanban_renderer .o_kanban_record:not(.o_kanban_ghost, .o-kanban-button-new) {
+        transition: --md-kanban-layer var(--md-sys-motion-spring-fast-effects),
+            box-shadow var(--md-sys-motion-spring-fast-effects),
+            background-color var(--md-sys-motion-spring-fast-effects),
+            transform var(--md-sys-motion-spring-default-spatial),
+            scale var(--md-sys-motion-spring-default-spatial),
+            border-radius var(--md-sys-motion-spring-default-spatial);
+
+        &.o_record_selected {
+            --Card-border-radius-top: var(--md-sys-shape-corner-extra-large);
+            --Card-border-radius-bottom: var(--md-sys-shape-corner-extra-large);
+        }
+    }
+
+    // Rows: the start / end cells carry the row's corners (24px = half the 48px row).
+    .o_list_renderer .o_list_table > tbody > .o_data_row {
+        // Only the selection morph (radius) animates both ways; hover layers don't (see list.scss).
+        > td:first-child, > td:last-child {
+            transition: border-radius var(--md-sys-motion-spring-default-spatial);
+        }
+        &.o_data_row_selected > td:first-child, &.o_data_row_selected > td:last-child {
+            transition: box-shadow var(--md-sys-motion-spring-fast-effects), background-color var(--md-sys-motion-spring-fast-effects),
+                border-radius var(--md-sys-motion-spring-default-spatial);
+        }
+
+        &.o_data_row_selected {
+            > td:first-child {
+                border-start-start-radius: 24px;
+                border-end-start-radius: 24px;
+            }
+
+            > td:last-child {
+                border-start-end-radius: 24px;
+                border-end-end-radius: 24px;
+            }
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .o_md_expressive {
+        :is(.o_priority, .o_favorite) .oi-filled {
+            animation: none !important;
+        }
+
+        .btn.o_md_clicked:disabled::after, .btn.o_btn_loading::after {
+            animation-duration: 12s;
+        }
+    }
+}

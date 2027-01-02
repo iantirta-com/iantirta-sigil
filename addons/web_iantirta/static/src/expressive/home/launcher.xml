@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="web_iantirta.Launcher">
+        <div class="o_md_launcher" t-att-data-md-home-bg="this.home.bg" t-att-data-md-home-img="this.home.img" t-att-data-md-icon-shape="this.home.shape"
+            t-att-data-md-icon-size="this.home.size" t-att-data-md-names="this.home.names" t-att-style="this.home.style">
+            <div class="o_md_launcher_deco" aria-hidden="true">
+                <span class="o_md_launcher_blob o_md_launcher_blob_1"/>
+                <span class="o_md_launcher_blob o_md_launcher_blob_2"/>
+                <span class="o_md_launcher_blob o_md_launcher_blob_3"/>
+            </div>
+            <button t-if="this.designer.canEdit" type="button" t-ref="this.designRef" class="o_md_home_design_btn"
+                title="Design home screen" aria-label="Design home screen" t-on-click="this.designer.open">
+                <i class="oi" data-icon="edit" aria-hidden="true"/>
+            </button>
+            <div class="o_md_launcher_body">
+                <div class="o_md_launcher_header">
+                    <HomeHeader/>
+                </div>
+                <div t-if="this.showSearch" class="o_md_launcher_search" role="search">
+                    <i class="oi" data-icon="search" aria-hidden="true"/>
+                    <input type="search" t-ref="this.searchRef" class="o_md_launcher_search_input"
+                        placeholder="Search apps and menus" aria-label="Search apps and menus" aria-haspopup="dialog" autocomplete="off"
+                        t-on-focus="this.openSearch" t-on-click="this.openSearch" t-on-input="this.openSearch"/>
+                </div>
+                <RecordRows place="'top'"/>
+                <RecordRows place="'side'"/>
+                <ul class="o_md_launcher_apps list-unstyled" aria-label="Apps">
+                    <li t-foreach="this.apps" t-as="app" t-key="app.id" class="o_md_launcher_app" t-att-style="'--md-launcher-i: ' + app_index">
+                        <a t-att-href="'/sigil/' + (app.actionPath or 'action-' + app.actionID)" t-att-data-menu-xmlid="app.xmlid"
+                            t-on-click.prevent="() => this.openApp(app)">
+                            <img t-if="app.webIconData" class="o_md_launcher_icon" t-att-src="app.webIconData" alt=""/>
+                            <span t-else="" class="o_md_launcher_icon" t-att-style="this.iconStyle(app)">
+                                <i class="oi" t-att-data-icon="app.webIcon.split(',')[0]"/>
+                            </span>
+                            <span class="o_md_launcher_label" t-out="app.name"/>
+                        </a>
+                    </li>
+                </ul>
+                <RecordRows place="'bottom'"/>
+            </div>
+        </div>
+    </t>
+
+</templates>

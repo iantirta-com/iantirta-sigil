@@ -1,0 +1,66 @@
+// = M3 Expressive loading indicator
+// ============================================================================
+// Odoo's "Loading…" pill becomes a 48px tonal circle whose 38px active indicator
+// morphs through the M3 sequence while rotating. Odoo's show/hide logic and
+// markup are untouched; the "Loading…" text stays for screen readers (font-size 0).
+$-loading-shapes: ('soft-burst', 'cookie-9', 'pentagon', 'pill', 'sunny', 'cookie-4', 'oval');
+$-loading-count: length($-loading-shapes);
+$-loading-step: 650ms; // M3 morph interval
+
+// One spring per morph; 7 steps x 720/7deg = two turns per cycle, so it loops seamlessly.
+@keyframes md-loading-morph {
+    @for $-i from 0 through $-loading-count {
+        #{percentage($-i / $-loading-count)} {
+            clip-path: polygon(#{md-shape(nth($-loading-shapes, $-i % $-loading-count + 1))});
+            rotate: #{$-i * 720 / $-loading-count}deg;
+            animation-timing-function: var(--md-sys-motion-spring-fast-spatial-easing, cubic-bezier(.34, 1.4, .64, 1));
+        }
+    }
+}
+
+@keyframes md-loading-spin {
+    to { rotate: 360deg; }
+}
+
+.o_loading_indicator_wrap .o_loading_indicator {
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    padding: 0 !important; // Odoo's py-1/px-3/border/bg-view utilities are !important
+    border: 0 !important;
+    border-radius: 50% !important;
+    background-color: var(--md-sys-color-secondary-container) !important;
+    font-size: 0;
+
+    .spinner-border {
+        width: 38px;
+        height: 38px;
+        border: 0;
+        animation: md-loading-spin 4666ms linear infinite;
+
+        &::before {
+            content: "";
+            display: block;
+            height: 100%;
+            background-color: $o-brand-primary;
+            clip-path: polygon(#{md-shape(nth($-loading-shapes, 1))});
+            animation: md-loading-morph $-loading-step * $-loading-count infinite;
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    // Odoo's `transition: all .2s` would still scale the pill in/out.
+    .o_loading_indicator_wrap .o_loading_indicator {
+        transition: opacity 100ms linear;
+    }
+
+    .o_loading_indicator_wrap .o_loading_indicator .spinner-border {
+        animation-duration: 12s;
+
+        &::before {
+            animation: none;
+            clip-path: polygon(#{md-shape('cookie-9')});
+        }
+    }
+}

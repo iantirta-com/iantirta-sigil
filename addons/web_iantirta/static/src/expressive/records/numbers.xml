@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="web_iantirta.NumberCards">
+        <ul class="o_md_num_list list-unstyled">
+            <li t-foreach="this.cards" t-as="card" t-key="card.key">
+                <button type="button" class="o_md_num_card" t-att-data-key="card.key" t-att-aria-busy="card.wait ? 'true' : 'false'"
+                    t-att-title="card.hint" t-on-click="() => this.open(card)">
+                    <span class="o_md_num_label" t-out="card.label"/>
+                    <span class="o_md_num_value"><t t-if="!card.wait" t-out="card.value"/></span>
+                    <span class="o_md_num_line" t-att-data-tone="card.tone"><t t-if="!card.wait" t-out="card.line"/></span>
+                    <!-- .o_app: the app grid's own icon shape. -->
+                    <span t-if="card.app?.webIconData" class="o_app o_md_num_icon"><img class="o_app_icon" t-att-src="card.app.webIconData" alt=""/></span>
+                </button>
+            </li>
+        </ul>
+    </t>
+
+</templates>

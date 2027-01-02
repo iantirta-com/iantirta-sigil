@@ -1,27 +1,91 @@
-// M3 system tokens. The dark bundles compile this with $m3-scheme: 'dark'.
+// M3 system tokens. The dark bundles compile this with $md-scheme: 'dark'.
+// Contrast levels (per user, body.o_md_contrast_medium/high, server-side): the palette's
+// '<scheme>-medium' / '<scheme>-high' roles; palettes saved before contrast levels have none.
 :root {
-    color-scheme: #{$m3-scheme};
+    color-scheme: #{$md-scheme};
 
-    @each $-role, $-color in $m3-colors {
-        --m3-sys-color-#{$-role}: #{$-color};
+    @each $-role, $-color in $md-colors {
+        --md-sys-color-#{$-role}: #{$-color};
     }
 
-    @each $-name, $-size in $m3-shape-corners {
-        --m3-sys-shape-corner-#{$-name}: #{$-size};
+    @each $-name, $-size in $md-shape-corners {
+        --md-sys-shape-corner-#{$-name}: #{$-size};
     }
 
-    --m3-ref-typeface-plain: #{inspect($o-font-family-sans-serif)};
-    @each $-style, $-values in $m3-type-scale {
+    --md-ref-typeface-plain: #{inspect($o-font-family-sans-serif)};
+    @each $-style, $-values in $md-type-scale {
         $-weight: nth($-values, 3);
-        --m3-sys-typescale-#{$-style}-font: var(--m3-ref-typeface-plain);
-        --m3-sys-typescale-#{$-style}-size: #{nth($-values, 1)};
-        --m3-sys-typescale-#{$-style}-line-height: #{nth($-values, 2)};
-        --m3-sys-typescale-#{$-style}-weight: #{$-weight};
-        --m3-sys-typescale-#{$-style}-tracking: #{nth($-values, 4)};
-        --m3-sys-typescale-emphasized-#{$-style}-weight: #{if($-weight == 400, 500, 700)};
+        --md-sys-typescale-#{$-style}-font: var(--md-ref-typeface-plain);
+        --md-sys-typescale-#{$-style}-size: calc(#{nth($-values, 1)} * var(--md-text-scale, 1));
+        --md-sys-typescale-#{$-style}-line-height: calc(#{nth($-values, 2)} * var(--md-text-scale, 1));
+        --md-sys-typescale-#{$-style}-weight: #{$-weight};
+        --md-sys-typescale-#{$-style}-tracking: #{nth($-values, 4)};
+        --md-sys-typescale-emphasized-#{$-style}-weight: #{if($-weight == 400, 500, 700)};
     }
 
-    @each $-state, $-opacity in $m3-state-opacities {
-        --m3-sys-state-#{$-state}-state-layer-opacity: #{$-opacity};
+    @each $-state, $-opacity in $md-state-opacities {
+        --md-sys-state-#{$-state}-state-layer-opacity: #{$-opacity};
+    }
+}
+
+// Text size (per user, body.o_md_text_small/large, server-side): the M3 type scale above, and Odoo's own
+// sizes through the root font size (its rem spacing follows). On the root: the tokens are declared there.
+:root:has(> body.o_md_text_small) {
+    --md-text-scale: 0.9375;
+    font-size: 15px;
+}
+:root:has(> body.o_md_text_large) {
+    --md-text-scale: 1.125;
+    font-size: 18px;
+}
+
+@each $-level in ('medium', 'high') {
+    $-roles: map-get(map-get($md-palettes, $md-edition), '#{$md-scheme}-#{$-level}');
+    @if $-roles {
+        .o_md_contrast_#{$-level} {
+            @each $-role, $-color in $-roles {
+                --md-sys-color-#{$-role}: #{$-color};
+            }
+        }
+    }
+}
+
+// Colours compiled into Bootstrap/Odoo rules ignore the tokens above: re-point the readable ones.
+.o_md_contrast_medium, .o_md_contrast_high {
+    --#{$prefix}body-color: var(--md-sys-color-on-surface);
+    --#{$prefix}secondary-color: var(--md-sys-color-on-surface-variant);
+    --#{$prefix}border-color: var(--md-sys-color-outline-variant);
+    --#{$prefix}heading-color: var(--md-sys-color-on-surface);
+    --md-brand-bg: var(--md-sys-color-primary);
+    --md-brand-fg: var(--md-sys-color-on-primary);
+    color: var(--md-sys-color-on-surface);
+
+    .text-muted {
+        color: var(--md-sys-color-on-surface-variant) !important;
+    }
+
+    @each $-name, $-bg, $-fg in (('primary', 'primary', 'on-primary'), ('secondary', 'secondary-container', 'on-secondary-container')) {
+        .btn-#{$-name} {
+            $-hover: color-mix(in srgb, var(--md-sys-color-#{$-bg}) 92%, var(--md-sys-color-#{$-fg}));
+            --#{$prefix}btn-bg: var(--md-sys-color-#{$-bg});
+            --#{$prefix}btn-border-color: var(--md-sys-color-#{$-bg});
+            --#{$prefix}btn-color: var(--md-sys-color-#{$-fg});
+            --#{$prefix}btn-hover-bg: #{$-hover};
+            --#{$prefix}btn-hover-border-color: #{$-hover};
+            --#{$prefix}btn-hover-color: var(--md-sys-color-#{$-fg});
+            --#{$prefix}btn-active-bg: #{$-hover};
+            --#{$prefix}btn-active-border-color: #{$-hover};
+            --#{$prefix}btn-active-color: var(--md-sys-color-#{$-fg});
+        }
+    }
+
+    // Read-only and empty labels are dimmed to 76%: full strength here.
+    .o_form_view .o_form_label:is(.o_form_label_empty, .o_form_label_false, .o_form_label_readonly) {
+        color: var(--md-sys-color-on-surface-variant);
+    }
+
+    .form-check-input:checked {
+        border-color: var(--md-sys-color-primary);
+        background-color: var(--md-sys-color-primary);
     }
 }

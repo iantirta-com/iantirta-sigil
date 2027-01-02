@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="web_iantirta.LooksPanel">
+        <section class="o_md_designer_section">
+            <h3 class="o_md_designer_section_title">Ready-made looks</h3>
+            <p class="o_md_designer_help text-muted small">Background, colours, icons and sign-in page in one click. Your texts, images and home sections stay as they are.</p>
+            <div class="o_md_tiles o_md_looks" data-kind="background" role="group" aria-label="Ready-made looks">
+                <button t-foreach="this.state.cards" t-as="card" t-key="card_index" type="button" class="o_md_tile o_md_look"
+                    t-att-aria-pressed="this.isOn(card) ? 'true' : 'false'" t-att-aria-checked="this.isOn(card) ? 'true' : 'false'"
+                    t-on-click="() => this.pick(card)">
+                    <span class="o_md_look_box" aria-hidden="true" t-att-style="card.style">
+                        <span class="o_md_tile_thumb" t-att-data-md-home-bg="card.values.md_home_bg" t-att-style="card.art"><span/><span/><span/><span/></span>
+                        <span class="o_md_look_icons" t-att-data-shape="card.values.md_home_icon_shape" t-att-data-size="card.values.md_home_icon_size"><i/><i/><i/></span>
+                    </span>
+                    <span class="o_md_tile_label" t-out="card.name"/>
+                </button>
+            </div>
+        </section>
+    </t>
+
+</templates>

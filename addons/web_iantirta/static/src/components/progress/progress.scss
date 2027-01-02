@@ -1,0 +1,72 @@
+// = M3 Expressive linear wavy progress
+// ============================================================================
+// .progress-bar keeps Odoo's width and color (decorations: bg-success, ...), but
+// paints nothing itself (background-clip: text, no text). Instead:
+//   ::before  the active indicator: its color, masked by a drifting sine wave
+//   ::after   the flat remaining track, after a gap, ending on the stop dot
+// Kanban column bars (.o_column_progress) are the kanban area's.
+$-progress-height: 12px;
+$-progress-stroke: 4px;
+$-progress-gap: 4px;
+$-progress-wavelength: 40px;
+
+@keyframes md-progress-wave {
+    to { mask-position: $-progress-wavelength 0; }
+}
+
+.progress:not(.o_column_progress) {
+    --#{$prefix}progress-height: #{$-progress-height};
+    --#{$prefix}progress-bg: transparent;
+    --md-progress-color: #{$progress-bar-bg};
+    container-type: inline-size; // 100cqw = whole track, for ::after
+    overflow: hidden;
+
+    .progress-bar {
+        position: relative;
+        overflow: visible;
+        -webkit-background-clip: text;
+        background-clip: text;
+
+        &::before, &::after {
+            content: "";
+            position: absolute;
+        }
+
+        &::before {
+            inset: 0;
+            background-color: inherit;
+            // One period of a 3px-amplitude sine (4px round stroke), drawn past both
+            // tile edges so tiles join seamlessly. Literal url(): Odoo rewrites url($var).
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='12'%3E%3Cpath d='M-20 6Q-10 12 0 6T20 6T40 6T60 6' fill='none' stroke='black' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / #{$-progress-wavelength} 100% repeat-x;
+            animation: md-progress-wave 2s linear infinite;
+        }
+
+        &::after {
+            top: ($-progress-height - $-progress-stroke) / 2;
+            left: calc(100% + #{$-progress-gap});
+            width: calc(100cqw - 100% - #{$-progress-gap});
+            height: $-progress-stroke;
+            border-radius: $-progress-stroke;
+            background:
+                radial-gradient(circle at calc(100% - #{$-progress-stroke / 2}) 50%, var(--md-progress-color) #{$-progress-stroke / 2}, transparent 0),
+                var(--md-sys-color-secondary-container);
+        }
+    }
+
+    @each $-color, $-value in $theme-colors {
+        .progress-bar.bg-#{$-color} {
+            --md-progress-color: var(--#{$prefix}#{$-color});
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .progress:not(.o_column_progress) .progress-bar::before {
+        top: ($-progress-height - $-progress-stroke) / 2;
+        bottom: auto;
+        height: $-progress-stroke;
+        border-radius: $-progress-stroke;
+        mask: none;
+        animation: none;
+    }
+}

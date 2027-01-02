@@ -4,11 +4,11 @@
 /// dark surfaces.
 ///
 
-$-m3-tag-bg: ();
-$-m3-tag-text: ();
+$-md-tag-bg: ();
+$-md-tag-text: ();
 @each $-color in $o-colors-border {
-    $-m3-tag-bg: append($-m3-tag-bg, mix($-color, $o-view-background-color, 30%), comma);
-    $-m3-tag-text: append($-m3-tag-text, mix($-color, $o-gray-900, 40%), comma);
+    $-md-tag-bg: append($-md-tag-bg, mix($-color, $o-view-background-color, 30%), comma);
+    $-md-tag-text: append($-md-tag-text, mix($-color, $o-gray-900, 40%), comma);
 }
-$o-colors-bg-subtle: $-m3-tag-bg;
-$o-colors-text-emphasis: $-m3-tag-text;
+$o-colors-bg-subtle: $-md-tag-bg;
+$o-colors-text-emphasis: $-md-tag-text;

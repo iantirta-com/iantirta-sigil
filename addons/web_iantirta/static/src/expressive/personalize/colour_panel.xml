@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="web_iantirta.ColourPanel">
+        <div class="o_md_colour_panel">
+        <section class="o_md_designer_section">
+            <h3 class="o_md_designer_section_title">Colours</h3>
+            <p class="o_md_designer_help text-muted small">The whole backend takes the colours you pick, light and dark. Applied for everyone when you save.</p>
+            <button type="button" class="btn btn-primary o_md_colour_surprise mb-3" t-on-click="() => this.surprise()">
+                <i class="oi" data-icon="shuffle" aria-hidden="true"/> Surprise me
+            </button>
+            <t t-foreach="this.state.groups" t-as="group" t-key="group_index">
+                <h4 class="o_md_colour_group_title" t-out="group.title"/>
+                <div class="o_md_colour_cards">
+                    <t t-foreach="group.cards" t-as="card" t-key="card_index">
+                        <t t-call="web_iantirta.ColourCard"/>
+                    </t>
+                </div>
+            </t>
+        </section>
+        <section t-if="this.showWallpaper and this.state.wallpaper.length" class="o_md_designer_section">
+            <h3 class="o_md_designer_section_title">From your wallpaper</h3>
+            <div class="o_md_colour_cards o_md_colour_wallpaper">
+                <t t-foreach="this.state.wallpaper" t-as="card" t-key="card_index">
+                    <t t-call="web_iantirta.ColourCard"/>
+                </t>
+            </div>
+        </section>
+        <section t-if="this.state.logo.length" class="o_md_designer_section">
+            <h3 class="o_md_designer_section_title">From your logo</h3>
+            <div class="o_md_colour_cards o_md_colour_logo">
+                <t t-foreach="this.state.logo" t-as="card" t-key="card_index">
+                    <t t-call="web_iantirta.ColourCard"/>
+                </t>
+            </div>
+        </section>
+        <section class="o_md_designer_section">
+            <h3 class="o_md_designer_section_title">Custom colour</h3>
+            <label class="o_md_colour_custom">
+                <input type="color" class="o_md_colour_input" t-att-value="this.state.custom" t-on-input="this.onCustom"/>
+                <span class="o_md_colour_custom_hex" t-out="this.state.custom"/>
+            </label>
+            <button type="button" class="btn btn-secondary o_md_colour_reset mt-3" t-on-click="() => this.choose(null)">Reset to Sigil colours</button>
+        </section>
+        </div>
+    </t>
+
+    <t t-name="web_iantirta.ColourCard">
+        <button type="button" class="o_md_colour_card" t-att-aria-pressed="this.state.selected === card.seed ? 'true' : 'false'"
+            t-att-data-seed="card.seed or ''" t-on-click="() => this.choose(card.seed)">
+            <span class="o_md_colour_swatch">
+                <span t-foreach="card.tones" t-as="tone" t-key="tone_index" t-att-style="'background:' + tone"/>
+            </span>
+            <span class="o_md_colour_name" t-out="card.name"/>
+        </button>
+    </t>
+
+</templates>

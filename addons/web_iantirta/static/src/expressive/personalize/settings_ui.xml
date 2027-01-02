@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="web_iantirta.ChoiceTiles">
+        <!-- kind "switch": a two-choice selection as a switch (on = the second choice). -->
+        <div t-if="this.props.kind === 'switch'" class="o-checkbox form-check o_boolean_toggle form-switch">
+            <input type="checkbox" class="form-check-input" role="switch" t-att-id="this.props.id" t-att-disabled="this.props.readonly"
+                t-att-checked="this.value === this.options[1][0]" t-on-change="(ev) => this.select(this.options[ev.target.checked ? 1 : 0][0])"/>
+        </div>
+        <div t-else="" class="o_md_tiles" t-att-data-kind="this.props.kind" role="radiogroup">
+            <button t-foreach="this.options" t-as="option" t-key="option[0]" type="button" role="radio"
+                class="o_md_tile" t-att-data-value="option[0]"
+                t-att-aria-checked="option[0] === this.value ? 'true' : 'false'"
+                t-att-tabindex="option[0] === this.value ? 0 : -1" t-att-disabled="this.props.readonly"
+                t-on-click="() => this.select(option[0])" t-on-keydown="(ev) => this.onKeydown(ev, option_index)">
+                <span t-if="this.props.kind !== 'segmented'" class="o_md_tile_thumb" aria-hidden="true"
+                    t-att-data-md-home-bg="option[0]" t-att-data-md-icon-shape="option[0]">
+                    <span/><span/><span/><span/>
+                </span>
+                <i t-if="this.props.kind === 'segmented' and option[0] === this.value" class="oi" data-icon="check" aria-hidden="true"/>
+                <span class="o_md_tile_label" t-out="option[1]"/>
+            </button>
+        </div>
+    </t>
+
+    <t t-name="web_iantirta.Slider">
+        <div class="o_md_slider">
+            <input type="range" class="form-range" t-att-id="this.props.id" t-att-min="this.props.min"
+                t-att-max="this.props.max" t-att-step="this.props.step" t-att-value="this.value"
+                t-att-disabled="this.props.readonly" t-on-input="this.onInput"/>
+            <output class="o_md_slider_value" t-out="this.value + this.props.unit"/>
+        </div>
+    </t>
+
+    <t t-name="web_iantirta.HomeFrame">
+        <div class="o_md_home_preview" data-device="phone" t-att-aria-busy="this.state.ready ? 'false' : 'true'">
+            <iframe t-ref="this.frameRef" class="o_md_home_preview_frame" src="/sigil/action-menu?md_home_preview=1" loading="lazy"
+                t-att-title="this.label" t-att-style="this.frameStyle" inert="" tabindex="-1"/>
+        </div>
+    </t>
+
+    <t t-name="web_iantirta.LoginPreviewFrame">
+        <div class="o_md_login_preview" t-ref="this.rootRef" t-att-data-device="this.props.device" t-att-aria-busy="this.state.ready ? 'false' : 'true'">
+            <iframe t-ref="this.frameRef" class="o_md_login_preview_frame" src="/web/login?md_login_preview=1" loading="lazy"
+                t-att-title="this.label" inert="" tabindex="-1"/>
+        </div>
+    </t>
+
+</templates>

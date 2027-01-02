@@ -13,7 +13,6 @@ patch(router, {
     },
 
     urlToState(urlObj) {
-        console.log("URL TO STATE PATCHED", urlObj);
         const { pathname, hash, search } = urlObj;
         const state = parseSearchQuery(search);
 

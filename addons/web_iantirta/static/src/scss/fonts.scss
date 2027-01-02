@@ -1,0 +1,11 @@
+// Roboto from the TTFs Odoo already ships (no new files, no CDN).
+// The url must start with a literal '/': Odoo rewrites urls starting with '#{' as relative.
+@each $-file, $-weight, $-style in ('Regular', 400, normal), ('Italic', 400, italic), ('Medium', 500, normal), ('Bold', 700, normal) {
+    @font-face {
+        font-family: 'Roboto';
+        src: url('/web/static/fonts/google/Roboto/Roboto-#{$-file}.ttf') format('truetype');
+        font-weight: $-weight;
+        font-style: $-style;
+        font-display: swap;
+    }
+}

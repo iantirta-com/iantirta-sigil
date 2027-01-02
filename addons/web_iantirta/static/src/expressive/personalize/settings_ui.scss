@@ -1,0 +1,337 @@
+// = Design mode widgets (settings_ui.js)
+// Reuses home_settings.scss: md-home-backgrounds and $md-home-icon-shapes.
+
+$-md-preview-mix: ('cookie-9', 'clover-4', 'soft-burst', 'cookie-6');
+
+// = Choice tiles (radio group)
+.o_md_tiles {
+    display: grid;
+    gap: 8px;
+    margin-top: 4px;
+
+    &[data-kind='background'] {
+        grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+    }
+    &[data-kind='shape'] {
+        grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+    }
+    &[data-kind='segmented'] {
+        display: inline-flex;
+        gap: 0;
+    }
+}
+
+.o_md_tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 8px 10px;
+    border: 1px solid var(--md-sys-color-outline-variant);
+    border-radius: var(--md-sys-shape-corner-large, 16px);
+    background: transparent;
+    color: var(--md-sys-color-on-surface-variant);
+    font-size: .8125rem;
+    line-height: 1.1rem;
+    transition: background-color var(--md-sys-motion-spring-fast-effects, 150ms), border-color var(--md-sys-motion-spring-fast-effects, 150ms);
+
+    &:hover:not(:disabled) {
+        background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
+    }
+    &:focus-visible {
+        outline: 2px solid var(--md-sys-color-primary);
+        outline-offset: 2px;
+    }
+    &[aria-checked='true'] {
+        border-color: var(--md-sys-color-primary);
+        box-shadow: inset 0 0 0 1px var(--md-sys-color-primary);
+        background: var(--md-sys-color-secondary-container);
+        color: var(--md-sys-color-on-secondary-container);
+        font-weight: 500;
+    }
+    // Hovered, the selected tile keeps its tonal fill (the plain hover above is more specific).
+    &[aria-checked='true']:hover:not(:disabled) {
+        background: color-mix(in srgb, var(--md-sys-color-on-secondary-container) 8%, var(--md-sys-color-secondary-container));
+    }
+}
+
+.o_md_tile_label {
+    max-width: 100%;
+    text-align: center;
+}
+
+// Thumbnails: the spans are free decoration, used per kind.
+.o_md_tile_thumb {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    isolation: isolate;
+    > span {
+        position: absolute;
+        display: none;
+    }
+}
+
+// Backgrounds: a 16:10 mini home, drawn with the home's own rules.
+[data-kind='background'] .o_md_tile_thumb {
+    @include md-home-backgrounds;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    border-radius: var(--md-sys-shape-corner-medium, 12px);
+    background: var(--md-sys-color-surface);
+    box-shadow: inset 0 0 0 1px var(--md-sys-color-outline-variant);
+    // The pattern's 96px tiles shrink to the thumbnail.
+    &[data-md-home-bg='pattern'] {
+        background-size: 24px 24px, 24px 24px, auto;
+        background-position: 0 0, 12px 12px, 0 0;
+    }
+    &[data-md-home-bg='dynamic'] {
+        > :nth-child(1) {
+            display: block;
+            width: 60%; aspect-ratio: 1; top: -22%; right: -14%;
+            clip-path: polygon(#{md-shape('cookie-9')});
+            background: color-mix(in srgb, var(--md-sys-color-primary-container) 70%, var(--md-sys-color-surface));
+        }
+        > :nth-child(2) {
+            display: block;
+            width: 46%; aspect-ratio: 1; bottom: -24%; left: -10%;
+            clip-path: polygon(#{md-shape('flower')});
+            background: color-mix(in srgb, var(--md-sys-color-tertiary-container) 70%, var(--md-sys-color-surface));
+        }
+    }
+    // Image: a little landscape in palette tones.
+    &[data-md-home-bg='image'] {
+        background: linear-gradient(var(--md-sys-color-primary-container), var(--md-sys-color-tertiary-container));
+        > :nth-child(1) {
+            display: block;
+            width: 18%; aspect-ratio: 1; top: 16%; right: 18%;
+            border-radius: 50%;
+            background: var(--md-sys-color-tertiary);
+        }
+        > :nth-child(2) {
+            display: block;
+            inset: auto -10% -30% -10%; height: 70%;
+            clip-path: polygon(0 100%, 30% 25%, 50% 60%, 72% 10%, 100% 100%);
+            background: var(--md-sys-color-primary);
+        }
+    }
+}
+
+// Shapes: the shape itself; "mix" shows four.
+[data-kind='shape'] .o_md_tile_thumb {
+    width: 40px;
+    height: 40px;
+    background: var(--md-sys-color-primary-container);
+    @each $-shape in $md-home-icon-shapes {
+        &[data-md-icon-shape='#{$-shape}'] {
+            clip-path: polygon(#{md-shape($-shape)});
+        }
+    }
+    &[data-md-icon-shape='mix'] {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 3px;
+        background: none;
+        > span {
+            position: static;
+            display: block;
+            background: var(--md-sys-color-primary-container);
+        }
+        @for $-i from 1 through 4 {
+            > :nth-child(#{$-i}) {
+                clip-path: polygon(#{md-shape(nth($-md-preview-mix, $-i))});
+            }
+        }
+    }
+}
+[data-kind='shape'] .o_md_tile[aria-checked='true'] .o_md_tile_thumb {
+    background: var(--md-sys-color-primary);
+    > span {
+        background: var(--md-sys-color-primary);
+    }
+}
+[data-kind='shape'] .o_md_tile[aria-checked='true'] .o_md_tile_thumb[data-md-icon-shape='mix'] {
+    background: none;
+}
+
+// Segmented button (M3): one outlined pill, the selected segment tonal with a check.
+[data-kind='segmented'] .o_md_tile {
+    flex-direction: row;
+    min-height: 40px;
+    padding: 0 16px;
+    border-radius: 0;
+    font-size: .875rem;
+    font-weight: 500;
+    + .o_md_tile {
+        margin-left: -1px;
+    }
+    &:first-child {
+        border-radius: 999px 0 0 999px;
+    }
+    &:last-child {
+        border-radius: 0 999px 999px 0;
+    }
+    &[aria-checked='true'] {
+        box-shadow: none;
+        border-color: var(--md-sys-color-outline);
+        z-index: 1;
+    }
+    .oi {
+        font-size: 18px;
+    }
+}
+
+// = Slider
+.o_md_slider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: 320px;
+
+    .form-range {
+        flex: 1;
+        accent-color: var(--md-sys-color-primary);
+        // M3 track: Bootstrap's grey one disappears on surface containers.
+        &::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 3px;
+            background: var(--md-sys-color-secondary-container);
+        }
+        &::-moz-range-track {
+            height: 6px;
+            border-radius: 3px;
+            background: var(--md-sys-color-secondary-container);
+        }
+        &::-moz-range-progress {
+            height: 6px;
+            border-radius: 3px;
+            background: var(--md-sys-color-primary);
+        }
+    }
+}
+.o_md_slider_value {
+    min-width: 3.5ch;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+    font-size: .8125rem;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+}
+
+// = Live home preview (settings_ui.js HomeFrame): the real home in an iframe at a phone's screen size,
+// scaled to its container (JS sets --md-preview-scale and the box size).
+.o_md_home_preview {
+    position: relative;
+
+    // The screen in a device-like rounded frame.
+    .o_md_home_preview_frame {
+        border-radius: 44px;
+        box-shadow: 0 0 0 10px var(--md-sys-color-surface-container-highest), 0 0 0 11px var(--md-sys-color-outline-variant);
+    }
+
+    // Loading: a soft pulse until the home inside says it is ready.
+    &[aria-busy='true'] .o_md_home_preview_frame {
+        opacity: 0;
+    }
+    &[aria-busy='true']::after {
+        content: "";
+        position: absolute;
+        inset: 12px;
+        border-radius: 44px;
+        background: var(--md-sys-color-surface-container-high);
+        animation: md-preview-pulse 1.2s ease-in-out infinite alternate;
+    }
+}
+
+@keyframes md-preview-pulse {
+    to { opacity: .4; }
+}
+
+.o_md_home_preview_frame {
+    position: absolute;
+    top: 12px; // the phone frame's ring sits outside the screen: keep it inside the box
+    left: 50%;
+    translate: -50% 0;
+    scale: var(--md-preview-scale, 1);
+    transform-origin: top center;
+    border: 0;
+    background: var(--md-sys-color-surface);
+    transition: opacity var(--md-sys-motion-spring-slow-effects, 300ms);
+}
+
+// = Live sign-in preview (login_preview.js): the real page in an iframe, scaled to fill the box.
+.o_md_login_preview {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    height: 100%;
+    border-radius: var(--md-sys-shape-corner-large, 16px);
+    background: var(--md-sys-color-surface-container);
+    box-shadow: inset 0 0 0 1px var(--md-sys-color-outline-variant);
+
+    &[aria-busy='true']::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: var(--md-sys-color-surface-container-high);
+        animation: md-preview-pulse 1.2s ease-in-out infinite alternate;
+    }
+
+    // A phone: a portrait box in the same device frame as the home's (the parent centres it).
+    &[data-device='phone'] {
+        width: auto;
+        height: calc(100% - 48px);
+        aspect-ratio: 390 / 844;
+        border-radius: 44px;
+        box-shadow: 0 0 0 10px var(--md-sys-color-surface-container-highest), 0 0 0 11px var(--md-sys-color-outline-variant);
+        &[aria-busy='true']::after {
+            border-radius: inherit;
+        }
+    }
+}
+.o_md_login_preview_frame {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: 0 0;
+    border: 0;
+    background: var(--md-sys-color-surface);
+}
+
+// A tile for "same as home": the two palette tones side by side.
+[data-kind='background'] .o_md_tile_thumb[data-md-home-bg='home'] {
+    background: linear-gradient(135deg, var(--md-sys-color-primary-container) 50%, var(--md-sys-color-tertiary-container) 50%);
+}
+
+// = Layout inside the designer sheet (class="o_md_settings")
+.o_md_settings {
+    .o_md_settings_group {
+        margin-top: 16px;
+        padding: 16px;
+        border-radius: var(--md-sys-shape-corner-large, 16px);
+        background: var(--md-sys-color-surface-container);
+    }
+    .o_md_settings_switch {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        min-height: 36px;
+        .o_field_boolean_toggle {
+            width: auto;
+            margin: 0;
+        }
+        label {
+            margin: 0;
+        }
+    }
+    .o_field_md_choice_tiles, .o_field_md_slider {
+        width: 100% !important;
+    }
+    .o_md_settings_switch :is(.o_field_boolean_toggle, .o_field_md_choice_tiles) {
+        width: auto !important;
+        flex: 0 0 auto;
+    }
+}

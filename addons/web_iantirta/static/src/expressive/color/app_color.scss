@@ -1,0 +1,53 @@
+// = Per-app dynamic color (app_color_service.js)
+// The service writes the app's --md-sys-color-* roles on .o_action_manager (+ .o_md_app_tinted).
+// Content surfaces Odoo compiles as literals are re-pointed at the same roles here, so they take
+// the tint too. With no app scheme the vars equal the compiled values: nothing changes.
+$-md-app-view-role: if($md-scheme == 'dark', 'surface-container-low', 'surface-container-lowest');
+$-md-app-card-role: if($md-scheme == 'dark', 'surface-container', 'surface-container-lowest');
+$-md-app-group-role: if($md-scheme == 'dark', 'surface-container', 'surface-container-low');
+$-md-app-tonal-hover: color-mix(in srgb, var(--md-sys-color-on-secondary-container) #{map-get($md-state-opacities, 'hover') * 100%}, var(--md-sys-color-secondary-container));
+$-md-app-tonal-pressed: color-mix(in srgb, var(--md-sys-color-on-secondary-container) #{map-get($md-state-opacities, 'pressed') * 100%}, var(--md-sys-color-secondary-container));
+
+.o_md_expressive .o_action_manager {
+    background-color: var(--md-sys-color-surface);
+
+    // Plain lists, not a rightmost :is(): Blink can't bucket :is(), so every element would try it.
+    .o_control_panel, .o_control_panel .breadcrumb, .o_form_statusbar,
+    .o-mail-ChatterContainer, .o-mail-Form-chatter, .o-mail-Chatter-top {
+        background-color: var(--md-sys-color-surface);
+    }
+    // Tonal buttons are M3 secondary roles (filled brand CTAs keep Odoo's compiled brand).
+    .btn-secondary {
+        --#{$prefix}btn-bg: var(--md-sys-color-secondary-container);
+        --#{$prefix}btn-border-color: var(--md-sys-color-secondary-container);
+        --#{$prefix}btn-color: var(--md-sys-color-on-secondary-container);
+        --#{$prefix}btn-hover-color: var(--md-sys-color-on-secondary-container);
+        --#{$prefix}btn-hover-bg: #{$-md-app-tonal-hover};
+        --#{$prefix}btn-hover-border-color: #{$-md-app-tonal-hover};
+    }
+    .btn-secondary:not(.active, .btn-check:checked + .btn) {
+        --#{$prefix}btn-active-color: var(--md-sys-color-on-secondary-container);
+        --#{$prefix}btn-active-bg: #{$-md-app-tonal-pressed};
+        --#{$prefix}btn-active-border-color: #{$-md-app-tonal-pressed};
+    }
+    .o_view_controller.o_kanban_view .o_kanban_renderer {
+        --Kanban-background: var(--md-sys-color-surface);
+    }
+    .o_kanban_renderer.o_kanban_grouped {
+        --KanbanGroup-background: var(--md-sys-color-surface-container-low);
+    }
+    .o_kanban_renderer .o_kanban_record:not(.o_kanban_ghost, .o-kanban-button-new) {
+        background-color: var(--md-sys-color-#{$-md-app-card-role});
+    }
+    .o_list_renderer {
+        --ListRenderer-thead-bg-color: var(--md-sys-color-#{$-md-app-view-role});
+        --ListRendererGrouped__th-bg-color: var(--md-sys-color-#{$-md-app-group-role});
+    }
+    // Odoo's .bg-view utility (graph, pivot, settings...) is !important too.
+    .o_content .bg-view {
+        background-color: var(--md-sys-color-#{$-md-app-view-role}) !important;
+    }
+    .o_form_view .o_form_sheet, .o_form_view .o_form_sheet .nav-tabs {
+        background-color: var(--md-sys-color-#{$-md-app-view-role});
+    }
+}

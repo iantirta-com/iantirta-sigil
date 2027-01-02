@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="web_iantirta.RecordIcon">
+        <span class="o_app o_md_rec_icon">
+            <img t-if="this.app?.webIconData" class="o_app_icon" t-att-src="this.app.webIconData" alt=""/>
+            <span t-else="" class="o_app_icon" t-att-style="this.parts.style">
+                <i class="oi" t-att-data-icon="this.parts.icon or 'description'"/>
+            </span>
+        </span>
+    </t>
+
+    <t t-name="web_iantirta.RecordRows">
+        <div t-if="this.show and this.rows.length" class="o_md_rec_rows" t-att-class="this.classes" t-ref="this.rootRef">
+            <section t-foreach="this.shownRows" t-as="row" t-key="row.key" class="o_md_rec_row" t-att-class="{ o_md_rec_compact: this.props.compact }" t-att-aria-label="row.title" t-att-data-key="row.key">
+                <!-- Numbers name themselves; the title only lines them up with sections beside them. -->
+                <header t-if="row.key === 'numbers' ? this.stacked : !this.props.section or row.key === 'recent'" class="o_md_rec_head">
+                    <h2 t-if="!this.props.section" t-out="row.title"/>
+                    <p t-if="row.key === 'today' and !this.props.section" class="o_md_rec_summary">
+                        <t t-foreach="this.todaySummary" t-as="part" t-key="part_index">
+                            <t t-if="!part_first"> · </t>
+                            <span t-att-class="{ o_md_rec_overdue: part.overdue }" t-out="part.text"/>
+                        </t>
+                    </p>
+                    <button t-if="row.key === 'recent'" type="button" class="o_md_rec_clear" t-on-click="() => this.clearRecent()">Clear</button>
+                </header>
+                <NumberCards t-if="row.key === 'numbers'"/>
+                <ul t-else="" class="o_md_rec_list list-unstyled">
+                    <li t-foreach="row.items" t-as="item" t-key="item.key or item.model + ':' + item.id" class="o_md_rec_card" t-att-data-key="item.model + ':' + item.id">
+                        <a class="o_md_rec_link" t-att-href="item.path" t-att-draggable="row.pinned ? 'false' : undefined" t-on-click="(ev) => this.open(ev, item)">
+                            <RecordIcon item="item"/>
+                            <span class="o_md_rec_text">
+                                <span class="o_md_rec_name" t-out="item.name or this.label(item)"/>
+                                <span class="o_md_rec_meta" t-att-class="{ o_md_rec_overdue: item.kind === 'overdue' }" t-out="this.meta(item, row)"/>
+                            </span>
+                        </a>
+                        <button t-if="row.key === 'today' and item.activity_id" type="button" class="o_md_rec_more o_md_rec_done"
+                            t-on-click="() => this.markDone(item)" aria-label="Mark as done" title="Mark as done">
+                            <i class="oi" data-icon="check" aria-hidden="true"/>
+                        </button>
+                        <Dropdown t-if="row.key !== 'today'">
+                            <button type="button" class="o_md_rec_more" aria-label="More" title="More">
+                                <i class="oi" data-icon="more_vert" aria-hidden="true"/>
+                            </button>
+                            <t t-set-slot="content">
+                                <DropdownItem t-if="row.pinned" onSelected="() => this.records.togglePin(item)">Unpin</DropdownItem>
+                                <DropdownItem t-else="" onSelected="() => this.records.forget(item.model, item.id)">Remove</DropdownItem>
+                            </t>
+                        </Dropdown>
+                    </li>
+                    <li t-if="row.more" class="o_md_rec_card o_md_rec_view_all">
+                        <button type="button" class="o_md_rec_link" t-on-click="() => this.viewAll(row)">
+                            <span class="o_md_rec_icon"><span class="o_app_icon"><i class="oi" data-icon="arrow_forward" aria-hidden="true"/></span></span>
+                            <span class="o_md_rec_text">
+                                <span class="o_md_rec_name">View all</span>
+                                <span class="o_md_rec_meta" t-out="row.more"/>
+                            </span>
+                        </button>
+                    </li>
+                </ul>
+            </section>
+        </div>
+    </t>
+
+    <t t-name="web_iantirta.RecordsDialog">
+        <Dialog size="'lg'" title="this.props.title" contentClass="'o_md_rec_dialog'">
+            <RecordRows section="this.props.section" close="this.props.close"/>
+            <t t-set-slot="footer">
+                <button class="btn btn-primary" t-on-click="() => this.props.close()">Close</button>
+            </t>
+        </Dialog>
+    </t>
+
+</templates>

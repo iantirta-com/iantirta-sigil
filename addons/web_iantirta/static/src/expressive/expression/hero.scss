@@ -1,0 +1,102 @@
+// = PX expression: hero record headers and decorative shapes
+// ============================================================================
+
+// A MaterialShape as a background image (backgrounds follow the corners and
+// never cover the content, unlike pseudo-elements).
+@function md-expr-shape-bg($name, $color) {
+    @return escape-svg(url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'><path d='#{md-shape($name, 'path')}' fill='#{$color}'/></svg>"));
+}
+
+// = Hero header: the sheet's header block, marked .o_md_hero by expression.js (Odoo 20: the first child holding
+// the h1: avatar + title row, or a bare .oe_title) becomes a tonal band.
+// Desktop only, main forms only (dialogs keep Odoo's compact header).
+@include media-breakpoint-up(md) {
+    .o_md_expressive .o_form_sheet > .o_md_hero {
+        // People get a big clover that morphs to a cookie on hover (shapes.scss transitions it).
+        --md-shape-avatar: polygon(#{md-shape('clover-8')});
+        --md-shape-avatar-hover: polygon(#{md-shape('cookie-12')});
+        max-width: none;
+        margin-bottom: 24px;
+        padding: 24px 32px;
+        border-radius: var(--md-sys-shape-corner-extra-large-increased);
+        background: md-expr-shape-bg('flower', rgba(md-color('on-secondary-container'), .07)) right -48px top -72px / 240px no-repeat,
+            md-expr-shape-bg('soft-burst', rgba(md-color('on-secondary-container'), .05)) right 200px bottom -64px / 128px no-repeat,
+            var(--md-sys-color-secondary-container);
+        color: var(--md-sys-color-on-secondary-container);
+        --#{$prefix}heading-color: var(--md-sys-color-on-secondary-container);
+
+        h1 {
+            font-size: var(--md-sys-typescale-headline-large-size);
+            line-height: var(--md-sys-typescale-headline-large-line-height);
+            font-weight: var(--md-sys-typescale-emphasized-headline-large-weight);
+            letter-spacing: var(--md-sys-typescale-headline-large-tracking);
+        }
+
+        .o_form_label {
+            color: var(--md-sys-color-on-secondary-container);
+        }
+
+        :is(.o_field_contact_image, .o_field_image) img {
+            border: 0 !important; // .border
+            border-radius: var(--md-sys-shape-corner-extra-large) !important; // .rounded (non-people images)
+        }
+    }
+}
+
+// = Decorative shapes: big, low-contrast, slowly turning behind empty states and Discuss' empty
+// pane. Rotation only: it runs on the compositor; a looping clip-path morph repainted forever.
+@keyframes md-expr-deco-turn {
+    to { rotate: 360deg; }
+}
+
+@mixin md-expr-deco-shapes {
+    isolation: isolate;
+    overflow: hidden;
+
+    &::before, &::after {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        aspect-ratio: 1;
+        pointer-events: none;
+    }
+
+    &::before {
+        top: 50%;
+        left: 50%;
+        width: 520px;
+        margin: -300px 0 0 -520px;
+        background-color: color-mix(in srgb, var(--md-sys-color-secondary-container) 40%, transparent);
+        clip-path: polygon(#{md-shape('cookie-12')});
+        animation: md-expr-deco-turn 90s linear infinite;
+    }
+
+    &::after {
+        top: 50%;
+        left: 50%;
+        width: 300px;
+        margin: 20px 0 0 120px;
+        background-color: color-mix(in srgb, var(--md-sys-color-tertiary-container) 40%, transparent);
+        clip-path: polygon(#{md-shape('soft-burst')});
+        animation: md-expr-deco-turn 70s linear infinite reverse;
+    }
+}
+
+.o_md_expressive {
+    .o_view_nocontent {
+        @include md-expr-deco-shapes;
+    }
+
+    .o-mail-DiscussContent-core > .justify-content-center:has(> h4:only-child) {
+        position: relative;
+        @include md-expr-deco-shapes;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .o_md_expressive :is(.o_view_nocontent, .o-mail-DiscussContent-core > .justify-content-center) {
+        &::before, &::after {
+            animation: none;
+        }
+    }
+}

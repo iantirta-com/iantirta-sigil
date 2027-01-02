@@ -132,8 +132,8 @@ def _rebind_everywhere(orig_fn, wrapped_fn) -> list[str]:
 
 def patch_module():
     odoo.release.author = "iantirta.com"
-    odoo.release.version_info = (20, 0, 0, "final", 0, 'e')
-    odoo.release.version = odoo.release.version + "+e"
+    # odoo.release.version_info = (20, 0, 0, "final", 0, 'e')
+    # odoo.release.version = odoo.release.version + "+e"
     # odoo.release.author_email = 'info@iantirta.com'
     convert.xml_import.DATA_ROOTS.append("sigil")
 
@@ -191,14 +191,14 @@ def patch_module():
     _rebind_everywhere(orig_file_open, file_open)
 
     # =/ Router
-    orig_parse_config = config.parse_config
-    @functools.wraps(orig_parse_config)
-    def parse_config(*args, **kwargs):
-        result = orig_parse_config(*args, **kwargs)
-        swm = config["server_wide_modules"]
-        if "web_iantirta" not in swm:
-            swm.append("web_iantirta")
-        return result
-    config.parse_config = parse_config
+    # orig_parse_config = config.parse_config
+    # @functools.wraps(orig_parse_config)
+    # def parse_config(*args, **kwargs):
+    #     result = orig_parse_config(*args, **kwargs)
+    #     swm = config["server_wide_modules"]
+    #     if "web_iantirta" not in swm:
+    #         swm.append("web_iantirta")
+    #     return result
+    # config.parse_config = parse_config
 
     patch_http_application()

@@ -1,0 +1,95 @@
+// = Home-screen personalisation (Settings > General > Material 3 Expressive)
+// ============================================================================
+// home_settings.js puts data-md-* attributes and --md-home-* vars on the home root:
+// the CE launcher here, EE's home menu in the bridge (webclient/home_menu/).
+
+$md-home-icon-shapes: ('circle', 'square', 'cookie-9', 'clover-4', 'soft-burst', 'sunny', 'flower', 'pentagon', 'gem', 'arch');
+
+.o_md_home_header {
+    color: var(--md-sys-color-on-surface);
+
+    .o_md_home_headline, .o_md_home_clock {
+        color: inherit;
+    }
+    .o_md_home_headline {
+        margin: 0;
+        font-size: var(--md-sys-typescale-display-medium-size);
+        line-height: var(--md-sys-typescale-display-medium-line-height);
+        font-weight: var(--md-sys-typescale-emphasized-display-medium-weight);
+        letter-spacing: var(--md-sys-typescale-display-medium-tracking);
+    }
+    .o_md_home_clock {
+        margin: 0;
+        font-size: var(--md-sys-typescale-display-small-size);
+        line-height: var(--md-sys-typescale-display-small-line-height);
+        font-variant-numeric: tabular-nums;
+    }
+    .o_md_home_line {
+        margin: map-get($spacers, 1) 0 0;
+        font-size: var(--md-sys-typescale-title-large-size);
+        line-height: var(--md-sys-typescale-title-large-line-height);
+    }
+    .o_md_home_date {
+        margin: map-get($spacers, 1) 0 0;
+        font-size: var(--md-sys-typescale-headline-small-size);
+        line-height: var(--md-sys-typescale-headline-small-line-height);
+        color: var(--md-sys-color-on-surface-variant);
+    }
+}
+
+// Text over an uploaded photo: light on the scrim (the built-in picture is light, see homeAttrs).
+@mixin md-home-on-image($labels) {
+    &[data-md-home-bg='image']:not([data-md-home-img='default']) {
+        .o_md_home_header, .o_md_home_header .o_md_home_date, #{$labels} {
+            color: #fff !important; // over the editions' caption colours
+            text-shadow: 0 1px 3px rgba(0, 0, 0, .5);
+        }
+    }
+}
+
+// App Icons grid (settings screen and designer stage): the chosen shape over the cycling mix.
+@each $-shape in $md-home-icon-shapes {
+    .o_md_app_icons_grid[data-md-icon-shape='#{$-shape}'] .o_app_icon {
+        clip-path: polygon(#{md-shape($-shape)}) !important;
+    }
+}
+
+// = CE launcher
+.o_md_launcher {
+    @include md-home-backgrounds;
+    @include md-home-on-image('.o_md_launcher_label');
+
+    &:not([data-md-home-bg='dynamic']) .o_md_launcher_deco {
+        display: none;
+    }
+
+    // Over the launcher's per-position shape cycle (and its hover morph): the shape is a choice.
+    @each $-shape in $md-home-icon-shapes {
+        &[data-md-icon-shape='#{$-shape}'] .o_md_launcher_icon {
+            clip-path: polygon(#{md-shape($-shape)}) !important;
+        }
+    }
+
+    &[data-md-icon-size='s'] .o_md_launcher_icon {
+        width: 64px;
+        height: 64px;
+        padding: 14px;
+        .oi {
+            font-size: 32px;
+        }
+    }
+    &[data-md-icon-size='l'] .o_md_launcher_icon {
+        width: 112px;
+        height: 112px;
+        padding: 22px;
+        .oi {
+            font-size: 56px;
+        }
+    }
+    &[data-md-icon-size='l'] .o_md_launcher_apps {
+        grid-template-columns: repeat(auto-fill, minmax(144px, 1fr));
+    }
+    &[data-md-names='0'] .o_md_launcher_label {
+        display: none;
+    }
+}

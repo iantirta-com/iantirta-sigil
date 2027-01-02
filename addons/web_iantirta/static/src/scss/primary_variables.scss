@@ -1,28 +1,27 @@
-/// M3 Implementation
+///
+/// Material 3 Expressive: maps Odoo/Bootstrap variables onto the M3 palette
+/// (palette.scss). Loaded before web's (and web_enterprise's) primary
+/// variables, so these !default values win. The dark bundles load
+/// primary_variables.dark.scss first, which sets $md-scheme: 'dark'.
+///
 
-$m3-edition: 'community' !default;
-$m3-scheme: 'light' !default;
+$md-edition: 'community' !default;
+$md-scheme: 'light' !default;
 
-$m3-colors: map-get(map-get($m3-palettes, $m3-edition), $m3-scheme) !default;
-$m3-neutral: map-get(map-get($m3-palettes, $m3-edition), 'neutral') !default;
-$m3-seed: map-get($m3-seeds, $m3-edition) !default;
+$md-colors: map-get(map-get($md-palettes, $md-edition), $md-scheme) !default;
+$md-neutral: map-get(map-get($md-palettes, $md-edition), 'neutral') !default;
+$md-seed: map-get($md-seeds, $md-edition) !default;
 
-@function m3-color($role) {
-    $-color: map-get($m3-colors, $role);
+@function md-color($role) {
+    $-color: map-get($md-colors, $role);
     @if $-color == null {
         @error "Unknown M3 color role: #{$role}";
     }
     @return $-color;
 }
 
-// Grays <- neutral tones. Dark inverts the scale like Odoo's dark mode does.
-$m3-gray-tones: if($m3-scheme == 'dark',
-    (100: 12, 200: 17, 300: 22, 400: 30, 500: 40, 600: 60, 700: 80, 800: 87, 900: 90),
-    (100: 96, 200: 94, 300: 90, 400: 87, 500: 70, 600: 50, 700: 30, 800: 20, 900: 10)
-) !default;
-
 // = Shape scale (M3 Expressive corner tokens)
-$m3-shape-corners: (
+$md-shape-corners: (
     'none': 0,
     'extra-small': 4px,
     'small': 8px,
@@ -37,7 +36,7 @@ $m3-shape-corners: (
 
 // = Type scale: (size, line-height, weight, tracking). Emphasized styles keep
 // the size and bump the weight 400 -> 500, 500 -> 700.
-$m3-type-scale: (
+$md-type-scale: (
     'display-large': (57px, 64px, 400, -0.25px),
     'display-medium': (45px, 52px, 400, 0),
     'display-small': (36px, 44px, 400, 0),
@@ -55,377 +54,77 @@ $m3-type-scale: (
     'label-small': (11px, 16px, 500, 0.5px),
 ) !default;
 
-@mixin m3-overlay-typescale($style) {
-    font-size: var(--m3-sys-typescale-#{$style}-size);
-    line-height: var(--m3-sys-typescale-#{$style}-line-height);
-    font-weight: var(--m3-sys-typescale-#{$style}-weight);
-    letter-spacing: var(--m3-sys-typescale-#{$style}-tracking);
-}
-
 // = State layer opacities
-$m3-state-opacities: (
+$md-state-opacities: (
     'hover': .08,
     'focus': .10,
     'pressed': .10,
     'dragged': .16,
 ) !default;
 
-// = Elevation (M3 levels 2 and 3)
-$m3-elevation-2: 0 1px 2px 0 rgba(m3-color('shadow'), .3), 0 2px 6px 2px rgba(m3-color('shadow'), .15) !default;
-$m3-elevation-3: 0 1px 3px 0 rgba(m3-color('shadow'), .3), 0 4px 8px 3px rgba(m3-color('shadow'), .15) !default;
-
 // = Brand and action colors
 // Light: Odoo's exact seeds (MCU Fidelity puts them on primary-container).
 // Dark: the seeds are too dark on dark surfaces, use the M3 dark roles.
-$m3-brand: if($m3-scheme == 'dark', m3-color('primary'), map-get($m3-seed, 'primary')) !default;
+$md-brand: if($md-scheme == 'dark', md-color('primary'), map-get($md-seed, 'primary')) !default;
 // Action: Odoo's teal (tertiary) on Enterprise, the brand on Community.
-$m3-action: if($m3-edition == 'enterprise',
-    if($m3-scheme == 'dark', m3-color('tertiary'), map-get($m3-seed, 'tertiary')),
-    $m3-brand
+$md-action: if($md-edition == 'enterprise',
+    if($md-scheme == 'dark', md-color('tertiary'), map-get($md-seed, 'tertiary')),
+    $md-brand
 ) !default;
 
+// = Odoo variables
+// Odoo uses this teal in Community too (search facets, calendar, badges).
+$o-enterprise-action-color: $md-action !default;
+$o-brand-odoo: $md-brand !default;
+$o-brand-primary: $md-brand !default;
+$o-action: $md-action !default;
+$o-main-link-color: $md-action !default;
 
-//////////////////////
-// Config
-//////////////////////
-// $o-frontend-min-contrast-ratio: 2.9 !default;
-// $o-webclient-media: screen !default;
-// $o-webclient-color-scheme: bright !default;
+// Grays <- neutral tones. Dark inverts the scale like Odoo's dark mode does.
+$md-gray-tones: if($md-scheme == 'dark',
+    (100: 12, 200: 17, 300: 22, 400: 30, 500: 40, 600: 60, 700: 80, 800: 87, 900: 90),
+    (100: 96, 200: 94, 300: 90, 400: 87, 500: 70, 600: 50, 700: 30, 800: 20, 900: 10)
+) !default;
+$o-white: map-get($md-neutral, if($md-scheme == 'dark', 0, 100)) !default;
+$o-black: map-get($md-neutral, if($md-scheme == 'dark', 100, 0)) !default;
+$o-gray-100: map-get($md-neutral, map-get($md-gray-tones, 100)) !default;
+$o-gray-200: map-get($md-neutral, map-get($md-gray-tones, 200)) !default;
+$o-gray-300: map-get($md-neutral, map-get($md-gray-tones, 300)) !default;
+$o-gray-400: map-get($md-neutral, map-get($md-gray-tones, 400)) !default;
+$o-gray-500: map-get($md-neutral, map-get($md-gray-tones, 500)) !default;
+$o-gray-600: map-get($md-neutral, map-get($md-gray-tones, 600)) !default;
+$o-gray-700: map-get($md-neutral, map-get($md-gray-tones, 700)) !default;
+$o-gray-800: map-get($md-neutral, map-get($md-gray-tones, 800)) !default;
+$o-gray-900: map-get($md-neutral, map-get($md-gray-tones, 900)) !default;
+
 // Surfaces. In dark, surface-container-lowest is darker than surface, so the
 // view (form sheet, list) uses surface-container-low to stay above the page.
-$o-webclient-background-color: m3-color('surface') !default;
-$o-control-panel-background-color: m3-color('surface') !default;
-
-
-// //////////////////////
-// // Opacity Helper
-// //////////////////////
-// $o-opacity-disabled:                        .5 !default;
-// $o-opacity-muted:                           .76 !default;
-
-// $o-opacities: (
-//     0: 0,
-//     25: .25,
-//     50: .5,
-//     75: .75,
-//     100: 1,
-//     disabled: $o-opacity-disabled,
-//     muted: $o-opacity-muted,
-// ) !default;
-
-
-// //////////////////////
-// // Default Color Helper
-// //////////////////////
-$o-white: map-get($m3-neutral, if($m3-scheme == 'dark', 0, 100)) !default;
-$o-black: map-get($m3-neutral, if($m3-scheme == 'dark', 100, 0)) !default;
-
-$o-gray-100: map-get($m3-neutral, map-get($m3-gray-tones, 100)) !default;
-$o-gray-200: map-get($m3-neutral, map-get($m3-gray-tones, 200)) !default;
-$o-gray-300: map-get($m3-neutral, map-get($m3-gray-tones, 300)) !default;
-$o-gray-400: map-get($m3-neutral, map-get($m3-gray-tones, 400)) !default;
-$o-gray-500: map-get($m3-neutral, map-get($m3-gray-tones, 500)) !default;
-$o-gray-600: map-get($m3-neutral, map-get($m3-gray-tones, 600)) !default;
-$o-gray-700: map-get($m3-neutral, map-get($m3-gray-tones, 700)) !default;
-$o-gray-800: map-get($m3-neutral, map-get($m3-gray-tones, 800)) !default;
-$o-gray-900: map-get($m3-neutral, map-get($m3-gray-tones, 900)) !default;
-
-// $o-grays: (
-//     100: $o-gray-100,
-//     200: $o-gray-200,
-//     300: $o-gray-300,
-//     400: $o-gray-400,
-//     500: $o-gray-500,
-//     600: $o-gray-600,
-//     700: $o-gray-700,
-//     800: $o-gray-800,
-//     900: $o-gray-900,
-// ) !default;
-
-// $o-community-color:                         $m3-primary !default;
-// $o-enterprise-color:                        $m3-primary !default;
-$o-enterprise-action-color: $m3-action !default;
-
-$o-brand-odoo: $m3-brand !default;
-$o-brand-primary: $m3-brand !default;
-
-// $o-brand-secondary:                         #8f8f8f !default;
-// $o-brand-lightsecondary:                    $m3-surface-container !default;
-
-// $o-action:                                  $o-brand-primary !default;
-$o-action: $m3-action !default;
+$o-webclient-background-color: md-color('surface') !default;
+$o-control-panel-background-color: md-color('surface') !default;
+$o-view-background-color: md-color(if($md-scheme == 'dark', 'surface-container-low', 'surface-container-lowest')) !default;
+$o-border-color: md-color('outline-variant') !default;
+$o-main-headings-color: md-color('on-surface') !default;
 
 // Semantic colors. Light warning keeps Odoo's amber (the harmonized M3 one is
 // brown as a fill); text colors use the M3 roles (>= 4.5:1 on surface).
-$o-success: m3-color('success') !default;
-$o-info: m3-color('info') !default;
-$o-warning: if($m3-scheme == 'dark', m3-color('warning'), null) !default;
-$o-danger: m3-color('error') !default;
-
+$o-success: md-color('success') !default;
+$o-info: md-color('info') !default;
+$o-warning: if($md-scheme == 'dark', md-color('warning'), null) !default;
+$o-danger: md-color('error') !default;
 $o-theme-text-colors: (
-    'primary': m3-color('primary'),
-    'success': m3-color('success'),
-    'info': m3-color('info'),
-    'warning': m3-color('warning'),
-    'danger': m3-color('error'),
+    'primary': md-color('primary'),
+    'success': md-color('success'),
+    'info': md-color('info'),
+    'warning': md-color('warning'),
+    'danger': md-color('error'),
 ) !default;
 
-// $o-main-text-color:                         $m3-onsurface !default;
-// $o-main-color-muted:                        rgba($m3-onsurface-var, $o-opacity-muted) !default;
-// $o-main-headings-color: $o-black !default;
-$o-main-headings-color: m3-color('on-surface') !default;
-// $o-main-link-color:                         darken($o-brand-primary, 5%) !default;
-$o-main-link-color: $m3-action !default;
-// $o-main-favorite-color: #f3cc00 !default;
-// $o-main-code-color:                         #d2317b !default;
+// Shape
+$o-border-radius: o-to-rem(map-get($md-shape-corners, 'small')) !default;
+$o-border-radius-sm: o-to-rem(map-get($md-shape-corners, 'extra-small')) !default;
+$o-border-radius-lg: o-to-rem(map-get($md-shape-corners, 'medium')) !default;
+$o-border-radius-xl: o-to-rem(map-get($md-shape-corners, 'large')) !default;
 
-$o-view-background-color: m3-color(if($m3-scheme == 'dark', 'surface-container-low', 'surface-container-lowest')) !default;
-// $o-shadow-color: $m3-shadow !default; // def: #303030
-
-// $o-text-colors-custom: (
-//     "action": $o-action,
-//     "favourite": $o-main-favorite-color,
-// ) !default;
-
-// $o-bg-colors-custom: (
-//     "action": $o-action,
-//     "view": $o-view-background-color,
-//     "favourite": $o-main-favorite-color,
-// ) !default;
-
-// $o-btn-custom: (
-//     "favourite": $o-main-favorite-color,
-// ) !default;
-
-
-// //////////////////////
-// // Fonts
-// //////////////////////
-// $o-root-font-size:                           1rem !default;
-
-// $o-font-size-base:                           o-to-rem(14px) !default;
-// $o-font-size-base-touch: o-to-rem(16px) !default;
-// $o-font-size-base-small:                     o-to-rem(12px) !default;
-// $o-font-size-base-smaller:                   o-to-rem(11px) !default;
-// // body, 1, 0.875, 0.75 (l, m, sm)
-// // head, 2, 1.75, 1.5
-// // label (fw-medium), 0.875, 0.75, 0.6875
-// // title, 1.375, 1, 0.875
-
-// $o-font-weight-normal:                       400 !default;
-// $o-font-weight-medium:                       500 !default;
-// $o-font-weight-bold:                         700 !default;
-
-// $o-line-height-base: 1.5 !default; // This is BS default
-// $o-line-height-sm : 1.25 !default;
-// $o-line-height-lg : 2 !default;
-// // body, 1.5, 1.25, 1 (l, m, sm)
-// // head, 2.5, 2.25, 2
-// // label, 1.25, 1, 1
-// // title, 1.75(reg), 1.5, 1.25
-
-// $o-system-fonts: (-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Ubuntu, "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji") !default;
-
-// $o-font-family-sans-serif: o-add-unicode-support-font($o-system-fonts) !default;
-// $o-font-family-monospace: o-add-unicode-support-font((SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace)) !default;
-
-// $o-headings-font-family: o-add-unicode-support-font(("SF Pro Display", $o-system-fonts)) !default;
-
-// //////////////////////
-// // Border
-// //////////////////////
-// $o-box-shadow-1:                            0px 1px 2px 0px rgba($m3-shadow, .3),
-//                                             0px 1px 3px 1px rgba($m3-shadow, .15) !default;
-// $o-box-shadow-2:                            0px 1px 2px 0px rgba($m3-shadow, .3),
-//                                             0px 2px 6px 2px rgba($m3-shadow, .15) !default;
-// $o-box-shadow-3:                            0px 1px 3px 0px rgba($m3-shadow, .3),
-//                                             0px 4px 8px 3px rgba($m3-shadow, .15) !default;
-// $o-box-shadow-4:                            0px 2px 3px 0px rgba($m3-shadow, .3),
-//                                             0px 6px 10px 4px rgba($m3-shadow, .15) !default;
-// $o-box-shadow-5:                            0px 4px 4px 0px rgba($m3-shadow, .3),
-//                                             0px 6px 10px 4px rgba($m3-shadow, .15) !default;
-    
-// //////////////////////
-// // Border
-// //////////////////////
-$o-border-radius: o-to-rem(map-get($m3-shape-corners, 'small')) !default;
-$o-border-radius-sm: o-to-rem(map-get($m3-shape-corners, 'extra-small')) !default;
-$o-border-radius-lg: o-to-rem(map-get($m3-shape-corners, 'medium')) !default;
-$o-border-radius-xl: o-to-rem(map-get($m3-shape-corners, 'large')) !default;
-
-$o-border-color: m3-color('outline-variant') !default;
-
-// //////////////////////
-// // Spacer
-// //////////////////////
-// $o-spacer: 24px !default; // = 1.5rem
-// $o-horizontal-padding: $o-spacer !default;
-
-
-// //////////////////////
-// // Component
-// //////////////////////
-// $o-component-active-color:  $o-black !default;
-// $o-component-active-bg: mix($o-action, $m3-surface-container, 20%) !default;
-// $o-component-active-border: $o-action !default;
-
-
-// // //////////////////////
-// // // Modal
-// // //////////////////////
-// // $o-modal-lg:                                880px !default;
-// // $o-modal-md:                                560px !default;
-
-
-// // //////////////////////
-// // // Table
-// // //////////////////////
-// // $o-table-cell-padding-x-sm: .3rem !default;
-// // $o-table-cell-padding-y-sm: .5rem !default;
-
-
-// // //////////////////////
-// // // Sheet
-// // //////////////////////
-// // $o-sheet-cancel-tpadding: 0px !default;
-
-// // $o-statusbar-height: 33px !default;
-
-// // $o-statbutton-height: 44px !default;
-// // $o-statbutton-spacing: 6px !default;
-
-
-// // //////////////////////
-// // // Form
-// // //////////////////////
-// // $o-form-lightsecondary: #ccc !default;
-
-// // $o-form-spacing-unit: 5px !default;
-
-// // $o-input-padding-y: 0px !default; // 2px
-// // $o-input-padding-x: 12px !default; // 4px
-
-// // $o-input-bg: $m3-surface !default;
-// // $o-input-invalid-bg: mix($o-danger, $o-input-bg, 10%) !default;
-// // $o-input-border-required: $m3-outline-var !default; // $o-brand-primary
-
-// // $o-label-font-size-factor: 0.8 !default;
-
-
-// // //////////////////////
-// // // List
-// // //////////////////////
-// // $o-list-group-active-color: $o-black !default;
-// // $o-list-group-active-bg: lighten(saturate(adjust-hue($o-info, 15), 1.8), 50) !default;
-
-// // $o-list-footer-bg-color: transparent !default;
-// // $o-list-footer-font-weight: bold !default;
-
-
-// //////////////////////
-// // Dropdown
-// //////////////////////
-// // $o-dropdown-hpadding: 12px !default;
-// // $o-dropdown-vpadding: 8px !default;
-// $o-dropdown-max-height: 70vh !default;
-
-// $o-dropdown-bg-opacity: .55 !default;
-// $o-dropdown-bg: $m3-surface-container-lowest !default;
-// $o-dropdown-bg-filter: saturate(220%) blur(16px) !default;
-
-// // //////////////////////
-// // // Breadcrumb
-// // //////////////////////
-// // $o-breadcrumb-item-padding-x: .5rem !default;
-
-
-// // //////////////////////
-// // // Badge
-// // //////////////////////
-// // $o-badge-min-width: 3ch !default;
-
-
-// // //////////////////////
-// // // Card
-// // //////////////////////
-// // $o-card-body-bg-opacity: 0.9 !default;
-
-
-// // //////////////////////
-// // // Mobile
-// // //////////////////////
-// // $o-base-settings-mobile-tabs-height: 40px !default;
-
-// // $o-touch-btn-padding: 7px 14px !default;
-// // $o-touch-btn-with-icon-padding: 7px 10px !default;
-
-
-// // //////////////////////
-// // // Easing
-// // //////////////////////
-// // $o-easing-enter: cubic-bezier(0.05, 0.7, 0.1, 1.0) !default;
-// // $o-easing-exit: cubic-bezier(0.3, 0.0, 0.8, 0.15) !default;
-
-
-// // //////////////////////
-// // // Button
-// // //////////////////////
-// // $o-btns-bs-override: () !default;
-// // $o-btns-bs-override: map-merge((
-// //     "primary": (
-// //         background:         $m3-primary,
-// //         border:             $m3-primary,
-// //         color:              $m3-onprimary,
-
-// //         hover-background:   darken($m3-primary, 3%),
-// //         hover-border:       darken($m3-primary, 3%),
-// //         hover-color:        $m3-onprimary,
-
-// //         active-background:  darken($m3-primary, 10%),
-// //         active-border:      darken($m3-primary, 10%),
-// //         active-color:       $m3-onprimary,
-// //     ),
-// //     "secondary": (
-// //         background: $m3-secondary-container,
-// //         border: $m3-secondary-container,
-// //         color: $m3-onsecondary-container,
-
-// //         hover-background:   darken($m3-secondary-container, 3%),
-// //         hover-border:       darken($m3-secondary-container, 3%),
-// //         hover-color:        $m3-onsecondary-container,
-
-// //         active-background: $o-component-active-bg,
-// //         active-border:  $o-component-active-border,
-// //         active-color: $o-component-active-color,
-// //     ),
-// //     "light": (
-// //         background:         $o-white,
-// //         border:             $o-white,
-// //         color:              $m3-onsurface,
-
-// //         hover-background:   $m3-surface-var,
-// //         hover-border:       $m3-surface-var,
-// //         hover-color:        $m3-onsurface,
-
-// //         active-background:  $o-component-active-bg,
-// //         active-border:      $o-component-active-border,
-// //         active-color:       $o-component-active-color,
-// //     ),
-// // ), $o-btns-bs-override);
-
-// // $o-btns-bs-outline-override: () !default;
-// // $o-btns-bs-outline-override: map-merge((
-// //     "secondary": (
-// //         background:         transparent,
-// //         border:             $m3-secondary-container,
-// //         color:              $m3-onsecondary-container,
-
-// //         hover-background:   darken($m3-secondary-container, 3%),
-// //         hover-border:       darken($m3-secondary-container, 3%),
-// //         hover-color:        $m3-onsecondary-container,
-
-// //         active-background:  $o-component-active-bg,
-// //         active-border:      $o-component-active-border,
-// //         active-color:       $o-component-active-color,
-// //     ),
-// // ), $o-btns-bs-outline-override);
+// Fonts: Roboto first (fonts.scss), then Odoo's system stack.
+$o-system-fonts: (Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Ubuntu, "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji") !default;
+$o-headings-font-family: o-add-unicode-support-font($o-system-fonts) !default;

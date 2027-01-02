@@ -1,0 +1,340 @@
+// = Pinned / Recent rows (home screens, phone drawer) and the form's pin button
+// ============================================================================
+.o_md_rec_rows {
+    display: flex;
+    flex-direction: column;
+    gap: map-get($spacers, 4);
+    max-width: 1040px;
+    margin: 0 0 40px;
+    color: var(--md-sys-color-on-surface);
+    text-align: start;
+}
+
+.o_md_rec_head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 32px; // as tall with or without Clear: side-by-side columns line up
+    margin-bottom: map-get($spacers, 2);
+
+    h2 {
+        flex: none;
+        margin: 0;
+        font-size: var(--md-sys-typescale-title-medium-size);
+        line-height: var(--md-sys-typescale-title-medium-line-height);
+        font-weight: var(--md-sys-typescale-emphasized-title-medium-weight);
+        color: var(--md-sys-color-on-surface-variant);
+    }
+}
+
+// Today's totals beside its title (pushed to the end, like Recent's Clear).
+.o_md_rec_summary {
+    margin: 0 0 0 auto;
+    padding-inline-start: map-get($spacers, 3);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--md-sys-typescale-label-medium-size);
+    color: var(--md-sys-color-on-surface-variant);
+
+    .o_md_rec_overdue {
+        color: var(--md-sys-color-error);
+        font-weight: var(--md-sys-typescale-emphasized-label-medium-weight);
+    }
+}
+
+.o_md_rec_clear {
+    padding: map-get($spacers, 1) map-get($spacers, 3);
+    border: 0;
+    border-radius: var(--md-sys-shape-corner-full);
+    background: transparent;
+    color: var(--md-sys-color-primary);
+    font-size: var(--md-sys-typescale-label-large-size);
+
+    &:hover {
+        background: color-mix(in srgb, var(--md-sys-color-primary) 8%, transparent);
+    }
+}
+
+// One line per section, scrolled sideways (cards snap to the start).
+.o_md_rec_list {
+    display: flex;
+    gap: map-get($spacers, 2);
+    margin: 0;
+    padding: 0 0 map-get($spacers, 2);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    // Thin, and only under the pointer (touch screens swipe: none).
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+
+    &:hover {
+        scrollbar-color: var(--md-sys-color-outline-variant) transparent;
+    }
+
+    @media (hover: none) {
+        scrollbar-width: none;
+    }
+
+    > .o_md_rec_card {
+        flex: 0 0 260px;
+        scroll-snap-align: start;
+    }
+}
+
+.o_md_rec_card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    border-radius: var(--md-sys-shape-corner-large);
+    background: var(--md-sys-color-surface-container);
+
+    &:hover {
+        background: var(--md-sys-color-surface-container-high);
+    }
+
+    .o_md_rec_link {
+        display: flex;
+        flex: 1 1 auto;
+        align-items: center;
+        gap: map-get($spacers, 3);
+        min-width: 0;
+        padding: map-get($spacers, 2) 0 map-get($spacers, 2) map-get($spacers, 2);
+        border-radius: inherit;
+        color: inherit;
+        text-decoration: none;
+
+        &:focus-visible {
+            outline: 3px solid var(--md-sys-color-secondary);
+        }
+    }
+
+    .o_md_rec_icon .o_app_icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        padding: 6px;
+        flex: none;
+
+        .oi {
+            font-size: 24px;
+        }
+    }
+
+    .o_md_rec_text {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    .o_md_rec_name {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: var(--md-sys-typescale-body-large-size);
+        font-weight: var(--md-sys-typescale-emphasized-body-large-weight);
+    }
+
+    .o_md_rec_meta {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: var(--md-sys-typescale-body-small-size);
+        color: var(--md-sys-color-on-surface-variant);
+    }
+
+    .o_md_rec_done:hover {
+        color: var(--md-sys-color-primary);
+    }
+
+    .o_md_rec_meta.o_md_rec_overdue {
+        color: var(--md-sys-color-error);
+    }
+
+    .o_md_rec_more {
+        flex: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        margin-inline-end: map-get($spacers, 1);
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        color: var(--md-sys-color-on-surface-variant);
+
+        &:hover {
+            background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
+        }
+    }
+}
+
+// A pin being dragged: lifted.
+.o_md_rec_card.o_dragged {
+    background: var(--md-sys-color-surface-container-highest);
+    box-shadow: var(--md-sys-elevation-2, 0 2px 6px rgba(0, 0, 0, 0.2));
+}
+
+// "View all": the last card of a capped section, opens the section in a dialog.
+.o_md_rec_view_all .o_md_rec_link {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    text-align: start;
+
+    .o_md_rec_icon .o_app_icon {
+        border-radius: 50%;
+        background: var(--md-sys-color-secondary-container);
+        color: var(--md-sys-color-on-secondary-container);
+    }
+}
+
+// Cards stacked under their title: the side panel (below), the side-by-side columns, the dialog.
+@mixin md-rec-stack {
+    .o_md_rec_list {
+        flex-direction: column;
+        gap: map-get($spacers, 1);
+        overflow: visible;
+
+        > .o_md_rec_card {
+            flex: none;
+        }
+    }
+}
+
+// Side by side: the sections above (or below) the apps in one row, a column each. Phones: rows again.
+@include media-breakpoint-up(md) {
+    .o_md_rec_rows.o_md_rec_columns {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
+        column-gap: map-get($spacers, 4);
+        align-items: start;
+        @include md-rec-stack;
+
+        > .o_md_rec_row {
+            min-width: 0;
+        }
+    }
+}
+
+// The "View all" dialog: every card of the section, in a grid.
+.o_md_rec_dialog .o_md_rec_rows.o_md_rec_all {
+    max-width: none;
+    margin: 0;
+
+    .o_md_rec_list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        overflow: visible;
+
+        > .o_md_rec_card {
+            flex: none;
+        }
+    }
+
+    // The dialog is surface-container-high, the cards' hover colour: a step up, and hover as a state layer.
+    .o_md_rec_card {
+        background: var(--md-sys-color-surface-container-highest);
+
+        &:hover {
+            background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, var(--md-sys-color-surface-container-highest));
+        }
+    }
+}
+
+// Phone drawer: one column, tighter.
+.o_md_rec_compact {
+    .o_md_rec_list {
+        flex-direction: column;
+        gap: map-get($spacers, 1);
+        overflow: visible;
+
+        > .o_md_rec_card {
+            flex: none;
+        }
+    }
+}
+
+// Form pin button: a toggle (filled when pinned).
+// Pin toggle beside the record's gear: the same quiet icon button (no container), so the title keeps the
+// weight. Pinned: the filled pin in the primary colour. The pin glyph reads heavier than the gear's dots: 1px smaller.
+.o_md_pin_btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: center; // the row is as tall as the gear button: centre on it, not on its top edge
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 50%;
+    color: var(--md-sys-color-on-surface-variant);
+    font-size: 13px;
+
+    &:hover {
+        background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
+    }
+
+    &.o_md_pinned {
+        color: var(--md-sys-color-primary);
+    }
+}
+
+// EE home menu: same gutter as its header.
+.o_home_menu .o_md_rec_rows {
+    padding: 0 12px;
+    margin-top: 24px;
+}
+
+.o_md_drawer_pins .o_md_rec_rows {
+    margin: 0 0 map-get($spacers, 3);
+}
+
+// Below the apps: clear of the grid's last row.
+.o_md_rec_rows.o_md_rec_below {
+    margin-top: 40px;
+}
+
+// Wide screens: the "side" rows leave the column and become a panel beside the greeting and apps, on the
+// right or (o_md_rec_side_left) the left (CE launcher body, EE home menu container); only when there is a
+// row to show. Narrower: they stay in the column, above the apps.
+@include media-breakpoint-up(xxl) {
+    .o_md_launcher_body:has(> .o_md_rec_side), .o_home_menu > .container:has(> .o_md_rec_side) {
+        --md-rec-main: 1;
+        --md-rec-panel: 2;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 340px;
+        column-gap: 56px;
+        align-content: start;
+        max-width: 1480px !important; // EE: web_enterprise's container size is !important
+
+        &:has(> .o_md_rec_side_left) {
+            --md-rec-main: 2;
+            --md-rec-panel: 1;
+            grid-template-columns: 340px minmax(0, 1fr);
+        }
+
+        > * {
+            grid-column: var(--md-rec-main);
+            min-width: 0;
+        }
+
+        > .o_md_rec_side {
+            grid-column: var(--md-rec-panel);
+            grid-row: 1 / span 20;
+            align-self: start;
+            margin: 0;
+            padding-top: 8px;
+            @include md-rec-stack;
+        }
+    }
+
+    .o_home_menu > .container:has(> .o_md_rec_side) > .o_md_rec_side { // as specific as the rule above, or its 8px wins
+        padding-top: 32px; // level with .o_md_ee_home_header's
+    }
+}

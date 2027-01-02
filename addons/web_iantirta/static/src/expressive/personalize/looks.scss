@@ -1,0 +1,40 @@
+// = Ready-made looks (looks.js): the background tiles' mini home in the look's own colours, with its app icons
+// ============================================================================
+.o_md_look_box {
+    position: relative;
+    display: block;
+    width: 100%;
+}
+
+.o_md_look_icons {
+    --md-look-icon: 18px;
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+
+    &[data-size='s'] { --md-look-icon: 14px; }
+    &[data-size='l'] { --md-look-icon: 22px; }
+
+    > i {
+        width: var(--md-look-icon);
+        height: var(--md-look-icon);
+        background: var(--md-sys-color-primary);
+
+        &:nth-child(2) { background: var(--md-sys-color-tertiary); }
+    }
+
+    @each $-shape in $md-home-icon-shapes {
+        &[data-shape='#{$-shape}'] > i {
+            clip-path: polygon(#{md-shape($-shape)});
+        }
+    }
+    // "mix": one shape each, as on the home.
+    @each $-shape in ('cookie-9', 'clover-4', 'soft-burst') {
+        &[data-shape='mix'] > i:nth-child(#{index(('cookie-9', 'clover-4', 'soft-burst'), $-shape)}) {
+            clip-path: polygon(#{md-shape($-shape)});
+        }
+    }
+}

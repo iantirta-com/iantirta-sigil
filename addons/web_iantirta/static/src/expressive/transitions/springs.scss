@@ -1,0 +1,32 @@
+// = Springs of the "Expressive" motion (springs.js; the shared entrances: components/overlays/overlays.scss)
+// ============================================================================
+// Same entrances as "Fast", with more travel on springs that overshoot. Durations come from the tokens, so
+// reduced motion (0s) switches all of it off.
+.o_md_motion_expressive {
+    // Menus unfold from their toggle, the items drop into place.
+    .o-dropdown--menu:not(.o-autocomplete--dropdown-menu) {
+        --md-motion-reveal-from: -32px -32px 90%;
+
+        &[data-md-side="top"] { --md-motion-reveal-from: 90% -32px -32px; }
+
+        > * {
+            --md-motion-slide-from: 0 -18px;
+        }
+
+        &[data-md-side="top"] > * {
+            --md-motion-slide-from: 0 18px;
+        }
+    }
+
+    // Dialogs grow from the click (springs.js sets the origin) and settle with a small bounce.
+    .o_dialog > .modal:not(.o_modal_full) .modal-content {
+        --md-motion-scale-from: .72;
+        animation: md-motion-fade-in var(--md-sys-motion-spring-default-effects) backwards,
+            md-motion-scale-in calc(var(--md-sys-motion-spring-fast-spatial-duration) * 1.25) var(--md-sys-motion-spring-fast-spatial-easing) 1ms;
+    }
+
+    .o_notification_manager .o_notification {
+        animation-duration: calc(var(--md-sys-motion-spring-fast-spatial-duration) * 1.4);
+        animation-timing-function: var(--md-sys-motion-spring-fast-spatial-easing);
+    }
+}

@@ -1,0 +1,173 @@
+// = Numbers on the home (numbers.js): one row of cards, or two columns where sections stack
+// ============================================================================
+.o_md_num_list {
+    display: flex;
+    gap: map-get($spacers, 2);
+    margin: 0;
+    // One line, scrolled sideways when it doesn't fit (as the record cards).
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+
+    > li {
+        flex: 1 0 140px; // six fit beside the side panel
+        max-width: 280px;
+        scroll-snap-align: start;
+    }
+}
+
+.o_md_num_card {
+    position: relative;
+    display: grid;
+    align-content: space-between;
+    gap: 2px;
+    width: 100%;
+    height: 100%;
+    min-height: 116px;
+    padding: 14px 16px;
+    border: 0;
+    border-radius: var(--md-sys-shape-corner-large-increased, 20px);
+    background: var(--md-sys-color-surface-container);
+    color: var(--md-sys-color-on-surface);
+    text-align: start;
+    transition: border-radius var(--md-sys-motion-spring-fast-spatial);
+
+    &:hover {
+        background: var(--md-sys-color-surface-container-high);
+    }
+
+    // Pressed: the M3 shape morph of the buttons.
+    &:active {
+        border-radius: var(--md-sys-shape-corner-medium);
+    }
+
+    &:focus-visible {
+        outline: 3px solid var(--md-sys-color-secondary);
+        outline-offset: -3px; // inside: the row clips what overflows
+    }
+}
+
+.o_md_num_label {
+    min-height: 32px; // level with the icon; two lines still leave the figures aligned
+    padding-inline-end: 36px;
+    font-size: var(--md-sys-typescale-label-large-size);
+    line-height: 1.15;
+    font-weight: var(--md-sys-typescale-emphasized-label-large-weight, 500);
+    color: var(--md-sys-color-on-surface-variant);
+}
+
+.o_md_num_value {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-height: 1.25em;
+    font-size: var(--md-sys-typescale-headline-small-size, 24px);
+    line-height: 1.25;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.o_md_num_line {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-height: 1.35em;
+    font-size: var(--md-sys-typescale-body-small-size);
+    line-height: 1.35;
+    color: var(--md-sys-color-on-surface-variant);
+
+    &[data-tone='good'] {
+        color: var(--md-sys-color-primary);
+    }
+    &[data-tone='bad'] {
+        color: var(--md-sys-color-error);
+    }
+}
+
+.o_md_num_card .o_md_num_icon {
+    position: absolute;
+    inset-block-start: 12px;
+    inset-inline-end: 12px;
+
+    .o_app_icon {
+        display: block;
+        width: 32px;
+        height: 32px;
+        padding: 0 !important;
+    }
+}
+
+// Waiting for its figures: quiet bars the size of the text, so nothing moves when they come.
+.o_md_num_card[aria-busy='true'] {
+    .o_md_num_value, .o_md_num_line {
+        width: 60%;
+        border-radius: var(--md-sys-shape-corner-small);
+        background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
+    }
+    .o_md_num_line {
+        width: 80%;
+    }
+}
+
+// The side panel and the side-by-side columns: two per line.
+@mixin md-num-grid {
+    .o_md_num_list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        overflow: visible;
+
+        > li {
+            max-width: none;
+        }
+    }
+}
+
+@include media-breakpoint-up(md) {
+    .o_md_rec_columns {
+        @include md-num-grid;
+    }
+}
+
+@include media-breakpoint-up(xxl) {
+    .o_md_rec_side {
+        @include md-num-grid;
+    }
+}
+
+// = The designer's picker (Personal > Home sections > Numbers)
+.o_md_num_picks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+}
+
+.o_md_num_pick {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 32px;
+    padding: 4px 12px;
+    border: 1px solid var(--md-sys-color-outline-variant);
+    border-radius: var(--md-sys-shape-corner-small);
+    background: transparent;
+    color: var(--md-sys-color-on-surface-variant);
+    font-size: .8125rem;
+
+    &:hover:not(:disabled) {
+        background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
+    }
+    &:focus-visible {
+        outline: 2px solid var(--md-sys-color-primary);
+        outline-offset: 2px;
+    }
+    &:disabled {
+        opacity: .45;
+    }
+    &[aria-pressed='true'] {
+        border-color: transparent;
+        background: var(--md-sys-color-secondary-container);
+        color: var(--md-sys-color-on-secondary-container);
+    }
+}

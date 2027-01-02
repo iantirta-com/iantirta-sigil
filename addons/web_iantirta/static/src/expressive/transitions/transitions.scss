@@ -1,0 +1,39 @@
+// = Page motion (transitions.js): the shape a page grows out of
+// ============================================================================
+// Clipped to the page and never in the way of a click. Only its transform and opacity change.
+.o_md_grow {
+    position: fixed;
+    z-index: 5; // over the page, under the navbar's menus and dialogs
+    overflow: hidden;
+    pointer-events: none;
+    contain: strict;
+
+    > div {
+        position: absolute;
+        inset: 0;
+        transform-origin: 0 0;
+        will-change: transform, opacity;
+        background: var(--md-sys-color-secondary-container);
+    }
+    // An app: its icon's cookie, big enough to cover the page once scaled.
+    > .o_md_grow_app {
+        inset: 0 auto auto 0;
+        width: 512px;
+        height: 512px;
+        transform-origin: 50% 50%;
+        background: var(--md-sys-color-primary-container);
+        clip-path: polygon(md-shape('cookie-9'));
+    }
+    // A row or a card: its surface.
+    > .o_md_grow_record {
+        border-radius: var(--md-sys-shape-corner-large);
+    }
+    // The home designer's preview: over the home's card, in the tone of an app's page.
+    &.o_md_grow_demo {
+        border-radius: var(--md-sys-shape-corner-extra-large, 28px);
+
+        > .o_md_grow_app {
+            background: var(--md-sys-color-secondary-container);
+        }
+    }
+}

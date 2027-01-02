@@ -1,0 +1,517 @@
+// = Expressive layout: navigation rail + slim top bar
+// ============================================================================
+// Layout contract (other PX features may rely on these, on body.o_md_expressive):
+//   --md-rail-width      current rail width: 0 (rail off / < lg), 96px collapsed,
+//                        240px expanded, 0 on the home. Registered with @property, so it
+//                        animates with the rail (spring) and can be used in calc().
+//   --md-topbar-height   height of the slim top bar (Odoo's .o_main_navbar).
+// Body classes: .o_md_rail_on (rail mounted), .o_md_rail_expanded, .o_md_at_home,
+// .o_md_launcher_open (CE launcher home displayed). See README.md.
+
+$md-rail-collapsed: 96px;
+$md-rail-expanded: 240px;
+
+@mixin md-rail-typescale($style, $emphasized: false) {
+    font-size: var(--md-sys-typescale-#{$style}-size);
+    line-height: var(--md-sys-typescale-#{$style}-line-height);
+    font-weight: var(--md-sys-typescale-#{if($emphasized, 'emphasized-', '')}#{$style}-weight);
+    letter-spacing: var(--md-sys-typescale-#{$style}-tracking);
+}
+
+@property --md-rail-width {
+    syntax: '<length>';
+    inherits: true;
+    initial-value: 0px;
+}
+
+body.o_md_expressive {
+    --md-rail-width: 0px;
+    --md-topbar-height: #{$o-navbar-height};
+}
+
+// Website's "press esc" hint is absolute and 100% wide: in the rail's body padding it starts at the
+// rail's edge and overflows the window by the rail's width (a page scrollbar). Fit it beside the rail.
+.o_md_expressive .o_fullscreen_indication {
+    inset-inline-start: var(--md-rail-width);
+    width: calc(100% - var(--md-rail-width));
+}
+
+.o_md_rail {
+    display: none;
+}
+
+// md (768-991): collapsed rail only (rail.js ignores the expanded state there).
+@include media-breakpoint-up(md) {
+    body.o_md_expressive.o_md_rail_on {
+        --md-rail-width: #{$md-rail-collapsed};
+        padding-inline-start: var(--md-rail-width);
+
+        &.o_md_rail_expanded {
+            --md-rail-width: #{$md-rail-expanded};
+        }
+
+        // The home has every app already: no rail there (rail.js slides it out and in).
+        &.o_md_at_home {
+            --md-rail-width: 0px;
+
+            .o_md_rail {
+                --md-rail-width: #{$md-rail-collapsed}; // its own width stays, to slide
+                visibility: hidden;
+            }
+
+            .o_md_rail_expanded {
+                --md-rail-width: #{$md-rail-expanded};
+            }
+        }
+
+        &.o_md_rail_resizing {
+            transition: --md-rail-width var(--md-sys-motion-spring-default-spatial);
+        }
+
+        // = Slim contextual top bar: the rail replaces the apps grid and the brand.
+        .o_main_navbar {
+            background: var(--md-sys-color-surface);
+            padding-inline-start: map-get($spacers, 2);
+            --NavBar-entry-backgroundColor: var(--md-sys-color-surface);
+
+            .o_navbar_apps_menu, .o_menu_brand {
+                display: none !important;
+            }
+        }
+
+        &.o_md_launcher_open .o_main_navbar .o_menu_sections {
+            visibility: hidden;
+        }
+    }
+
+    .o_md_expressive .o_md_rail {
+        position: fixed;
+        inset-block: 0;
+        inset-inline-start: 0;
+        z-index: 10; // above the content, below dropdowns / popovers / dialogs
+        display: flex;
+        flex-direction: column;
+        width: var(--md-rail-width);
+        overflow: hidden;
+        background: var(--md-sys-color-surface-container);
+        color: var(--md-sys-color-on-surface-variant);
+    }
+}
+
+// = Rail content
+// ============================================================================
+.o_md_rail {
+    .o_md_rail_menu:focus-visible, .o_md_rail_home:focus-visible, .o_md_rail_item:focus-visible {
+        outline: 3px solid var(--md-sys-color-secondary);
+        outline-offset: 2px;
+    }
+
+    .o_app_icon {
+        width: 36px;
+        height: 36px;
+        padding: 5px;
+        flex: none;
+
+        .oi {
+            font-size: 22px;
+        }
+    }
+
+    span.o_app_icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+}
+
+.o_md_rail_header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: map-get($spacers, 2);
+    padding: 20px 0 map-get($spacers, 3);
+    flex: none;
+}
+
+// Menu button: the current app's icon; hovering reveals the expand glyph.
+.o_md_rail_menu {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: map-get($spacers, 3);
+    width: 56px;
+    height: 56px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 28px;
+    background: transparent;
+    color: var(--md-sys-color-on-surface-variant);
+    transition: width var(--md-sys-motion-spring-default-spatial), background-color var(--md-sys-motion-spring-fast-effects);
+
+    &:hover {
+        background-color: #{rgba(md-color('on-surface'), map-get($md-state-opacities, 'hover'))};
+    }
+
+    &:active {
+        background-color: #{rgba(md-color('on-surface'), map-get($md-state-opacities, 'pressed'))};
+    }
+
+    .o_md_rail_menu_icon {
+        display: flex;
+        flex: none;
+
+        .o_app_icon {
+            width: 40px;
+            height: 40px;
+            padding: 6px;
+            // No clip-path: the shape changes with the current app (a repaint per frame on navigation).
+            transition: opacity var(--md-sys-motion-spring-fast-effects), scale var(--md-sys-motion-spring-fast-spatial);
+        }
+    }
+
+    .o_md_rail_menu_glyph {
+        position: absolute;
+        inset-inline-start: 16px;
+        font-size: 24px;
+        opacity: 0;
+        scale: .6;
+        transition: opacity var(--md-sys-motion-spring-fast-effects), scale var(--md-sys-motion-spring-fast-spatial);
+    }
+
+    // No current app (home): the glyph is the icon.
+    .o_md_rail_menu_icon:empty ~ .o_md_rail_menu_glyph,
+    &:is(:hover, :focus-visible) .o_md_rail_menu_glyph {
+        opacity: 1;
+        scale: 1;
+    }
+
+    &:is(:hover, :focus-visible) .o_md_rail_menu_icon .o_app_icon {
+        opacity: 0;
+        scale: .6;
+    }
+
+    .o_md_rail_menu_title {
+        display: none;
+        @include md-rail-typescale('title-medium', true);
+        color: var(--md-sys-color-on-surface);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+}
+
+// Home: M3 FAB (extended when the rail is).
+.o_md_rail_home {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: map-get($spacers, 2);
+    width: 56px;
+    height: 56px;
+    border-radius: var(--md-sys-shape-corner-large);
+    background: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .15);
+    transition: width var(--md-sys-motion-spring-default-spatial),
+        border-radius var(--md-sys-motion-spring-fast-spatial),
+        box-shadow var(--md-sys-motion-spring-fast-effects),
+        background-color var(--md-sys-motion-spring-fast-effects);
+
+    &:hover {
+        color: var(--md-sys-color-on-primary-container);
+        background: color-mix(in srgb, var(--md-sys-color-on-primary-container) 8%, var(--md-sys-color-primary-container));
+        box-shadow: 0 2px 6px rgba(0, 0, 0, .2);
+    }
+
+    &:active {
+        border-radius: var(--md-sys-shape-corner-extra-large);
+    }
+
+    // On the home: the FAB morphs to a rounder shape.
+    &[aria-current] {
+        border-radius: var(--md-sys-shape-corner-extra-large);
+    }
+
+    .oi {
+        font-size: 24px;
+    }
+
+    .o_md_rail_home_label {
+        display: none;
+        @include md-rail-typescale('label-large');
+    }
+}
+
+// = App list
+// ============================================================================
+.o_md_rail_apps {
+    position: relative;
+    flex: 0 1 auto; // the pinned section sits right under the apps
+    margin: 0;
+    padding: map-get($spacers, 1) 0 map-get($spacers, 4);
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--md-sys-color-outline-variant) transparent;
+}
+
+// Active pill: y set by rail.js (placeIndicator), size per mode below.
+.o_md_rail_indicator {
+    position: absolute;
+    top: 0;
+    left: calc(50% - 28px);
+    width: 56px;
+    height: 40px;
+    border-radius: 20px;
+    background: var(--md-sys-color-secondary-container);
+    translate: 0 var(--md-rail-indicator-y, 0);
+    pointer-events: none;
+    // Navigation moves it with transforms only (the size ones run on expand / collapse).
+    transition: translate var(--md-sys-motion-spring-default-spatial),
+        scale var(--md-sys-motion-spring-fast-spatial),
+        left var(--md-sys-motion-spring-default-spatial),
+        width var(--md-sys-motion-spring-default-spatial),
+        height var(--md-sys-motion-spring-default-spatial);
+
+    &.o_md_rail_indicator_moving {
+        scale: .8 1.15;
+    }
+}
+
+.o_md_rail_item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: map-get($spacers, 1);
+    margin: 0 8px;
+    padding: 2px 0 map-get($spacers, 2);
+    color: var(--md-sys-color-on-surface-variant);
+    text-decoration: none;
+
+    &:hover {
+        color: var(--md-sys-color-on-surface);
+    }
+
+    .o_md_rail_target {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 56px;
+        height: 40px;
+        border-radius: 20px;
+    }
+
+    // Hover / pressed state layer: on the icon pill (collapsed), the row (expanded).
+    .o_md_rail_target::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: var(--md-sys-color-on-surface);
+        opacity: 0;
+        scale: .7 .8;
+        transition: opacity var(--md-sys-motion-spring-fast-effects), scale var(--md-sys-motion-spring-fast-spatial);
+    }
+
+    &:hover .o_md_rail_target::before {
+        opacity: map-get($md-state-opacities, 'hover');
+        scale: 1;
+    }
+
+    &:active .o_md_rail_target::before {
+        opacity: map-get($md-state-opacities, 'pressed');
+    }
+
+    .o_md_rail_label {
+        max-width: 100%;
+        @include md-rail-typescale('label-medium');
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    &[aria-current] {
+        color: var(--md-sys-color-on-surface);
+
+        .o_md_rail_label {
+            font-weight: var(--md-sys-typescale-emphasized-label-medium-weight);
+        }
+    }
+}
+
+// Icons sit on the surface; on the active pill they keep their own tone.
+.o_md_rail .o_app .o_app_icon {
+    background-color: var(--md-sys-color-surface-container-highest);
+}
+
+// = Expanded
+// ============================================================================
+.o_md_rail.o_md_rail_expanded {
+    .o_md_rail_header {
+        align-items: stretch;
+        padding-inline: 12px;
+    }
+
+    .o_md_rail_menu {
+        width: 100%;
+
+        .o_md_rail_menu_title {
+            display: block;
+        }
+    }
+
+    .o_md_rail_home {
+        align-self: flex-start;
+        width: auto;
+        padding: 0 20px 0 16px;
+        margin-inline-start: 4px;
+
+        .o_md_rail_home_label {
+            display: inline;
+        }
+    }
+
+    .o_md_rail_indicator {
+        left: 12px;
+        width: calc(100% - 24px);
+        height: 52px;
+        border-radius: 26px;
+    }
+
+    .o_md_rail_item {
+        flex-direction: row;
+        gap: map-get($spacers, 3);
+        height: 52px;
+        margin: 0 12px 4px;
+        padding: 0 12px;
+        border-radius: 26px;
+
+        .o_md_rail_target {
+            position: static;
+            width: auto;
+            height: auto;
+        }
+
+        // The state layer covers the whole row.
+        .o_md_rail_target::before {
+            border-radius: 26px;
+        }
+
+        .o_md_rail_label {
+            @include md-rail-typescale('label-large');
+            animation: md-motion-fade-in var(--md-sys-motion-spring-default-effects) backwards;
+        }
+
+        &[aria-current] {
+            color: var(--md-sys-color-on-secondary-container);
+
+            .o_md_rail_label {
+                font-weight: var(--md-sys-typescale-emphasized-label-large-weight);
+            }
+        }
+    }
+}
+
+// = Scrollbar: only on hover / keyboard focus, never on touch (look: components/scrollbars)
+.o_md_rail_apps {
+    @supports #{"selector(::-webkit-scrollbar)"} { // libsass: interpolated
+        scrollbar-width: auto; // back to the ::-webkit-scrollbar thumb
+        scrollbar-color: auto;
+
+        &:not(:hover, :focus-within)::-webkit-scrollbar-thumb {
+            background-color: transparent;
+        }
+    }
+
+    @supports #{"not selector(::-webkit-scrollbar)"} {
+        &:not(:hover, :focus-within) {
+            scrollbar-color: transparent transparent;
+        }
+    }
+
+    @media (hover: none) {
+        scrollbar-width: none;
+    }
+}
+
+// = Pinned records (under the apps, after a divider)
+// ============================================================================
+.o_md_rail_pins {
+    flex: 0 1 auto;
+    min-height: 0;
+    max-height: 40%;
+    margin: 0 12px;
+    padding: map-get($spacers, 2) 0 map-get($spacers, 3);
+    border-top: 1px solid var(--md-sys-color-outline-variant);
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: none;
+
+    .o_md_rail_pin {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: map-get($spacers, 3);
+        height: 48px;
+        border-radius: 24px;
+        color: var(--md-sys-color-on-surface-variant);
+        text-decoration: none;
+
+        &:hover {
+            color: var(--md-sys-color-on-surface);
+            background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
+        }
+
+        &:focus-visible {
+            outline: 3px solid var(--md-sys-color-secondary);
+            outline-offset: 2px;
+        }
+    }
+
+    .o_md_rail_pin_icon {
+        position: relative;
+        display: flex;
+        flex: none;
+    }
+
+    // Small pin badge on the app icon's corner.
+    .o_md_rail_pin_badge {
+        position: absolute;
+        inset-block-end: -2px;
+        inset-inline-end: -4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: var(--md-sys-color-primary);
+        color: var(--md-sys-color-on-primary);
+        font-size: 11px;
+    }
+
+    .o_md_rail_pin_label {
+        display: none;
+        min-width: 0;
+        @include md-rail-typescale('label-large');
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+}
+
+.o_md_rail.o_md_rail_expanded .o_md_rail_pins {
+    margin-inline: 12px;
+
+    .o_md_rail_pin {
+        justify-content: flex-start;
+        padding-inline: 8px;
+    }
+
+    .o_md_rail_pin_label {
+        display: block;
+        animation: md-motion-fade-in var(--md-sys-motion-spring-default-effects) backwards;
+    }
+}

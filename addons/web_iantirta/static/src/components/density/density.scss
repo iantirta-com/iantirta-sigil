@@ -1,0 +1,105 @@
+// = Compact density (per user: res.users.settings.md_density, body.o_md_density_compact, server-side)
+// M3 density -4: 48px list rows become 32px, the 40-48px controls (buttons, search bar, view switcher,
+// pager) become 32-36px, and forms and kanban cards lose about half their padding. Text keeps its size.
+// Desktop only: phones keep the 48px touch targets.
+@include media-breakpoint-up(md) {
+    .o_md_density_compact {
+        // = Lists (also the one2many lists inside forms): 32px rows
+        .o_list_renderer .o_list_table {
+            > thead > tr > th {
+                padding-block: 6px;
+            }
+            > thead > tr > th.o_list_actions_header {
+                padding-block: 0;
+            }
+            > tbody > .o_data_row,
+            > tbody > tr.o_group_header {
+                height: 32px;
+            }
+            > tbody > .o_data_row > td,
+            > tbody > tr > .o_field_x2many_list_row_add,
+            > tbody > tr > .o_group_field_row_add {
+                padding-block: 5px;
+            }
+        }
+
+        // = Control panel: 32px buttons, 36px search bar
+        .o_control_panel {
+            padding-top: 4px !important; // .pt-2
+            padding-bottom: 4px !important; // .pb-3 (18/19)
+        }
+        .o_control_panel_main_buttons,
+        .o_statusbar_buttons {
+            .btn {
+                --#{$prefix}btn-padding-y: #{(32px - 20px - 2px) * .5};
+                --#{$prefix}btn-padding-x: 12px;
+            }
+        }
+        .o_control_panel {
+            .o_cp_action_menus .o_btn_circle,
+            .o_pager > .btn-group > .btn {
+                --o-btn-circle-height: 32px;
+                height: 32px;
+            }
+        }
+        .o_cp_switch_buttons.btn-group > .btn.o_switch_view {
+            --#{$prefix}btn-padding-y: 4px;
+            min-height: 32px;
+        }
+        .o_cp_searchview {
+            min-height: 36px;
+            padding-block: 0;
+        }
+
+        // = Forms: slim title band, 32px tabs, half the sheet padding
+        .o_form_view {
+            .o_form_sheet {
+                --formView-sheet-padding-y-lg: 12px;
+                --formView-sheet-padding-x-lg: 20px;
+                --formView-sheet-padding-y-xxl: 16px;
+                --formView-sheet-padding-x-xxl: 24px;
+            }
+            .o_notebook.horizontal .nav-tabs {
+                --#{$prefix}nav-link-padding-y: 6px;
+            }
+            .o_group .o_inner_group {
+                margin-bottom: 0;
+            }
+            .o_form_statusbar {
+                padding-top: 4px !important;
+                padding-bottom: 4px !important; // .pb-2
+            }
+        }
+        &.o_md_expressive .o_form_sheet > .o_md_hero {
+            margin-bottom: 12px;
+            padding: 8px 20px;
+            border-radius: var(--md-sys-shape-corner-large);
+
+            h1 {
+                font-size: var(--md-sys-typescale-headline-small-size);
+                line-height: var(--md-sys-typescale-headline-small-line-height);
+            }
+        }
+
+        // = Kanban: tight cards, 32px column headers
+        .o_kanban_renderer {
+            .o_kanban_record:not(.o_kanban_ghost, .o-kanban-button-new) {
+                padding: 6px 10px;
+                line-height: 18px;
+
+                footer {
+                    padding-top: 2px !important; // .pt-1
+                }
+            }
+            .o_kanban_group .o_kanban_record {
+                margin-bottom: 4px;
+            }
+            .o_kanban_header {
+                padding-block: 2px !important; // .py-2
+            }
+            &.o_kanban_grouped .o_kanban_header .o_kanban_header_title {
+                min-height: 32px;
+            }
+        }
+    }
+}

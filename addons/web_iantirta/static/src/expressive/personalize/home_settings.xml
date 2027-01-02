@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="web_iantirta.HomeHeader">
+        <header t-if="this.hasContent" class="o_md_home_header">
+            <p t-if="this.s.md_home_show_clock" class="o_md_home_clock" t-out="this.time"/>
+            <h1 t-if="this.s.md_home_headline" class="o_md_home_headline" t-out="this.s.md_home_headline"/>
+            <h1 t-elif="this.s.md_home_greeting" class="o_md_home_headline" t-out="this.greeting"/>
+            <p t-if="this.s.md_home_headline and this.s.md_home_greeting" class="o_md_home_line" t-out="this.greeting"/>
+            <p t-if="this.s.md_home_subtitle" class="o_md_home_line" t-out="this.s.md_home_subtitle"/>
+            <p t-if="this.s.md_home_show_date" class="o_md_home_date" t-out="this.date"/>
+        </header>
+    </t>
+
+</templates>

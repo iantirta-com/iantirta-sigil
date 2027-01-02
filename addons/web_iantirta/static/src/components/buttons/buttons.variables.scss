@@ -1,0 +1,83 @@
+///
+/// M3 buttons: full-radius shape, label-large type, M3 color roles with
+/// state layers (hover 8%, pressed 10% of the content color).
+///
+
+// = Shape and type (sizes stay dense here; buttons.scss sizes the standalone ones)
+$btn-border-radius: map-get($md-shape-corners, 'full') !default;
+$btn-border-radius-sm: $btn-border-radius !default;
+$btn-border-radius-lg: $btn-border-radius !default;
+$btn-font-weight: nth(map-get($md-type-scale, 'label-large'), 3) !default;
+$btn-line-height: nth(map-get($md-type-scale, 'label-large'), 2) / nth(map-get($md-type-scale, 'label-large'), 1) !default;
+$btn-padding-x: o-to-rem(12px) !default;
+$btn-padding-y-lg: o-to-rem(13px) !default;
+$btn-padding-x-lg: o-to-rem(24px) !default;
+$btn-font-size-lg: o-to-rem(16px) !default;
+
+// = Motion: only the press shape morph springs. Colors and padding snap: they change on
+// re-render (disabled while an RPC runs, the app palette), so every button on the page
+// would run a transition per navigation (and padding relayouts every frame).
+$btn-transition: border-radius var(--md-sys-motion-spring-fast-spatial) !default;
+
+// Flat (Enterprise adds a gradient sheen); disabled is a color, not an opacity.
+$o-gradient-btn: none !default;
+$btn-disabled-opacity: 1 !default;
+$btn-link-disabled-color: rgba(md-color('on-surface'), .38) !default;
+
+// = Colors
+$-md-hover: map-get($md-state-opacities, 'hover');
+$-md-pressed: map-get($md-state-opacities, 'pressed');
+$-md-disabled: (
+    disabled-background: rgba(md-color('on-surface'), .12),
+    disabled-border: transparent,
+    disabled-color: rgba(md-color('on-surface'), .38),
+);
+
+// Filled / tonal: the state layer is the content color mixed into the fill.
+@function md-btn-filled($bg, $fg, $active-bg: mix($fg, $bg, $-md-pressed * 100%), $active-fg: $fg) {
+    @return map-merge((
+        background: $bg, border: $bg, color: $fg,
+        hover-background: mix($fg, $bg, $-md-hover * 100%),
+        hover-border: mix($fg, $bg, $-md-hover * 100%),
+        hover-color: $fg,
+        active-background: $active-bg, active-border: $active-bg, active-color: $active-fg,
+    ), $-md-disabled);
+}
+
+// Outlined / text: transparent fill, translucent state layer. Toggled
+// (.active) neutral buttons use the M3 selected colors.
+@function md-btn-outline($fg, $border: md-color('outline'), $selected: false) {
+    $-active-bg: if($selected, md-color('secondary-container'), rgba($fg, $-md-pressed));
+    @return map-merge((
+        background: transparent, border: $border, color: $fg,
+        hover-background: rgba($fg, $-md-hover), hover-border: $border, hover-color: $fg,
+        active-background: $-active-bg, active-border: if($selected, $-active-bg, $border),
+        active-color: if($selected, md-color('on-secondary-container'), $fg),
+    ), map-merge($-md-disabled, (
+        disabled-background: transparent,
+        disabled-border: if($border == transparent, transparent, rgba(md-color('on-surface'), .12)),
+    )));
+}
+
+// These maps are complete on purpose and take precedence over earlier
+// (theme) entries; Odoo's maps load after this file and only fill gaps.
+$o-btns-bs-override: () !default;
+$o-btns-bs-override: map-merge($o-btns-bs-override, (
+    "primary": md-btn-filled($md-brand, md-color('on-primary')),
+    "secondary": md-btn-filled(md-color('secondary-container'), md-color('on-secondary-container')),
+    "light": md-btn-outline(md-color('on-surface'), transparent, true),
+    "success": md-btn-filled(md-color('success'), md-color('on-success')),
+    "info": md-btn-filled(md-color('info'), md-color('on-info')),
+    "warning": md-btn-filled(md-color('warning'), md-color('on-warning')),
+    "danger": md-btn-filled(md-color('error'), md-color('on-error')),
+));
+$o-btns-bs-outline-override: () !default;
+$o-btns-bs-outline-override: map-merge($o-btns-bs-outline-override, (
+    "primary": md-btn-outline($md-brand),
+    "secondary": md-btn-outline(md-color('on-surface-variant'), md-color('outline'), true),
+    "light": md-btn-outline(md-color('on-surface'), md-color('outline-variant'), true),
+    "success": md-btn-outline(md-color('success')),
+    "info": md-btn-outline(md-color('info')),
+    "warning": md-btn-outline(md-color('warning')),
+    "danger": md-btn-outline(md-color('error')),
+));

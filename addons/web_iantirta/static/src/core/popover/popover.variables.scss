@@ -1,7 +1,0 @@
-
-// = Popovers: surface-container, corner md, elevation 2
-$popover-bg: m3-color('surface-container') !default;
-$popover-border-width: if($m3-scheme == 'dark', 1px, 0) !default;
-$popover-border-color: m3-color('outline-variant') !default;
-$popover-border-radius: o-to-rem(map-get($m3-shape-corners, 'medium')) !default;
-$popover-box-shadow: $m3-elevation-2 !default;

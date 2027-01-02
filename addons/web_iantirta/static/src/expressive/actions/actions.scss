@@ -1,0 +1,357 @@
+// = Expressive actions: FAB + FAB menu, floating toolbars, split buttons
+// ============================================================================
+// Odoo's own buttons are restyled in place (actions.js only toggles classes).
+// Desktop only: below lg, Odoo's mobile control panel stays untouched.
+
+$md-actions-fab-size: 56px; // M3 (baseline) FAB: the 80px medium FAB is too heavy for a dense desktop ERP
+$md-actions-icon: 'Material Symbols Outlined';
+
+@mixin md-actions-icon($glyph, $size: 28px) {
+    content: $glyph;
+    font: normal 400 #{$size}/1 $md-actions-icon;
+    font-feature-settings: 'liga';
+    text-rendering: geometricPrecision;
+}
+
+@mixin md-actions-fab {
+    // --md-brand-bg/fg: unset (brand hex) except under the contrast levels (tokens.scss).
+    $-bg: var(--md-brand-bg, #{$o-brand-primary});
+    $-fg: var(--md-brand-fg, #{color-contrast($o-brand-primary)});
+    --#{$prefix}btn-bg: #{$-bg};
+    --#{$prefix}btn-border-color: #{$-bg};
+    --#{$prefix}btn-color: #{$-fg};
+    --#{$prefix}btn-hover-bg: color-mix(in srgb, #{$-fg} 8%, #{$-bg});
+    --#{$prefix}btn-hover-border-color: var(--#{$prefix}btn-hover-bg);
+    --#{$prefix}btn-hover-color: var(--#{$prefix}btn-color);
+    --#{$prefix}btn-active-bg: color-mix(in srgb, #{$-fg} 10%, #{$-bg});
+    --#{$prefix}btn-active-border-color: var(--#{$prefix}btn-active-bg);
+    --#{$prefix}btn-active-color: var(--#{$prefix}btn-color);
+    // Feeds buttons.scss' press morph: large (M3 FAB corner) -> small.
+    --md-btn-corner-round: var(--md-sys-shape-corner-large);
+    --md-btn-corner-square: var(--md-sys-shape-corner-small);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: $md-actions-fab-size;
+    min-width: $md-actions-fab-size;
+    padding: 0 20px 0 16px;
+    overflow: hidden;
+    white-space: nowrap;
+    font-size: var(--md-sys-typescale-label-large-size);
+    font-weight: var(--md-sys-typescale-emphasized-label-large-weight);
+    box-shadow: $md-elevation-3;
+    // actions.js turns the button into a FAB after it mounted: corner and shadow would transition
+    // from the in-bar button on every navigation, so the press morph only runs under the pointer.
+    $-fab-motion: max-width var(--md-sys-motion-spring-default-spatial),
+        min-width var(--md-sys-motion-spring-default-spatial),
+        height var(--md-sys-motion-spring-default-spatial),
+        color var(--md-sys-motion-spring-fast-effects);
+    transition: $-fab-motion;
+
+    &:hover {
+        transition: $-fab-motion, border-radius var(--md-sys-motion-spring-fast-spatial);
+    }
+}
+
+@keyframes md-actions-rise {
+    from { translate: 0 calc(100% + 32px); }
+}
+
+// Never shown outside the lg FAB menu below.
+.o_control_panel_main_buttons > .o_md_fab_toggle, .o_control_panel_main_buttons > .o_md_fab_scrim {
+    display: none;
+}
+
+@include media-breakpoint-up(lg) {
+    .o_md_expressive {
+        --md-actions-gap: 24px;
+
+        // = FAB: the control panel's create button(s), docked bottom-end
+        .o_md_fab_host .o_control_panel_main_buttons {
+            position: fixed;
+            z-index: $zindex-fixed;
+            inset: auto calc(var(--md-actions-gap) + var(--md-actions-inset-end, 0px)) var(--md-actions-gap) auto;
+            gap: 2px !important;
+            padding: 0 !important;
+            align-items: flex-end;
+        }
+
+        // The FAB steps aside while a quick create card is open (it opened it, or a column "+" did).
+        // :has() on a class only that card carries, so it only invalidates when the card comes or goes.
+        .o_md_fab_host .o_control_panel_main_buttons {
+            transition: opacity var(--md-sys-motion-spring-fast-effects),
+                scale var(--md-sys-motion-spring-default-spatial);
+        }
+
+        .o_kanban_view:has(.o_kanban_quick_create) > .o_md_fab_host .o_control_panel_main_buttons {
+            visibility: hidden;
+            opacity: 0;
+            scale: .6;
+            transition: opacity var(--md-sys-motion-spring-fast-effects),
+                scale var(--md-sys-motion-spring-default-spatial),
+                visibility 0s var(--md-sys-motion-spring-fast-effects-duration);
+        }
+
+        // Reserve room so the FAB never covers the last rows / totals.
+        .o_md_fab_host ~ .o_content {
+            padding-bottom: calc(#{$md-actions-fab-size} + 2 * var(--md-actions-gap));
+        }
+
+        // Where the renderer is the scroller (lists, search panel views), the room goes inside
+        // it: on .o_content its scrollbars would float above dead space.
+        .o_list_view > .o_md_fab_host ~ .o_content,
+        .o_md_fab_host ~ .o_component_with_search_panel {
+            padding-bottom: 0;
+
+            > .o_renderer {
+                padding-bottom: calc(#{$md-actions-fab-size} + 2 * var(--md-actions-gap));
+            }
+        }
+
+        .o_md_fab_host:not(.o_md_fab_menu) .o_control_panel_main_buttons > .btn:not(.o_md_split_trail, .o_md_fab_toggle),
+        .o_md_fab_menu .o_control_panel_main_buttons > .o_md_fab_toggle {
+            @include md-actions-fab;
+            max-width: 320px;
+
+            &::before {
+                @include md-actions-icon('add', 24px);
+                color: var(--#{$prefix}btn-color);
+            }
+
+            // The dropdown caret is replaced by the "+" (or the split's chevron).
+            &.o-dropdown-caret::after {
+                display: none;
+            }
+        }
+
+        // Extended at the top of the page, icon-only once scrolled (label fades, width springs).
+        .o_md_fab_host.o_md_fab_collapsed:not(.o_md_fab_menu) .o_control_panel_main_buttons > .btn:not(.o_md_split_trail, .o_md_fab_toggle) {
+            max-width: $md-actions-fab-size;
+            color: transparent;
+        }
+
+        // = Split FAB ("New ▾"): leading action + trailing chevron, 2px apart
+        .o_md_fab_host .o_control_panel_main_buttons > .o_md_split_lead {
+            border-start-end-radius: var(--md-sys-shape-corner-extra-small);
+            border-end-end-radius: var(--md-sys-shape-corner-extra-small);
+        }
+
+        .o_md_fab_host .o_control_panel_main_buttons > .o_md_split_trail {
+            @include md-actions-fab;
+            padding: 0;
+            justify-content: center;
+            font-size: 0; // the "New" text stays for assistive tech
+            border-radius: var(--md-sys-shape-corner-extra-small) var(--md-sys-shape-corner-large) var(--md-sys-shape-corner-large) var(--md-sys-shape-corner-extra-small);
+
+            &::after {
+                @include md-actions-icon('keyboard_arrow_down', 24px);
+                margin: 0;
+                transform: none;
+                transition: rotate var(--md-sys-motion-spring-default-spatial);
+            }
+
+            // Open: the segment morphs to a circle and the chevron flips.
+            &[aria-expanded="true"] {
+                border-radius: calc(#{$md-actions-fab-size} / 2);
+
+                &::after {
+                    rotate: 180deg;
+                }
+            }
+        }
+
+        // = Inline split button (no FAB, e.g. on forms): "New" joined to a chevron-only segment.
+        .o_control_panel_main_buttons > .o_md_split_lead {
+            border-start-end-radius: var(--md-sys-shape-corner-extra-small);
+            border-end-end-radius: var(--md-sys-shape-corner-extra-small);
+        }
+
+        .o_control_panel_main_buttons > .o_md_split_trail {
+            margin-inline-start: -2px; // 2px apart: the parent's gap is 4px
+            padding-inline: 8px;
+            font-size: 0; // the "New" text stays for assistive tech
+            border-start-start-radius: var(--md-sys-shape-corner-extra-small);
+            border-end-start-radius: var(--md-sys-shape-corner-extra-small);
+
+            &::after {
+                @include md-actions-icon('keyboard_arrow_down', 20px);
+                margin: 0;
+                border: 0;
+                transform: none;
+                transition: rotate var(--md-sys-motion-spring-default-spatial);
+            }
+
+            &[aria-expanded="true"]::after {
+                rotate: 180deg;
+            }
+        }
+
+        // = FAB menu: several create-ish buttons stack above a "+" that turns into "×"
+        .o_md_fab_menu .o_control_panel_main_buttons {
+            flex-direction: column;
+            gap: 4px !important;
+
+            > :not(.o_md_fab_toggle, .o_md_fab_scrim) {
+                --md-btn-corner-round: 28px;
+                --md-btn-corner-square: var(--md-sys-shape-corner-large);
+                --#{$prefix}btn-bg: var(--md-sys-color-primary-container);
+                --#{$prefix}btn-border-color: var(--md-sys-color-primary-container);
+                --#{$prefix}btn-color: var(--md-sys-color-on-primary-container);
+                --#{$prefix}btn-hover-bg: color-mix(in srgb, var(--md-sys-color-on-primary-container) 8%, var(--md-sys-color-primary-container));
+                --#{$prefix}btn-hover-border-color: var(--#{$prefix}btn-hover-bg);
+                --#{$prefix}btn-hover-color: var(--#{$prefix}btn-color);
+                --#{$prefix}btn-active-bg: color-mix(in srgb, var(--md-sys-color-on-primary-container) 10%, var(--md-sys-color-primary-container));
+                --#{$prefix}btn-active-border-color: var(--#{$prefix}btn-active-bg);
+                --#{$prefix}btn-active-color: var(--#{$prefix}btn-color);
+                --#{$prefix}btn-padding-x: 24px;
+                display: inline-flex;
+                align-items: center;
+                height: 56px;
+                font-size: var(--md-sys-typescale-title-medium-size);
+                font-weight: var(--md-sys-typescale-title-medium-weight);
+                box-shadow: $md-elevation-3;
+                transform-origin: right bottom;
+                // Hidden but still laid out: Alt+C keeps finding the real button.
+                visibility: hidden;
+                opacity: 0;
+                transform: translateY(24px) scale(.6);
+                transition: transform var(--md-sys-motion-spring-default-spatial),
+                    opacity var(--md-sys-motion-spring-fast-effects),
+                    visibility 0s var(--md-sys-motion-spring-fast-effects-duration);
+            }
+
+            // "New" right above the FAB, filled like it: the primary item (actions.js marks it).
+            > .o_md_fab_primary {
+                --#{$prefix}btn-bg: #{$o-brand-primary};
+                --#{$prefix}btn-border-color: #{$o-brand-primary};
+                --#{$prefix}btn-color: #{color-contrast($o-brand-primary)};
+                --#{$prefix}btn-hover-bg: #{mix(color-contrast($o-brand-primary), $o-brand-primary, 8%)};
+                --#{$prefix}btn-active-bg: #{mix(color-contrast($o-brand-primary), $o-brand-primary, 10%)};
+                order: 1;
+            }
+
+            > .o_md_fab_toggle {
+                order: 2;
+                display: inline-flex;
+                margin-top: 4px;
+
+                &::before {
+                    transition: rotate var(--md-sys-motion-spring-default-spatial);
+                }
+            }
+        }
+
+        .o_md_fab_open .o_control_panel_main_buttons {
+            > :not(.o_md_fab_toggle, .o_md_fab_scrim) {
+                visibility: visible;
+                opacity: 1;
+                transform: none;
+                // Staggered, but visible (focusable) right away.
+                transition: transform var(--md-sys-motion-spring-default-spatial) calc(var(--md-fab-i, 0) * 40ms),
+                    opacity var(--md-sys-motion-spring-fast-effects) calc(var(--md-fab-i, 0) * 40ms),
+                    border-radius var(--md-sys-motion-spring-fast-spatial),
+                    background-color var(--md-sys-motion-spring-fast-effects),
+                    visibility 0s;
+            }
+
+            // The FAB shrinks into a round close button.
+            > .o_md_fab_toggle {
+                --md-btn-corner-round: 28px;
+                height: 56px;
+                min-width: 56px;
+                max-width: 56px;
+                padding: 0 14px;
+
+                &::before {
+                    rotate: 135deg;
+                }
+            }
+
+            > .o_md_fab_scrim {
+                display: block;
+                position: fixed;
+                inset: 0;
+                z-index: -1;
+                background: color-mix(in srgb, var(--md-sys-color-scrim) 32%, transparent);
+                animation: md-motion-fade-in var(--md-sys-motion-spring-default-effects) backwards;
+            }
+        }
+
+        // = Floating toolbars: list/kanban selection, form header buttons
+        .o_control_panel .o_selection_container,
+        .o_statusbar_buttons.o_md_floating {
+            // Centered between the rail and the FAB zone (left of the side chatter, if any).
+            // Declared here: --md-actions-inset-end is set on the control panel / the floating toolbar (actions.js).
+            --md-actions-fab-zone: calc(2 * #{$md-actions-fab-size} + 2 * var(--md-actions-gap));
+            position: fixed;
+            z-index: $zindex-fixed;
+            bottom: var(--md-actions-gap);
+            left: calc(var(--md-rail-width, 0px) + (100vw - var(--md-rail-width, 0px) - var(--md-actions-inset-end, 0px) - var(--md-actions-fab-zone)) / 2);
+            transform: translateX(-50%);
+            display: flex;
+            flex-wrap: nowrap;
+            align-items: center;
+            gap: 4px;
+            width: max-content !important;
+            max-width: calc(100vw - var(--md-rail-width, 0px) - var(--md-actions-inset-end, 0px) - var(--md-actions-fab-zone) - 2 * var(--md-actions-gap));
+            margin: 0 !important;
+            padding: 8px;
+            border-radius: var(--md-sys-shape-corner-extra-large-increased);
+            box-shadow: $md-elevation-3;
+            animation: md-actions-rise var(--md-sys-motion-spring-default-spatial) backwards,
+                md-motion-fade-in var(--md-sys-motion-spring-fast-effects) backwards;
+
+            .btn {
+                --md-btn-corner-round: 24px;
+                min-height: 48px;
+            }
+        }
+
+        // Selection: vibrant toolbar (primary container), text/icon buttons.
+        .o_control_panel .o_selection_container {
+            background: var(--md-sys-color-primary-container);
+            color: var(--md-sys-color-on-primary-container);
+
+            .o_selection_box .list-group-item.active {
+                background: transparent;
+                border: 0;
+                color: inherit;
+                padding-inline-start: 12px;
+                font-size: var(--md-sys-typescale-label-large-size);
+            }
+
+            .o_cp_action_menus, .o_selection_box {
+                gap: 4px !important;
+            }
+
+            .btn-secondary, .btn-link {
+                --#{$prefix}btn-bg: transparent;
+                --#{$prefix}btn-border-color: transparent;
+                --#{$prefix}btn-color: var(--md-sys-color-on-primary-container);
+                --#{$prefix}btn-hover-bg: color-mix(in srgb, var(--md-sys-color-on-primary-container) 8%, transparent);
+                --#{$prefix}btn-hover-border-color: transparent;
+                --#{$prefix}btn-hover-color: var(--#{$prefix}btn-color);
+                --#{$prefix}btn-active-bg: color-mix(in srgb, var(--md-sys-color-on-primary-container) 12%, transparent);
+                --#{$prefix}btn-active-border-color: transparent;
+                --#{$prefix}btn-active-color: var(--#{$prefix}btn-color);
+            }
+
+            // Overflow menus (Print / Actions): tonal, with the chevron.
+            .o_cp_action_menus .btn {
+                --#{$prefix}btn-bg: color-mix(in srgb, var(--md-sys-color-on-primary-container) 8%, transparent);
+            }
+        }
+
+        // Form header buttons: standard toolbar; the status widget stays in the form.
+        .o_statusbar_buttons.o_md_floating {
+            background: var(--md-sys-color-surface-container-high);
+            color: var(--md-sys-color-on-surface);
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .o_md_expressive .o_md_fab_open .o_control_panel_main_buttons > * {
+        transition-delay: 0s !important;
+    }
+}

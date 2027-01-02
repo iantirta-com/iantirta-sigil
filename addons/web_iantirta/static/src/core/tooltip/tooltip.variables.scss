@@ -1,6 +1,0 @@
-
-// = Tooltips: inverse-surface, corner xs, body-small
-$tooltip-bg: m3-color('inverse-surface') !default;
-$tooltip-color: m3-color('inverse-on-surface') !default;
-$tooltip-border-radius: o-to-rem(map-get($m3-shape-corners, 'extra-small')) !default;
-$tooltip-font-size: o-to-rem(12) !default;

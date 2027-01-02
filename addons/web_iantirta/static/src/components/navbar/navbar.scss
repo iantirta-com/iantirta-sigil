@@ -1,0 +1,135 @@
+// = Navbar: M3 top app bar. Colors and sizes come from navbar.variables.scss.
+// ============================================================================
+.o_main_navbar {
+    align-items: center;
+    padding-left: map-get($spacers, 1);
+    padding-right: map-get($spacers, 2);
+    border-bottom: 0;
+
+    .o_menu_brand {
+        padding-right: map-get($spacers, 3);
+        font-weight: var(--md-sys-typescale-emphasized-title-large-weight);
+        letter-spacing: var(--md-sys-typescale-title-large-tracking);
+    }
+
+    // Icon buttons (apps grid toggle, systray): round 40px targets
+    .o_navbar_apps_menu .dropdown-toggle,
+    .o_menu_systray .dropdown-toggle:has(> .oi:only-child, > .oi + .badge),
+    .o_menu_systray .o_nav_entry:has(> .oi:only-child, > .oi + .badge),
+    .o_user_menu {
+        --NavBar-entry-padding-left: 0;
+        --NavBar-entry-padding-right: 0;
+        justify-content: center;
+        min-width: calc(var(--o-navbar-height) - #{$o-navbar-padding-v * 2});
+    }
+
+    .o_navbar_apps_menu .dropdown-toggle {
+        margin-right: map-get($spacers, 1);
+        font-size: $o-navbar-brand-font-size;
+
+        &.show {
+            background: $o-navbar-entry-bg--active;
+            color: $o-navbar-entry-color--active;
+        }
+    }
+
+    .o_menu_systray {
+        .dropdown-toggle > .oi, .o_nav_entry > .oi {
+            font-size: 20px;
+        }
+
+        // M3 large badge, pinned to the icon's top-right corner
+        .badge {
+            position: absolute;
+            top: 2px;
+            right: 0;
+            min-width: 16px;
+            height: 16px;
+            margin: 0;
+            padding: 0 $o-navbar-badge-padding;
+            transform: none;
+            line-height: 16px;
+            font-weight: var(--md-sys-typescale-label-small-weight);
+        }
+    }
+
+    // Round 32px avatar (mail swaps the <img> for a 26px DiscussAvatar <svg>)
+    .o_user_menu {
+        .o_user_avatar, .o-mail-DiscussAvatar {
+            width: 32px;
+            height: 32px;
+        }
+
+        img {
+            --#{$prefix}border-radius: 50%;
+        }
+    }
+}
+
+// User menu: Odoo's "Shortcuts ... CTRL+K" row has no gap between its labels.
+.dropdown-item[data-menu="shortcuts"] .justify-content-between {
+    column-gap: map-get($spacers, 4);
+}
+
+// Apps menu (Community): a long list, denser than the 40px default menu item.
+.dropdown-item.o_app {
+    --#{$prefix}dropdown-item-padding-y: 6px;
+}
+
+// 56px rows (44px shaped icons): use the height below the navbar before scrolling.
+.o-dropdown--menu:has(.dropdown-item.o_app) {
+    max-height: calc(100vh - #{$o-navbar-height + map-get($spacers, 3)});
+}
+
+// = Motion
+// ============================================================================
+// The hover state layer is a pill (::before) expanding from the center
+// instead of Odoo's instant hover background; pressed / open colors fade and
+// pressing morphs the pill to a rounded square.
+.o_main_navbar {
+    --NavBar-entry-backgroundColor--hover: var(--NavBar-entry-backgroundColor, #{$o-navbar-background});
+    --NavBar-entry-backgroundColor--focus: var(--NavBar-entry-backgroundColor, #{$o-navbar-background});
+
+    // Only the press morph transitions: open/active colors snap, since the entries are re-rendered
+    // (and the app palette changes) on navigation. The hover layer is the compositor-only ::before.
+    .o_navbar_apps_menu .dropdown-toggle, .o_menu_toggle,
+    .o_menu_sections .o_nav_entry, .o_menu_sections .dropdown-toggle,
+    .o_menu_systray .o_nav_entry, .o_menu_systray .dropdown-toggle {
+        isolation: isolate;
+        transition: border-radius var(--md-sys-motion-spring-fast-spatial);
+
+        &::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            border-radius: inherit;
+            background-color: $o-navbar-entry-bg--hover;
+            opacity: 0;
+            scale: .6 .8;
+            transition: opacity var(--md-sys-motion-spring-fast-effects), scale var(--md-sys-motion-spring-default-spatial);
+            pointer-events: none;
+        }
+
+        &:hover::before, &:focus-visible::before {
+            opacity: 1;
+            scale: 1;
+        }
+
+        &:active {
+            --NavBar-entry-borderRadius: var(--md-sys-shape-corner-medium);
+        }
+    }
+
+    // Systray icons shrink while pressed and spring back. Icons / avatars, not `> *`: a universal
+    // rightmost compound is tried on every element of the page at each style recalc.
+    .o_menu_systray .o_nav_entry, .o_menu_systray .dropdown-toggle {
+        > .oi, > .fa, > img {
+            transition: scale var(--md-sys-motion-spring-fast-spatial);
+        }
+
+        &:active > .oi, &:active > .fa, &:active > img {
+            scale: .9;
+        }
+    }
+}

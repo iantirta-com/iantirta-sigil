@@ -1,0 +1,80 @@
+// = Small polish (PQ follow-ups). Selector-only fixes for spots other areas don't cover.
+
+// The `person` glyphs sit low in their em box: lift them onto the label's optical
+// middle (hr "Not Invited"/user status button, chatter Followers button).
+.o_field_employee_user_status .btn > i.oi,
+.o-mail-Followers-button > i.oi[data-icon="person"] {
+    translate: 0 -1.75px;
+}
+
+// Employee form, Contract row: the dates (8rem, .o_hr_narrow_field) were squeezed to
+// ~58px by the row, so the start date wrapped and "Indefinite" ran under
+// "New Contract". Fixed widths; the button wraps to the next line instead.
+.o_form_view div[name="contract_dates"] {
+    flex-wrap: wrap;
+    row-gap: map-get($spacers, 1);
+
+    > .o_field_widget {
+        // 6rem fits "Sep 30, 2025" and keeps start, "to" and end on one line in the
+        // ~240px column; the row otherwise shares its width out (~58px each).
+        flex: 0 0 6rem !important;
+        white-space: nowrap;
+
+        &.me-3 {
+            margin-inline-end: 0 !important;
+        }
+
+        &.ms-3 {
+            margin-inline-start: 0 !important;
+        }
+    }
+
+    > span {
+        margin-inline: map-get($spacers, 2);
+    }
+
+    // "New Contract" (end-aligned by Odoo) on its own line
+    > .o_widget {
+        flex: 1 0 100%;
+    }
+}
+
+// Settings: text inputs as M3 outlined fields (40px, 4px corners, outline-variant,
+// focus ring in the action colour) and regular-weight labels next to them.
+.o_setting_container .o_setting_box {
+    .o_field_char,
+    .o_field_integer,
+    .o_field_float,
+    .o_field_email,
+    .o_field_url,
+    .o_field_phone {
+        input.o_input {
+            min-height: 40px;
+            padding: 0 map-get($spacers, 3);
+            border: 1px solid var(--md-sys-color-outline-variant);
+            border-radius: var(--md-sys-shape-corner-extra-small);
+            background-color: transparent;
+
+            &:hover {
+                border-color: var(--md-sys-color-on-surface);
+            }
+
+            &:focus {
+                border-color: #{$o-action};
+                box-shadow: inset 0 0 0 1px #{$o-action};
+            }
+
+            &::placeholder {
+                color: var(--md-sys-color-on-surface-variant);
+                opacity: .7;
+            }
+        }
+    }
+
+    // A label placed before its field (checkbox labels come after theirs).
+    div > .o_form_label:first-child:not(:last-child) {
+        min-width: 5rem;
+        font-weight: 400;
+        color: var(--md-sys-color-on-surface);
+    }
+}

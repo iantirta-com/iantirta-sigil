@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<templates>
-    <t t-name="NotificationWowl" t-inherit="web.NotificationWowl" t-inherit-mode="extension">
-        <xpath expr="//button[hasclass('o_notification_close')]" position="attributes">
-            <attribute name="class" add="btn-close-white" separator=" "/>
-        </xpath>
-    </t>
-</templates>

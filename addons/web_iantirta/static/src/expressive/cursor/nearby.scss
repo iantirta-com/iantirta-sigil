@@ -1,0 +1,27 @@
+// = Nearby items react to the cursor (nearby.js, body.o_md_nearby)
+// ============================================================================
+// The lean is a `translate` that nearby.js animates. Here: a soft light on the card under the pointer, a
+// background layer (300px, see GLOW in nearby.js) that nearby.js moves with background-position; the second
+// layer is the card's own. The tonal tint is the card's hover state; the light sits over it.
+.o_md_nearby {
+    // The few things that lean all the time: ready for it, so starting to lean doesn't re-lay-out (a transform
+    // makes the element the container of its positioned children). Not the many: kanban cards, buttons.
+    .o_md_launcher_app > a, a.o_app, .o_md_rail_item, .o_md_rec_card, .o_md_num_card {
+        will-change: translate;
+    }
+
+    $-glow: radial-gradient(circle closest-side, color-mix(in srgb, var(--md-sys-color-primary) 14%, transparent), transparent);
+
+    .o_md_rec_card:hover, .o_md_num_card:hover {
+        background-image: $-glow, none;
+        background-size: 300px 300px, auto;
+        background-repeat: no-repeat, repeat;
+    }
+
+    // Kanban cards keep their own hover layer underneath.
+    .o_kanban_record:hover {
+        background-image: $-glow, linear-gradient(var(--md-kanban-layer), var(--md-kanban-layer));
+        background-size: 300px 300px, auto;
+        background-repeat: no-repeat, repeat;
+    }
+}

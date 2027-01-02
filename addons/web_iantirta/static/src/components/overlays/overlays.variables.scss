@@ -1,0 +1,56 @@
+///
+/// Overlays: menus, dialogs, notifications, tooltips and popovers.
+/// SCSS values (not CSS vars): Odoo and web_enterprise do math on some of
+/// these ($dropdown-border-radius - $dropdown-padding-x, darken($popover-bg)).
+///
+
+// = Elevation (M3 levels 2 and 3)
+$md-elevation-2: 0 1px 2px 0 rgba(md-color('shadow'), .3), 0 2px 6px 2px rgba(md-color('shadow'), .15) !default;
+$md-elevation-3: 0 1px 3px 0 rgba(md-color('shadow'), .3), 0 4px 8px 3px rgba(md-color('shadow'), .15) !default;
+
+// = Menus: surface-container, corner lg, 4px inner padding; the items' 12px
+// corner (radius - padding) is derived in overlays.scss and by web_enterprise.
+$dropdown-bg: md-color('surface-container') !default;
+// Dark: shadows don't show on dark surfaces, an outline separates the menu.
+$dropdown-border-width: if($md-scheme == 'dark', 1px, 0) !default;
+$dropdown-border-color: md-color('outline-variant') !default;
+$dropdown-border-radius: o-to-rem(map-get($md-shape-corners, 'large')) !default;
+$dropdown-padding-x: o-to-rem(4) !default;
+$dropdown-padding-y: o-to-rem(4) !default;
+$dropdown-box-shadow: $md-elevation-2 !default;
+$dropdown-item-padding-y: o-to-rem(10) !default;
+$dropdown-link-hover-color: md-color('on-surface') !default;
+$dropdown-link-hover-bg: rgba(md-color('on-surface'), map-get($md-state-opacities, 'hover')) !default;
+$dropdown-link-active-color: md-color('on-secondary-container') !default;
+$dropdown-link-active-bg: md-color('secondary-container') !default;
+$dropdown-header-color: md-color('on-surface-variant') !default;
+$dropdown-header-padding-y: o-to-rem(8) !default;
+$dropdown-divider-bg: md-color('outline-variant') !default;
+
+// = Dialogs: surface-container-high, corner xl, 24px padding, 32% scrim.
+// The backdrop color lives here (not in bootstrap_overridden.scss) so it wins
+// over web_enterprise's dark primary variables ($o-white).
+$modal-content-bg: md-color('surface-container-high') !default;
+$modal-content-border-width: 0 !default;
+$modal-content-border-radius: o-to-rem(map-get($md-shape-corners, 'extra-large')) !default;
+$modal-content-box-shadow-xs: $md-elevation-3 !default;
+$modal-content-box-shadow-sm-up: $md-elevation-3 !default;
+$modal-inner-padding: o-to-rem(24) !default;
+$modal-backdrop-bg: md-color('scrim') !default;
+$modal-backdrop-opacity: .32 !default;
+
+// = Tooltips: inverse-surface, corner xs, body-small
+$tooltip-bg: md-color('inverse-surface') !default;
+$tooltip-color: md-color('inverse-on-surface') !default;
+$tooltip-border-radius: o-to-rem(map-get($md-shape-corners, 'extra-small')) !default;
+$tooltip-font-size: o-to-rem(12) !default;
+
+// = Popovers: surface-container, corner md, elevation 2
+$popover-bg: md-color('surface-container') !default;
+$popover-border-width: if($md-scheme == 'dark', 1px, 0) !default;
+$popover-border-color: md-color('outline-variant') !default;
+$popover-border-radius: o-to-rem(map-get($md-shape-corners, 'medium')) !default;
+$popover-box-shadow: $md-elevation-2 !default;
+
+// = Notifications (snackbar): thin leading type accent
+$o-notification-bar-width: 4px !default;

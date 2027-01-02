@@ -1,0 +1,1102 @@
+// = Expressive mobile shell (< md, Odoo's isSmall): M3 search app bar, navigation
+// bar, FAB above it, M3 list items, full-screen dialogs, M3 bottom sheets.
+// Everything under .o_md_expressive; toggle off = stock mobile UI.
+// ============================================================================
+
+$md-mobile-navbar-height: 80px;
+$md-mobile-safe-bottom: env(safe-area-inset-bottom, 0px);
+
+// 48px round icon button with an M3 state layer that grows from the centre on press
+// (compositor-only: scale/opacity on a pseudo element).
+@mixin md-mobile-icon-button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 48px;
+    height: 48px;
+    padding: 0;
+    border-radius: var(--md-sys-shape-corner-full);
+    overflow: hidden;
+    isolation: isolate;
+
+    &::after {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: 4px;
+        border-radius: inherit;
+        background: currentColor;
+        opacity: 0;
+        scale: .4;
+        transition: opacity var(--md-sys-motion-spring-fast-effects), scale var(--md-sys-motion-spring-fast-spatial);
+        pointer-events: none;
+    }
+
+    &:active::after {
+        opacity: var(--md-sys-state-pressed-state-layer-opacity, .1);
+        scale: 1;
+    }
+
+    &:focus-visible::after {
+        opacity: var(--md-sys-state-focus-state-layer-opacity, .1);
+        scale: 1;
+    }
+}
+
+@mixin md-mobile-symbol {
+    font-family: "Material Symbols Outlined"; // the theme's .oi font
+    font-size: 24px;
+    line-height: 1;
+    font-feature-settings: "liga";
+    text-rendering: geometricPrecision;
+}
+
+.o_md_bottom_nav {
+    display: none;
+}
+
+@include media-breakpoint-down(md) {
+    .o_md_expressive {
+        -webkit-tap-highlight-color: transparent;
+
+        .o_web_client {
+            overscroll-behavior-y: none;
+        }
+
+        // = Top app bar (M3 small): leading menu/back, title-large, trailing actions.
+        // The control panel portals its buttons into .o_navbar_breadcrumbs (mobile.xml).
+        // Own layer above the content: page decoration (home shapes, fixed z-index -1 inside
+        // the home menu) must not show through. 11 keeps the FAB / settings bar portalled in
+        // here above the nav bar (10).
+        .o_navbar {
+            position: relative;
+            z-index: 11;
+            padding: 0;
+            background: var(--md-sys-color-surface);
+            transition: background-color var(--md-sys-motion-spring-fast-effects);
+
+            // Scrolled content: M3 "on scroll" container tone (data-* set by mobile.js).
+            &[data-md-scrolled] {
+                background: var(--md-sys-color-surface-container);
+            }
+        }
+
+        .o_main_navbar {
+            --NavBar-entry-backgroundColor: transparent;
+            --NavBar-entry-backgroundColor--hover: transparent;
+            height: 64px;
+            padding-inline: 4px;
+            gap: 0;
+            border: 0;
+            border-radius: 0;
+            background: transparent;
+            color: var(--md-sys-color-on-surface);
+            box-shadow: none;
+
+            .o_menu_toggle, .o_back_button {
+                @include md-mobile-icon-button;
+                color: var(--md-sys-color-on-surface);
+
+                // Touch: no sticky desktop hover pill, only the press state layer.
+                &::before {
+                    display: none;
+                }
+            }
+
+            // Sub-page: the back arrow replaces the menu icon.
+            &:has(.o_back_button) .o_menu_toggle {
+                display: none;
+            }
+
+            .o_breadcrumb, .o_breadcrumb > .d-flex {
+                flex: 1 1 auto;
+                align-items: center;
+                gap: 0 !important;
+                min-width: 0;
+                padding-inline-start: 4px;
+            }
+
+            // The title never collapses to nothing next to the actions.
+            .o_breadcrumb {
+                min-width: 72px !important; // .min-w-0
+
+                @media (max-width: 399.98px) {
+                    min-width: 56px !important;
+                }
+            }
+
+            .o_back_button {
+                margin-inline-start: -4px;
+                margin-inline-end: 4px;
+                padding: 0;
+                font-size: 24px;
+                text-decoration: none;
+            }
+
+            .o_last_breadcrumb_item {
+                font-size: var(--md-sys-typescale-title-large-size) !important;
+                line-height: var(--md-sys-typescale-title-large-line-height);
+                color: var(--md-sys-color-on-surface);
+
+                // Title-large, emphasized but not the desktop's wide hero type (no room).
+                > span {
+                    font-weight: 500;
+                    font-stretch: 100%;
+                }
+            }
+
+            .o_menu_systray {
+                order: 4;
+                background: transparent !important;
+                gap: 0;
+
+                .o_nav_entry, .dropdown-toggle {
+                    min-width: 48px;
+                    height: 48px;
+                    justify-content: center;
+                    border-radius: var(--md-sys-shape-corner-full);
+                }
+            }
+
+            .o_burger_menu_avatar, .o_user_menu img {
+                width: 32px;
+                height: 32px;
+                border-radius: var(--md-sys-shape-corner-full) !important;
+            }
+        }
+
+        // .o_navbar_breadcrumbs is display: contents, so its children (title from Odoo's
+        // breadcrumbs portal, our two control panel portals) lay out in the navbar's flex row.
+        .o_main_navbar > .o_navbar_breadcrumbs {
+            // In an app the actions own the trailing slot: of the systray only the avatar
+            // (Odoo's phone user menu) stays, on top-level pages. Messages and activities
+            // are bottom-bar destinations; everything stays on home.
+            &:has(> .o_control_panel_navigation) ~ .o_menu_systray > :not(.o_mobile_menu_toggle),
+            &:has(> .o_breadcrumb > .o_back_button) ~ .o_menu_systray,
+            // A pager needs the avatar's room (lists with more than one page).
+            &:has(> .o_control_panel_navigation > .o_cp_pager:not(.d-none)) ~ .o_menu_systray {
+                display: none !important;
+            }
+
+            // Small phones: in an app the actions need the avatar's room (home keeps it).
+            @media (max-width: 399.98px) {
+                &:has(> .o_control_panel_navigation) ~ .o_menu_systray {
+                    display: none !important;
+                }
+            }
+
+            > .o_breadcrumb {
+                order: 1;
+            }
+
+            // Dashboards: the dashboard picker is the title; share as an icon button.
+            &:has(.o_dashboard_star) > .o_breadcrumb {
+                display: none !important;
+            }
+
+            .o-dropdown:has(~ .o_dashboard_star) {
+                font-size: 0 !important; // the "Share" label; the icon keeps its own size
+            }
+
+            > .o_control_panel_breadcrumbs, > .o_control_panel_navigation {
+                display: flex;
+                flex: none;
+                flex-wrap: nowrap;
+                align-items: center;
+                gap: 0;
+            }
+
+            // !important: Odoo's order-0 / order-1 utilities on these divs.
+            > .o_control_panel_breadcrumbs {
+                order: 2 !important;
+                margin-inline-start: auto;
+            }
+
+            .o_control_panel_main_buttons {
+                padding: 0 !important;
+
+                // Only the create button (FAB on lists/kanban) and, when there are more
+                // buttons, Odoo's "More" dropdown that lists them all.
+                > :not(.o_list_button_add):not(.o-kanban-button-new):not(.o-control-panel-adaptive-dropdown):not(.o_form_button_save):not(.o_form_button_cancel),
+                > .o-control-panel-adaptive-dropdown:nth-child(-n+2),
+                > .o_form_button_cancel + .o-control-panel-adaptive-dropdown {
+                    display: none !important;
+                }
+            }
+
+            // Settings' save/discard: only while dirty (screens.scss makes them a bottom bar).
+            > .o_control_panel_breadcrumbs:not(:has(.o_dirty_warning)) > .o_control_panel_main_buttons {
+                > .o_form_button_save, > .o_form_button_cancel {
+                    display: none !important;
+                }
+
+                > .o-control-panel-adaptive-dropdown::after {
+                    display: none;
+                }
+
+                > .o-control-panel-adaptive-dropdown::before {
+                    content: "add_circle";
+                    @include md-mobile-symbol;
+                }
+            }
+
+            // Form status (unsaved): save/discard take the room of the pager and smart buttons.
+            .o_form_status_indicator_buttons {
+                gap: 0 !important;
+                padding: 0 !important;
+                border: 0 !important;
+
+                &.invisible {
+                    display: none !important;
+                }
+            }
+
+            &:has(.o_form_status_indicator_buttons:not(.invisible)) {
+                .o_cp_pager, .o-form-buttonbox {
+                    display: none !important;
+                }
+            }
+
+            // Order: pager, search, view switcher, kebab. Forms: back arrow instead of a switcher.
+            > .o_control_panel_navigation {
+                order: 3 !important;
+                flex-grow: 0 !important;
+
+                &[data-md-view=form] > .o_cp_switch_buttons {
+                    display: none;
+                }
+
+                > * {
+                    order: 3;
+                }
+
+                > .o_cp_pager {
+                    order: 0;
+                }
+
+                > button {
+                    order: 1;
+                }
+
+                > .o_cp_switch_buttons {
+                    order: 2;
+                }
+            }
+
+            .btn:not(.btn-primary):not(.o_list_button_add):not(.o-kanban-button-new) {
+                @include md-mobile-icon-button;
+                --#{$prefix}btn-bg: transparent;
+                --#{$prefix}btn-border-color: transparent;
+                --#{$prefix}btn-color: var(--md-sys-color-on-surface-variant);
+                --#{$prefix}btn-hover-bg: transparent;
+                --#{$prefix}btn-hover-border-color: transparent;
+                --#{$prefix}btn-active-bg: transparent;
+                --#{$prefix}btn-active-border-color: transparent;
+                --#{$prefix}btn-disabled-bg: transparent;
+                --#{$prefix}btn-disabled-border-color: transparent;
+                font-size: 24px;
+                box-shadow: none;
+
+                > .oi {
+                    font-size: 24px;
+                }
+            }
+
+            .btn-group {
+                gap: 0;
+            }
+
+
+            .o_pager {
+                align-items: center;
+                gap: 0 !important;
+
+                .btn {
+                    min-width: 40px !important; // beats the 48px icon button: two chevrons share a slot
+
+                    > .oi {
+                        font-size: 18px;
+                    }
+                }
+            }
+
+            .o_md_pager_counter {
+                display: block;
+                padding-inline: 4px 0;
+                color: var(--md-sys-color-on-surface-variant);
+                font-size: var(--md-sys-typescale-label-large-size);
+                font-weight: var(--md-sys-typescale-label-large-weight);
+                font-variant-numeric: tabular-nums;
+                white-space: nowrap;
+            }
+
+            // Lists/kanban: "1-80 / 103" costs the title its room; chevrons only (as stock mobile).
+            > .o_control_panel_navigation:not([data-md-view=form]) .o_md_pager_counter {
+                display: none;
+            }
+
+            .o_md_search_badge {
+                position: absolute;
+                top: 10px;
+                inset-inline-end: 10px;
+                width: 8px;
+                height: 8px;
+                border-radius: var(--md-sys-shape-corner-full);
+                background: var(--md-sys-color-error);
+            }
+        }
+
+        // The control panel row itself is gone on phones; only the search view and the
+        // selection bar still render from it.
+        .o_control_panel.o_md_appbar_cp {
+            padding: 0 !important;
+            gap: 0 !important;
+            border: 0;
+            background: var(--md-sys-color-surface);
+
+            .o_control_panel_main {
+                gap: 0 !important;
+            }
+
+            .o_control_panel_actions:not(:empty) {
+                padding: 8px 12px;
+            }
+        }
+
+        // = Search view (Odoo's SearchBar, opened from the app bar): a full-width bar over
+        // the top app bar; results stay live underneath.
+        .o_md_appbar_cp .o_cp_searchview {
+            position: fixed;
+            z-index: $zindex-fixed + 5;
+            inset: 0 0 auto;
+            display: flex;
+            flex-wrap: nowrap;
+            align-items: flex-start;
+            gap: 4px;
+            min-height: 72px;
+            padding: 8px 4px 8px 4px;
+            border: 0 !important;
+            border-radius: 0 !important;
+            outline: 0 !important;
+            box-shadow: none !important;
+            background: var(--md-sys-color-surface-container-high);
+            animation: md-motion-fade-in var(--md-sys-motion-spring-fast-effects);
+
+            // Always-open search (no toggler, e.g. activity view): an M3 search bar under the
+            // app bar instead of an overlay hiding the title.
+            &.o_md_search_inline {
+                position: static;
+                min-height: 0;
+                margin: 4px 16px 8px;
+                padding: 0 4px 0 12px;
+                border-radius: var(--md-sys-shape-corner-extra-large) !important;
+                animation: none;
+            }
+
+            .o_md_search_back {
+                @include md-mobile-icon-button;
+                flex: none;
+                margin-top: 4px;
+                color: var(--md-sys-color-on-surface);
+                font-size: 24px;
+            }
+
+            > .o-dropdown, > div:not(.o-dropdown):has(> .o_searchview) {
+                flex: 1 1 auto;
+                min-width: 0;
+            }
+
+            .o_searchview {
+                min-height: 56px;
+                padding: 4px 8px !important;
+                border: 0 !important;
+                border-radius: var(--md-sys-shape-corner-large) !important;
+                background: transparent !important;
+                box-shadow: none !important;
+                font-size: var(--md-sys-typescale-body-large-size);
+
+                > button:first-child {
+                    display: none;
+                }
+            }
+
+            .o_searchview_input {
+                min-width: 120px;
+                height: 40px;
+                background: transparent;
+                color: var(--md-sys-color-on-surface);
+                font-size: var(--md-sys-typescale-body-large-size);
+            }
+
+            // Facets as M3 input chips, two per row: long values ellipsize instead of stacking one per line.
+            .o_searchview_facet {
+                height: 32px;
+                min-width: 0;
+                max-width: calc(50% - 2px) !important; // over .mw-100; gap-1 between chips
+                flex-wrap: nowrap;
+                border: 1px solid var(--md-sys-color-outline-variant) !important;
+                border-radius: var(--md-sys-shape-corner-small) !important;
+                background: transparent !important;
+                color: var(--md-sys-color-on-surface-variant);
+
+                .o_searchview_facet_label {
+                    background: transparent !important;
+                    color: var(--md-sys-color-on-surface-variant) !important;
+                    border-radius: var(--md-sys-shape-corner-small) 0 0 var(--md-sys-shape-corner-small) !important;
+                }
+
+                .o_facet_values {
+                    flex: 0 1 auto;
+                    flex-wrap: nowrap !important; // over .flex-wrap: the value ellipsizes, the "x" stays
+                    min-width: 0;
+
+                    > .o_facet_value {
+                        min-width: 0;
+                    }
+                    background: transparent !important;
+                    font-size: var(--md-sys-typescale-label-large-size);
+                }
+
+                .o_facet_remove {
+                    flex: none;
+                    color: var(--md-sys-color-on-surface-variant) !important;
+                    font-size: 18px !important;
+                }
+            }
+
+            // Filters / group by / favorites toggle: a "tune" icon button.
+            .o_searchview_dropdown_toggler {
+                @include md-mobile-icon-button;
+                flex: none;
+                margin-top: 4px;
+                border: 0 !important;
+                background: transparent !important;
+                color: var(--md-sys-color-on-surface-variant);
+
+                &::after {
+                    display: none;
+                }
+
+                &::before {
+                    content: "tune";
+                    @include md-mobile-symbol;
+                }
+            }
+        }
+
+        // View switcher bottom sheet: an M3 list (icon + label), the current view as a pill.
+        .o_bottom_sheet .o_cp_switch_buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            padding: 0 12px 12px;
+            background: transparent;
+
+            .o-dropdown-item {
+                display: flex;
+                justify-items: initial;
+                align-items: center;
+                gap: 16px;
+                min-height: 56px;
+                padding: 0 16px;
+                border: 0;
+                border-radius: var(--md-sys-shape-corner-full);
+                background: transparent;
+                box-shadow: none;
+                color: var(--md-sys-color-on-surface-variant);
+                font-size: var(--md-sys-typescale-label-large-size);
+                font-weight: var(--md-sys-typescale-label-large-weight);
+
+                > .oi {
+                    font-size: 24px;
+                }
+
+                &.selected {
+                    background: var(--md-sys-color-secondary-container);
+                    color: var(--md-sys-color-on-secondary-container);
+                    font-weight: 700;
+                }
+            }
+        }
+
+        // Filters / group by / favorites bottom sheet: filter chips.
+        .o_bottom_sheet .o_search_bar_menu {
+            position: static !important;
+            display: block !important;
+            margin: 0 !important;
+            transform: none !important;
+            background: transparent;
+            border: 0;
+            box-shadow: none;
+
+            > .o_dropdown_container {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+                padding: 8px 16px 16px !important;
+                border: 0 !important;
+
+                > .fs-5 {
+                    flex: 0 0 100%;
+                    margin: 8px 0 0 !important;
+                    color: var(--md-sys-color-on-surface-variant);
+
+                    .o_dropdown_title {
+                        font-size: var(--md-sys-typescale-title-small-size);
+                        font-weight: var(--md-sys-typescale-title-small-weight);
+                    }
+                }
+
+                > .dropdown-divider {
+                    display: none;
+                }
+
+                > .o_menu_item, > .o-dropdown-item.o_menu_item {
+                    display: inline-flex;
+                    flex: none;
+                    align-items: center;
+                    gap: 8px;
+                    min-height: 32px !important;
+                    width: auto;
+                    padding: 0 16px !important;
+                    border: 1px solid var(--md-sys-color-outline-variant);
+                    border-radius: var(--md-sys-shape-corner-small);
+                    color: var(--md-sys-color-on-surface-variant);
+                    font-size: var(--md-sys-typescale-label-large-size);
+                    font-weight: var(--md-sys-typescale-label-large-weight);
+
+                    &.selected {
+                        border-color: transparent;
+                        background: var(--md-sys-color-secondary-container);
+                        color: var(--md-sys-color-on-secondary-container);
+                    }
+
+                    &::after {
+                        display: none !important;
+                    }
+
+                    // M3 selected filter chip: leading check.
+                    &.selected::before {
+                        content: "check" !important;
+                        position: static;
+                        transform: none !important;
+                        color: inherit !important;
+                        margin-inline-start: -8px;
+                        @include md-mobile-symbol;
+                        font-size: 18px;
+                    }
+                }
+
+                > .o_accordion, > .o_add_custom_group_menu, > select {
+                    flex: 0 0 100%;
+                }
+            }
+        }
+
+        // App name title for client actions without a control panel (mobile.xml).
+        .o_md_app_title {
+            flex: 1 1 auto;
+            min-width: 0;
+            padding-inline: 4px;
+            color: var(--md-sys-color-on-surface);
+            font-size: var(--md-sys-typescale-title-large-size);
+            line-height: var(--md-sys-typescale-title-large-line-height);
+        }
+
+        .o_navbar_breadcrumbs:not(:empty) + .o_md_app_title {
+            display: none;
+        }
+
+        // = FAB: Odoo's own "New" button (lists/kanban), bottom-right above the nav bar.
+        .o_control_panel_main_buttons {
+            .o_list_button_add, .o-kanban-button-new {
+                position: fixed;
+                z-index: 11; // over content and the nav bar, below dropdowns/dialogs
+                inset-inline-end: 16px;
+                bottom: calc(#{$md-mobile-navbar-height} + 16px + #{$md-mobile-safe-bottom});
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                height: 56px;
+                min-width: 56px;
+                padding-inline: 16px 20px;
+                border: 0;
+                border-radius: var(--md-sys-shape-corner-large) !important; // .btn-group child corners
+                // It now lives in the navbar (portal): keep the filled brand CTA over navbar entry styles.
+                background-color: $o-brand-primary !important;
+                color: color-contrast($o-brand-primary) !important;
+                font-size: var(--md-sys-typescale-label-large-size);
+                box-shadow: 0 3px 6px rgba(0, 0, 0, .18), 0 1px 3px rgba(0, 0, 0, .12);
+
+                &::before {
+                    content: "add";
+                    font-family: "Material Symbols Outlined"; // the theme's .oi font
+                    font-size: 24px;
+                    line-height: 1;
+                    font-feature-settings: "liga";
+                    text-rendering: geometricPrecision;
+                }
+            }
+
+            // Steps aside while a quick create card is open (content.js flags it on <html>).
+            .o_list_button_add, .o-kanban-button-new {
+                transition: opacity var(--md-sys-motion-spring-fast-effects),
+                    scale var(--md-sys-motion-spring-default-spatial);
+            }
+        }
+
+        // Split "New ▾" (mobile.xml): the template toggle as an item of the "More" sheet.
+        .o-control-panel-adaptive-dropdown.dropdown-menu > .o_md_split_trail {
+            font-size: 0; // Odoo's "New" text; the label says what the submenu holds
+
+            > .o_md_split_trail_label, &::after {
+                font-size: var(--md-sys-typescale-body-large-size);
+            }
+        }
+
+        html[data-md-quick-create] & .o_control_panel_main_buttons {
+            .o_list_button_add, .o-kanban-button-new {
+                visibility: hidden;
+                opacity: 0;
+                scale: .6;
+                transition: opacity var(--md-sys-motion-spring-fast-effects),
+                    scale var(--md-sys-motion-spring-default-spatial),
+                    visibility 0s var(--md-sys-motion-spring-fast-effects-duration);
+            }
+        }
+
+        // Room for the nav bar (it overlays the content and hides on scroll) and the FAB.
+        // On phones the action scrolls, not .o_content, but Odoo keeps it at height: 100%:
+        // content overflowed it and the padding never reached the end of the scroll. Let
+        // it grow with its content (flex-grow still fills short screens).
+        .o_content {
+            padding-bottom: calc(#{$md-mobile-navbar-height} + 88px + #{$md-mobile-safe-bottom});
+        }
+
+        .o_action_manager > .o_action:not(.o_action_delegate_scroll) > .o_content {
+            height: auto;
+        }
+
+        // Home screens scroll fully past the nav bar (CE launcher, EE home menu).
+        .o_md_launcher,
+        .o_home_menu {
+            padding-bottom: calc(#{$md-mobile-navbar-height} + 16px + #{$md-mobile-safe-bottom});
+        }
+
+        // Compact home greeting on phone (display size is for desktop).
+        .o_md_home_header {
+            padding-top: 8px;
+
+            .o_md_home_headline {
+                font-size: var(--md-sys-typescale-headline-medium-size);
+                line-height: var(--md-sys-typescale-headline-medium-line-height);
+            }
+
+            .o_md_home_date {
+                font-size: var(--md-sys-typescale-body-large-size);
+            }
+        }
+
+        // Phone-sized app icons on the EE home menu, whatever the icon-size setting.
+        &.o_web_client .o_home_menu .o_apps .o_app .o_app_icon {
+            width: 56px !important;
+            height: 56px !important;
+        }
+
+        // = Form: single column, comfortable spacing; statusbar as a scrolling chip row.
+        .o_form_view .o_form_sheet_bg .o_form_sheet {
+            padding: 16px;
+            border: 0;
+            box-shadow: none;
+        }
+
+        .o_form_statusbar {
+            .o_statusbar_status {
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                scrollbar-width: none;
+                gap: 8px;
+
+                .o_arrow_button {
+                    flex: none;
+                    min-height: 32px;
+                    border-radius: var(--md-sys-shape-corner-small) !important;
+                    clip-path: none !important;
+                    border: 1px solid var(--md-sys-color-outline-variant) !important;
+
+                    &.o_arrow_button_current {
+                        background: var(--md-sys-color-secondary-container) !important;
+                        color: var(--md-sys-color-on-secondary-container) !important;
+                        border-color: transparent !important;
+                    }
+
+                    &::before, &::after {
+                        display: none !important;
+                    }
+                }
+            }
+        }
+
+        // = Dialogs: M3 full-screen dialog (close X + title + action in the top bar).
+        // Basic dialogs (wizards Odoo doesn't make full screen) hug their content: content.scss.
+        .modal.o_modal_full:not(.o_inactive_modal) .modal-dialog:not(.modal-sm) {
+            margin: 0;
+            max-width: none;
+            height: 100%;
+
+            .modal-content {
+                height: 100%;
+                border: 0;
+                border-radius: 0;
+                background: var(--md-sys-color-surface);
+            }
+
+            .modal-header {
+                min-height: 64px;
+                padding: 8px 16px;
+                background: var(--md-sys-color-surface);
+
+                .modal-title {
+                    font-size: var(--md-sys-typescale-title-large-size);
+                }
+            }
+        }
+
+        // = Bottom sheets: M3 drag handle + 28px top corners.
+        .o_bottom_sheet_sheet {
+            border-radius: var(--md-sys-shape-corner-extra-large) var(--md-sys-shape-corner-extra-large) 0 0;
+            background: var(--md-sys-color-surface-container-low);
+            padding-bottom: $md-mobile-safe-bottom;
+        }
+
+        .o_bottom_sheet_handle {
+            opacity: 1 !important;
+            padding-block: 16px 8px !important;
+        }
+
+        .o_bottom_sheet_handle_bar {
+            width: 32px;
+            height: 4px;
+            padding: 0 !important;
+            background: var(--md-sys-color-on-surface-variant) !important;
+            opacity: .4;
+        }
+
+        .o_bottom_sheet .dropdown-item, .o_bottom_sheet .o-dropdown-item {
+            min-height: 48px;
+            display: flex;
+            align-items: center;
+        }
+    }
+
+    // = Navigation bar (M3 Expressive): 80px + safe area, surface-container (app tint via
+    // mobile.js), no border/shadow. Background stays one property (--md-nav-bar-bg hook).
+    .o_md_expressive .o_md_bottom_nav {
+        position: fixed;
+        z-index: 10;
+        inset-inline: 0;
+        bottom: 0;
+        display: flex;
+        height: calc(#{$md-mobile-navbar-height} + #{$md-mobile-safe-bottom});
+        padding: 12px 8px calc(16px + #{$md-mobile-safe-bottom});
+        border: 0;
+        box-shadow: none;
+        background-color: var(--md-nav-bar-bg, var(--md-sys-color-surface-container));
+        color: var(--md-sys-color-on-surface-variant);
+        transition: translate var(--md-sys-motion-spring-default-spatial);
+
+        // Hides on scroll down, back on scroll up (data-* set by mobile.js; compositor-only).
+        &[data-md-hidden] {
+            translate: 0 100%;
+        }
+    }
+
+    // = Modal navigation drawer (M3): scrim + 360px max sheet, section headers, active pill.
+    .o_md_expressive .o_md_drawer_scrim {
+        position: fixed;
+        z-index: $zindex-modal-backdrop;
+        inset: 0;
+        background: rgba(0, 0, 0, .32);
+        touch-action: none;
+        animation: md-motion-fade-in var(--md-sys-motion-spring-default-effects);
+
+        &[data-md-closing] {
+            animation: o_md_drawer_scrim_out var(--md-sys-motion-spring-fast-effects) forwards;
+        }
+    }
+
+    .o_md_expressive .o_md_drawer {
+        position: fixed;
+        z-index: $zindex-modal-backdrop + 1;
+        inset-block: 0;
+        inset-inline-start: 0;
+        width: unquote("min(360px, calc(100vw - 56px))");
+        padding: 12px 12px calc(12px + #{$md-mobile-safe-bottom});
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        border-radius: 0 var(--md-sys-shape-corner-large) var(--md-sys-shape-corner-large) 0;
+        background: var(--md-sys-color-surface-container-low);
+        color: var(--md-sys-color-on-surface-variant);
+        animation: o_md_drawer_in var(--md-sys-motion-spring-default-spatial);
+        // Swipe to close (mobile.js): the sheet follows the finger via an inline translate,
+        // and springs back when released short of the threshold.
+        touch-action: pan-y;
+        transition: translate var(--md-sys-motion-spring-fast-spatial);
+
+        &[data-md-dragging] {
+            transition: none;
+        }
+
+        // Exit: slides out from wherever it is (no `from`: the inline drag offset), then unmounts.
+        &[data-md-closing] {
+            animation: o_md_drawer_out var(--md-sys-motion-spring-fast-spatial) forwards;
+        }
+
+        &:dir(rtl) {
+            --md-drawer-from: -100%;
+        }
+
+        .o_md_drawer_headline {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-height: 56px;
+            padding-inline: 16px;
+            color: var(--md-sys-color-on-surface);
+            font-size: var(--md-sys-typescale-title-large-size);
+            line-height: var(--md-sys-typescale-title-large-line-height);
+        }
+
+        .o_md_drawer_section {
+            margin: 8px 16px 0;
+            padding: 16px 0 4px;
+            border-top: 1px solid var(--md-sys-color-outline-variant);
+            color: var(--md-sys-color-on-surface-variant);
+            font-size: var(--md-sys-typescale-label-medium-size);
+            font-weight: 600;
+            line-height: 16px;
+            letter-spacing: .5px;
+
+            &.o_md_drawer_subsection {
+                margin-top: 0;
+                border-top: 0;
+                padding-inline-start: 12px;
+                font-weight: 400;
+            }
+        }
+
+        .o_md_drawer_item {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            height: 56px;
+            padding-inline: 16px 24px;
+            border-radius: var(--md-sys-shape-corner-full);
+            color: inherit;
+            font-size: var(--md-sys-typescale-label-large-size);
+            font-weight: var(--md-sys-typescale-label-large-weight);
+            text-decoration: none;
+            overflow: hidden;
+            isolation: isolate;
+
+            &::after {
+                content: "";
+                position: absolute;
+                z-index: -1;
+                inset: 0;
+                background: currentColor;
+                opacity: 0;
+                transition: opacity var(--md-sys-motion-spring-fast-effects);
+            }
+
+            &:active::after {
+                opacity: var(--md-sys-state-pressed-state-layer-opacity, .1);
+            }
+
+            &:focus-visible {
+                outline: 2px solid $o-action;
+                outline-offset: -2px;
+            }
+
+            &[aria-current] {
+                background: var(--md-sys-color-secondary-container);
+                color: var(--md-sys-color-on-secondary-container);
+                font-weight: 700;
+            }
+        }
+
+        .o_md_drawer_app_icon .o_app_icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: var(--md-sys-shape-corner-small);
+            font-size: 20px;
+            object-fit: contain;
+        }
+    }
+
+    @keyframes o_md_drawer_in {
+        from {
+            translate: calc(-1 * var(--md-drawer-from, 100%)) 0;
+        }
+    }
+
+    @keyframes o_md_drawer_out {
+        to {
+            translate: calc(-1 * var(--md-drawer-from, 100%)) 0;
+        }
+    }
+
+    @keyframes o_md_drawer_scrim_out {
+        to {
+            opacity: 0;
+        }
+    }
+}
+
+// Destinations: icon in a 64x32 slot, label-medium always visible. The active indicator
+// grows from the centre (scale on the fast spatial spring), the icon crossfades outlined ->
+// filled and bounces once. Compositor-only; the spring tokens drop to 0s on reduced motion.
+.o_md_bottom_nav_item {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    min-height: 56px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--md-sys-color-on-surface-variant);
+    font-size: var(--md-sys-typescale-label-medium-size);
+    font-weight: var(--md-sys-typescale-label-medium-weight);
+    line-height: var(--md-sys-typescale-label-medium-line-height);
+    letter-spacing: var(--md-sys-typescale-label-medium-tracking);
+    -webkit-tap-highlight-color: transparent;
+
+    &:focus-visible {
+        outline: 0;
+
+        .o_md_bottom_nav_pill {
+            outline: 2px solid $o-action;
+            outline-offset: 2px;
+        }
+    }
+
+    .o_md_bottom_nav_pill {
+        position: relative;
+        display: flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 64px;
+        height: 32px;
+        border-radius: var(--md-sys-shape-corner-full);
+        isolation: isolate;
+
+        // State layer (press): 8% on-surface over the indicator area.
+        &::after {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            inset: 0;
+            border-radius: inherit;
+            background: var(--md-sys-color-on-surface);
+            opacity: 0;
+            transition: opacity var(--md-sys-motion-spring-fast-effects);
+        }
+    }
+
+    &:active .o_md_bottom_nav_pill::after {
+        opacity: var(--md-sys-state-hover-state-layer-opacity, .08);
+    }
+
+    .o_md_bottom_nav_indicator {
+        position: absolute;
+        z-index: -2;
+        inset: 0;
+        border-radius: inherit;
+        background: var(--md-sys-color-secondary-container);
+        scale: 0 1;
+        opacity: 0;
+        transition: scale var(--md-sys-motion-spring-fast-spatial), opacity var(--md-sys-motion-spring-fast-effects);
+    }
+
+    .o_md_bottom_nav_icon {
+        width: 24px;
+        height: 24px;
+        fill: currentColor;
+
+        path {
+            transition: opacity var(--md-sys-motion-spring-fast-effects);
+        }
+    }
+
+    .o_md_bottom_nav_fill {
+        opacity: 0;
+    }
+
+    // M3 large badge: 16px pill, label-small, error colour, on the icon's top-right corner.
+    .o_md_bottom_nav_badge {
+        position: absolute;
+        top: 0;
+        inset-inline-start: calc(50% + 4px);
+        min-width: 16px;
+        height: 16px;
+        padding: 0 4px;
+        border-radius: var(--md-sys-shape-corner-full);
+        background: var(--md-sys-color-error);
+        color: var(--md-sys-color-on-error);
+        font-size: var(--md-sys-typescale-label-small-size);
+        font-weight: var(--md-sys-typescale-label-small-weight);
+        line-height: 16px;
+        text-align: center;
+        font-variant-numeric: tabular-nums;
+    }
+
+    &[aria-current] {
+        color: var(--md-sys-color-on-secondary-container);
+        font-weight: 700;
+
+        .o_md_bottom_nav_indicator {
+            scale: 1;
+            opacity: 1;
+        }
+
+        .o_md_bottom_nav_outline {
+            opacity: 0;
+        }
+
+        .o_md_bottom_nav_fill {
+            opacity: 1;
+        }
+
+        .o_md_bottom_nav_icon {
+            animation: o_md_bottom_nav_bounce var(--md-sys-motion-spring-fast-spatial);
+        }
+    }
+
+    .o_md_bottom_nav_label {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+
+@keyframes o_md_bottom_nav_bounce {
+    from {
+        scale: .9;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .o_md_expressive .o_md_bottom_nav, .o_md_expressive .o_navbar {
+        transition: none !important;
+    }
+}

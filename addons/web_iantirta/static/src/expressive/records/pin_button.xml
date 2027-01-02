@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- Pin toggle next to the record's gear menu (Expressive layout, pages only: see FormController.mdCanPin). -->
+    <t t-inherit="web.FormView" t-inherit-mode="extension">
+        <xpath expr="//CogMenu" position="before">
+            <button t-if="this.mdCanPin" type="button" class="o_md_pin_btn btn d-print-none" data-hotkey="shift+b"
+                t-att-class="{ o_md_pinned: this.mdPinned }" t-att-aria-pressed="this.mdPinned ? 'true' : 'false'"
+                t-att-aria-label="this.mdPinLabel" t-att-data-tooltip="this.mdPinLabel" t-on-click="() => this.mdTogglePin()">
+                <i class="oi oi-fw" t-att-data-icon="this.mdPinned ? 'push_pin_f' : 'push_pin'" aria-hidden="true"/>
+            </button>
+        </xpath>
+    </t>
+
+</templates>

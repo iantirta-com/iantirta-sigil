@@ -1,0 +1,41 @@
+// Search panel: M3 navigation-drawer look. Section headers title-small, values as pill list items.
+
+.o_search_panel {
+    .o_search_panel_section_header {
+        text-transform: none !important;
+        color: var(--md-sys-color-on-surface-variant);
+        font: var(--md-sys-typescale-title-small-weight) var(--md-sys-typescale-title-small-size) / var(--md-sys-typescale-title-small-line-height) var(--md-sys-typescale-title-small-font);
+        letter-spacing: var(--md-sys-typescale-title-small-tracking);
+
+        b {
+            font-weight: inherit;
+        }
+        .o_search_panel_section_icon {
+            color: var(--md-sys-color-on-surface-variant) !important;
+        }
+    }
+    .o_search_panel_category_value_header, .o_search_panel_filter_value {
+        min-height: 40px;
+        border-radius: var(--md-sys-shape-corner-full) !important;
+        color: var(--md-sys-color-on-surface-variant);
+        font: var(--md-sys-typescale-label-large-weight) var(--md-sys-typescale-label-large-size) / var(--md-sys-typescale-label-large-line-height) var(--md-sys-typescale-label-large-font);
+        letter-spacing: var(--md-sys-typescale-label-large-tracking);
+        background-color: transparent;
+
+        &:hover {
+            background-color: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-hover-state-layer-opacity) * 100%), transparent);
+        }
+    }
+    .o_search_panel_category_value_header.active {
+        background-color: var(--md-sys-color-secondary-container) !important;
+        color: var(--md-sys-color-on-secondary-container) !important;
+
+        .o_search_panel_label_title {
+            font-weight: 700 !important;
+        }
+    }
+    .o_search_panel_counter {
+        color: inherit !important;
+        font: var(--md-sys-typescale-label-medium-weight) var(--md-sys-typescale-label-medium-size) / var(--md-sys-typescale-label-medium-line-height) var(--md-sys-typescale-label-medium-font);
+    }
+}

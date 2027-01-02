@@ -1,45 +1,51 @@
 <?xml version="1.0" encoding="utf-8"?>
 <sigil>
-    <record id="view_users_form_simple_modif_m3_color_scheme" model="ir.ui.view">
-        <field name="name">res.users.preferences.form.m3_color_scheme</field>
+    
+    <delete model="ir.ui.view" id="web_iantirta.view_users_form_simple_modif_m3_expressive"/>
+    <delete model="ir.ui.view" id="web_iantirta.view_users_form_m3_expressive"/>
+    <delete model="ir.ui.view" id="web_iantirta.view_users_form_simple_modif_m3_color_scheme"/>
+    <delete model="ir.ui.view" id="web_iantirta.view_users_form_m3_color_scheme"/>
+
+    <record id="view_users_form_simple_modif_md_color_scheme" model="ir.ui.view">
+        <field name="name">res.users.preferences.form.md_color_scheme</field>
         <field name="model">res.users</field>
         <field name="inherit_id" ref="base.view_users_form_simple_modif"/>
         <field name="arch" type="xml">
             <xpath expr="//group[@name='other_preferences']" position="inside">
-                <field name="m3_color_scheme" widget="radio" options="{'horizontal': true}"/>
+                <field name="md_color_scheme" widget="radio" options="{'horizontal': true}"/>
             </xpath>
         </field>
     </record>
-    <record id="view_users_form_m3_color_scheme" model="ir.ui.view">
-        <field name="name">res.users.form.m3_color_scheme</field>
+    <record id="view_users_form_md_color_scheme" model="ir.ui.view">
+        <field name="name">res.users.form.md_color_scheme</field>
         <field name="model">res.users</field>
         <field name="inherit_id" ref="base.view_users_form"/>
         <field name="arch" type="xml">
             <xpath expr="//group[@name='other_preferences']" position="inside">
-                <field name="m3_color_scheme" widget="radio" options="{'horizontal': true}"/>
+                <field name="md_color_scheme" widget="radio" options="{'horizontal': true}"/>
             </xpath>
         </field>
     </record>
 
-    <record id="view_users_form_simple_modif_m3_expressive" model="ir.ui.view">
-        <field name="name">res.users.preferences.form.m3_expressive</field>
+    <record id="view_users_form_simple_modif_md_expressive" model="ir.ui.view">
+        <field name="name">res.users.preferences.form.md_expressive</field>
         <field name="model">res.users</field>
         <field name="inherit_id" ref="base.view_users_form_simple_modif"/>
         <field name="arch" type="xml">
             <xpath expr="//group[@name='other_preferences']" position="inside">
-                <field name="m3_expressive_layout" widget="boolean_toggle"/>
-                <field name="m3_motion" widget="radio" options="{'horizontal': true}"/>
+                <field name="md_expressive_layout" widget="boolean_toggle"/>
+                <field name="md_motion" widget="radio" options="{'horizontal': true}"/>
             </xpath>
         </field>
     </record>
-    <record id="view_users_form_m3_expressive" model="ir.ui.view">
-        <field name="name">res.users.form.m3_expressive</field>
+    <record id="view_users_form_md_expressive" model="ir.ui.view">
+        <field name="name">res.users.form.md_expressive</field>
         <field name="model">res.users</field>
         <field name="inherit_id" ref="base.view_users_form"/>
         <field name="arch" type="xml">
             <xpath expr="//group[@name='other_preferences']" position="inside">
-                <field name="m3_expressive_layout" widget="boolean_toggle"/>
-                <field name="m3_motion" widget="radio" options="{'horizontal': true}"/>
+                <field name="md_expressive_layout" widget="boolean_toggle"/>
+                <field name="md_motion" widget="radio" options="{'horizontal': true}"/>
             </xpath>
         </field>
     </record>

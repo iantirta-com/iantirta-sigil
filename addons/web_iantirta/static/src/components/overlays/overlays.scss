@@ -1,0 +1,276 @@
+// Overlays: menus, dialogs, notifications, tooltips and popovers.
+// Colors, shapes and paddings are in overlays.variables.scss.
+
+@mixin md-overlay-typescale($style) {
+    font-size: var(--md-sys-typescale-#{$style}-size);
+    line-height: var(--md-sys-typescale-#{$style}-line-height);
+    font-weight: var(--md-sys-typescale-#{$style}-weight);
+    letter-spacing: var(--md-sys-typescale-#{$style}-tracking);
+}
+
+// = Menus
+// ============================================================================
+
+.dropdown-menu {
+    --dropdown-item-border-radius: #{$dropdown-border-radius - $dropdown-padding-x};
+
+    // Bootstrap only draws it with $enable-shadows (Enterprise).
+    box-shadow: var(--dropdown-box-shadow);
+
+    // Selected / checked items: secondary-container. Odoo clears the
+    // background of every item but the .focus one, hence the :not(.focus).
+    .dropdown-item {
+        &.active, &.selected {
+            &, &:not(.focus) {
+                color: var(--dropdown-link-active-color);
+                background-color: var(--dropdown-link-active-bg);
+            }
+
+            // Odoo's check mark is top-aligned for its denser items.
+            &:not(.dropdown-item_active_noarrow)::before {
+                top: 50%;
+                transform: translate(-1.25em, -50%);
+            }
+
+            &.focus, &:hover, &:focus {
+                background-color: color-mix(in srgb, var(--dropdown-link-active-color) #{map-get($md-state-opacities, 'hover') * 100%}, var(--dropdown-link-active-bg));
+            }
+        }
+    }
+}
+
+.dropdown-header {
+    @include md-overlay-typescale('label-large');
+}
+
+// Odoo's value assumes Bootstrap's .5rem padding and 1px border.
+.o-dropdown--menu.o-dropdown--menu-submenu {
+    --o-dropdown--submenu-margin: calc(-1 * var(--dropdown-padding-y) - var(--dropdown-border-width));
+}
+
+// = Dialogs
+// ============================================================================
+
+.modal-content {
+    box-shadow: var(--modal-box-shadow);
+}
+
+.modal-header .modal-title {
+    @include md-overlay-typescale('headline-small');
+    font-size: var(--md-sys-typescale-headline-small-size) !important; // .fs-3
+}
+
+@include media-breakpoint-up(md) {
+    .modal .modal-footer {
+        justify-content: flex-end !important; // .justify-content-md-start
+    }
+}
+
+// Embedded views sit on the dialog surface instead of the page / view ones.
+.modal-body {
+    .o_control_panel {
+        background-color: transparent;
+    }
+
+    .o_list_renderer {
+        --ListRenderer-thead-bg-color: var(--modal-bg);
+
+        background-color: transparent; // Enterprise
+    }
+
+    .o_list_table {
+        --table-bg: transparent;
+    }
+
+    .o_form_sheet, .o_form_nosheet, .o_notebook .nav {
+        background-color: transparent;
+    }
+
+    // Sticky: needs an opaque background.
+    .o_form_view .o_form_statusbar {
+        background-color: var(--modal-bg);
+    }
+
+    .o_notebook {
+        .nav-tabs {
+            --nav-tabs-link-active-bg: var(--modal-bg);
+        }
+
+        .nav-link.active {
+            &, &:hover, &:focus, &:active {
+                border-bottom-color: var(--modal-bg);
+            }
+        }
+    }
+}
+
+// Odoo bleeds a dialog's notebook by the dialog padding (24px here, M3) but a sheetless form keeps
+// its own 16px padding, so the tabs overflowed by 8px (horizontal scrollbar, e.g. Preferences).
+// Bleed by the form's padding instead. 18 names the variables --notebook-*, 19+ --Notebook-*.
+.modal .modal-body .o_form_nosheet .o_notebook {
+    --notebook-margin-x: calc(var(--formView-sheet-padding-x) * -1);
+    --notebook-padding-x: var(--formView-sheet-padding-x);
+    --Notebook-margin-x: calc(var(--formView-sheet-padding-x) * -1);
+    --Notebook-padding-x: var(--formView-sheet-padding-x);
+}
+
+// = Notifications (M3 snackbar)
+// ============================================================================
+
+.o_notification_manager {
+    --Notification__background-color: var(--md-sys-color-inverse-surface);
+
+    .o_notification {
+        --border-radius: var(--md-sys-shape-corner-extra-small); // .rounded*
+        --border-width: 0; // .border
+        --box-shadow-lg: #{$md-elevation-3}; // .shadow-lg
+
+        @include md-overlay-typescale('body-medium');
+        color: var(--md-sys-color-inverse-on-surface);
+
+        a:not(.btn) {
+            color: var(--md-sys-color-inverse-primary);
+        }
+    }
+
+    // 48px single line, 16px leading space (with the template's .py-2.ps-2).
+    .o_notification_body {
+        padding: 6px 0 6px 8px;
+    }
+
+    // Actions are text buttons.
+    .o_notification_buttons .btn {
+        --btn-color: var(--md-sys-color-inverse-primary);
+        --btn-hover-color: var(--md-sys-color-inverse-primary);
+        --btn-active-color: var(--md-sys-color-inverse-primary);
+        --btn-bg: transparent;
+        --btn-hover-bg: transparent;
+        --btn-active-bg: transparent;
+        --btn-border-color: transparent;
+        --btn-hover-border-color: transparent;
+        --btn-active-border-color: transparent;
+
+        @include md-overlay-typescale('label-large');
+    }
+
+    .o_notification_close {
+        --btn-close-bg: #{escape-svg(url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='#{md-color('inverse-on-surface')}'><path d='M.293.293a1 1 0 0 1 1.414 0L8 6.586 14.293.293a1 1 0 1 1 1.414 1.414L9.414 8l6.293 6.293a1 1 0 0 1-1.414 1.414L8 9.414l-6.293 6.293a1 1 0 0 1-1.414-1.414L6.586 8 .293 1.707a1 1 0 0 1 0-1.414z'/></svg>"))};
+        filter: none;
+    }
+}
+
+// = Tooltips / popovers
+// ============================================================================
+
+.o-tooltip {
+    line-height: var(--md-sys-typescale-body-small-line-height);
+    letter-spacing: var(--md-sys-typescale-body-small-tracking);
+}
+
+.popover {
+    box-shadow: var(--popover-box-shadow);
+
+    // Odoo's tooltips are rendered inside a popover: plain tooltips are flat.
+    &:has(> .o-tooltip) {
+        --popover-box-shadow: none;
+        --popover-border-width: 0;
+    }
+}
+
+// Date picker month arrows: the inline icon sat on the text baseline, 1.5px high.
+.o_datetime_picker .o_previous,
+.o_datetime_picker .o_next {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+// = Motion (keyframes: see motion.scss)
+// ============================================================================
+
+// Menus and popovers unfold from the toggle side (a clip reveal, not a scale:
+// Odoo repositions them with getBoundingClientRect(), which a scale skews),
+// and dropdown items follow in a short stagger. Autocomplete lists re-render
+// while typing: fade only.
+.o-dropdown--menu:not(.o-autocomplete--dropdown-menu), .o_popover:not(.o-dropdown--menu, :has(> .o-tooltip)) {
+    animation: md-motion-fade-in var(--md-sys-motion-spring-fast-effects) backwards,
+        md-motion-reveal var(--md-sys-motion-spring-fast-spatial) backwards;
+}
+
+.o_popover {
+    &[data-md-side="top"] { --md-motion-reveal-from: 60% -32px -32px; }
+    &[data-md-side="left"] { --md-motion-reveal-from: -32px -32px -32px 60%; }
+    &[data-md-side="right"] { --md-motion-reveal-from: -32px 60% -32px -32px; }
+
+    // Tooltips: the content (not the positioned popover) scales in, no overshoot.
+    > .o-tooltip {
+        --md-motion-scale-from: .8;
+        animation: md-motion-scale-in var(--md-sys-motion-spring-fast-effects);
+    }
+}
+
+.o-dropdown--menu:not(.o-autocomplete--dropdown-menu) > * {
+    --md-motion-slide-from: 0 -4px;
+    animation: md-motion-fade-in var(--md-sys-motion-spring-fast-effects) backwards,
+        md-motion-slide-in var(--md-sys-motion-spring-fast-spatial) backwards;
+
+    @for $-i from 2 through 7 {
+        &:nth-child(#{$-i}) {
+            animation-delay: ($-i - 1) * 15ms;
+        }
+    }
+
+    &:nth-child(n + 8) {
+        animation-delay: 105ms;
+    }
+}
+
+// Opened above its button (springs.js marks the side): from the bottom up.
+.o-dropdown--menu[data-md-side="top"]:not(.o-autocomplete--dropdown-menu) > * {
+    --md-motion-slide-from: 0 4px;
+
+    @for $-i from 1 through 7 {
+        &:nth-last-child(#{$-i}) {
+            animation-delay: ($-i - 1) * 15ms;
+        }
+    }
+
+    &:nth-last-child(n + 8) {
+        animation-delay: 105ms;
+    }
+}
+
+.o-autocomplete--dropdown-menu {
+    animation: md-motion-fade-in var(--md-sys-motion-spring-fast-effects) backwards;
+}
+
+// Dialogs: the scrim fades in, the dialog springs up from 92%. CSS centers
+// them (no JS positioning); the 1ms delay keeps the first layout, where list
+// columns get measured, unscaled.
+@keyframes md-overlays-scrim-in {
+    from { background-color: transparent; }
+}
+
+.o_dialog > .modal {
+    animation: md-overlays-scrim-in var(--md-sys-motion-spring-default-effects) backwards;
+
+    &:not(.o_modal_full) .modal-content {
+        --md-motion-scale-from: .92;
+        animation: md-motion-fade-in var(--md-sys-motion-spring-fast-effects) backwards,
+            md-motion-scale-in var(--md-sys-motion-spring-default-spatial) 1ms;
+    }
+}
+
+// Notifications slide in from the screen edge (Odoo's own transition fades them).
+.o_notification_manager .o_notification {
+    --md-motion-slide-from: calc(100% + #{$o-notification-margin}) 0;
+    animation: md-motion-slide-in var(--md-sys-motion-spring-default-spatial) backwards;
+
+    &.o_notification_fade {
+        transition: opacity var(--md-sys-motion-spring-default-effects);
+    }
+
+    @include media-breakpoint-down(md) {
+        --md-motion-slide-from: 0 calc(100% + #{$o-notification-margin});
+    }
+}

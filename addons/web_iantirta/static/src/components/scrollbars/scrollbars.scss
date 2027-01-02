@@ -1,0 +1,45 @@
+// = Scrollbars: thin M3 thumb on a transparent track, every backend scroller
+// ============================================================================
+// Chrome/Safari use ::-webkit-scrollbar (rounded thumb, hover state); Chrome
+// ignores those once scrollbar-width/-color are set, so the standard properties
+// only go to engines without the pseudo-elements (Firefox). Zero specificity:
+// Odoo's own `scrollbar-width: none` / hidden scrollbars keep winning.
+
+$md-scrollbar-thumb: color-mix(in srgb, var(--md-sys-color-on-surface-variant) 36%, transparent);
+$md-scrollbar-thumb-hover: color-mix(in srgb, var(--md-sys-color-on-surface-variant) 64%, transparent);
+
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    border: 2px solid transparent; // 6px visible thumb, inset from the edge
+    border-radius: 5px;
+    background: $md-scrollbar-thumb padding-box;
+
+    &:hover, &:active {
+        background-color: $md-scrollbar-thumb-hover;
+    }
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+    background: transparent;
+}
+
+// Odoo opts dropdowns into the standard thin scrollbar: give it our colors.
+.dropdown-menu {
+    scrollbar-color: $md-scrollbar-thumb transparent;
+}
+
+@supports #{"not selector(::-webkit-scrollbar)"} { // libsass: interpolated
+    .o_web_client {
+        scrollbar-color: $md-scrollbar-thumb transparent; // inherited
+    }
+
+    * {
+        scrollbar-width: thin;
+    }
+}
